@@ -92,7 +92,9 @@ add_code("""SEARCH_ROOTS = [
     pathlib.Path("../../data"),
     pathlib.Path("/content"),
     pathlib.Path("/content/exp3_module_3_workspace"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/generated_proteins"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/module_3_results"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try"),
 ]
 
@@ -126,9 +128,9 @@ if not list(RELAX_DIR.glob("*.pdb")):
                             with zf.open(m) as src, open(dest, "wb") as dst:
                                 shutil.copyfileobj(src, dst)
 
-FASTA_PATH = find_file("designs_exp3_screened_novel.faa")
-GRID_TSV = find_file("generated_continuations_grid.tsv")
-RERANK_TSV = find_file("contrastive_reranked_designs.tsv")
+FASTA_PATH = find_file("designs_exp3_screened_novel.faa") or find_file("designs_exp3*.faa")
+GRID_TSV = find_file("generated_continuations_grid.tsv") or find_file("generated_continuations*.tsv")
+RERANK_TSV = find_file("contrastive_reranked_designs.tsv") or find_file("contrastive*.tsv")
 POOL_FASTA = find_file("petase_pool.fasta")
 POOL_META = find_file("metadata_pool_annotated.tsv")
 PLDDT_TSV = find_file("esmfold_plddt_summary.tsv")
@@ -170,11 +172,17 @@ else:
 add_md("""## 5. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, $\\hat{T}_m$, & Solubility""")
 add_code("""# Add module_4 and module_5 to sys.path if repo is mounted, or define inline helpers
 for mod_dir in [
+    pathlib.Path("."),
+    pathlib.Path("/content"),
     pathlib.Path("module_4_biophysical_proxies"),
     pathlib.Path("../module_4_biophysical_proxies"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/module_4_biophysical_proxies"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/generated_proteins"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration/module_4_biophysical_proxies"),
     pathlib.Path("module_5_triage_and_panel"),
     pathlib.Path("../module_5_triage_and_panel"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/module_5_triage_and_panel"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration/module_5_triage_and_panel"),
 ]:
     if mod_dir.exists() and str(mod_dir.resolve()) not in sys.path:
