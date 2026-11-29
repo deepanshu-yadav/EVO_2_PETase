@@ -101,8 +101,19 @@ add_code("""!apt-get update -qq
 !apt-get install -y -qq libboost-all-dev swig openbabel curl wget
 
 !pip install -q vina
-!pip install -q transformers accelerate torch biopython matplotlib seaborn pandas numpy rdkit "meeko<=0.4.0" scipy openmm pdbfixer freesasa
-!pip install -q temstapro || echo "TemStaPro optional install skipped; using 139-pool Ridge/biophysical Tm estimator."
+!pip install -q transformers accelerate torch biopython matplotlib seaborn pandas numpy rdkit "meeko<=0.4.0" scipy openmm pdbfixer freesasa sentencepiece
+
+# TemStaPro is distributed via GitHub (not PyPI)
+TEMSTAPRO_DIR = WORKSPACE / "TemStaPro"
+if not (TEMSTAPRO_DIR / "temstapro").exists():
+    res_clone = subprocess.run(
+        ["git", "clone", "--depth", "1", "https://github.com/ievapudz/TemStaPro.git", str(TEMSTAPRO_DIR)],
+        capture_output=True, text=True,
+    )
+    if res_clone.returncode == 0:
+        print(f"Cloned TemStaPro into {TEMSTAPRO_DIR}")
+    else:
+        print("TemStaPro clone skipped/failed (will use 139-pool Ridge/biophysical Tm estimator):", res_clone.stderr.strip())
 
 import urllib.request, tarfile
 
@@ -208,14 +219,36 @@ with open(BENCH_FASTA, "w", encoding="utf-8") as fh:
     for rec in BENCHMARK_RECORDS:
         fh.write(f">{rec['id']} {rec['label']} | Tm_exp={rec['tm_exp']}C\\n{rec['sequence']}\\n")
 
-# 3. Locate optional generated-cohort files and pool files for head-to-head comparison
+# 3. Restore cached Module 6 structures/docking from Google Drive if available (avoids re-folding/re-docking)
+M6_CACHE_ZIP = pathlib.Path("/content/drive/MyDrive/experiment_3/module_6_benchmarks/module_6_benchmarks.zip")
+if not M6_CACHE_ZIP.exists() and pathlib.Path("module_6_benchmarks.zip").exists():
+    M6_CACHE_ZIP = pathlib.Path("module_6_benchmarks.zip")
+if M6_CACHE_ZIP.exists() and not list(RELAX_DIR.glob("*.pdb")):
+    print(f"Restoring cached Module 6 PDBs & docking SDFs from {M6_CACHE_ZIP}...")
+    with zipfile.ZipFile(M6_CACHE_ZIP, "r") as zf:
+        for member in zf.namelist():
+            if any(member.startswith(prefix) for prefix in ("esmfold_pdbs/", "relaxed_pdbs/", "docking_results/", "receptor_pdbqts/")) and not member.endswith("/"):
+                dest = WORKSPACE / member
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if not dest.exists():
+                    with zf.open(member) as src, open(dest, "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+
+# 4. Locate optional generated-cohort files and pool files for head-to-head comparison
 SEARCH_ROOTS = [
     pathlib.Path("."),
     pathlib.Path("outputs"),
+    pathlib.Path("../outputs"),
+    pathlib.Path("../../outputs"),
     pathlib.Path("data"),
+    pathlib.Path("../../data"),
+    pathlib.Path("../../../data"),
     pathlib.Path("/content/exp3_module_3_workspace"),
     pathlib.Path("/content/exp3_module_4_5_workspace/outputs"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/module_4_5_results"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/module_3_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3"),
+    pathlib.Path("/content/drive/MyDrive/evo2_petase"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try"),
 ]
 
@@ -949,18 +982,69 @@ def fit_pool_tm_calibrator(pool_fasta, metadata_tsv):
     return {"feature_keys": fkeys, "mu": mu, "sd": sd, "w": w, "y_mean": y_mean, "n_samples": len(y)}
 
 # Optional TemStaPro GPU run on the 6 benchmark FASTA records
+def parse_temstapro_mean_tsv(raw_tsv):
+    df_tp = pd.read_csv(raw_tsv, sep="\\t")
+    if df_tp.empty:
+        return {}
+    id_col = next(
+        (c for c in df_tp.columns if str(c).strip().lower() in {"id", "protein_id", "protein id", "header", "name"}),
+        df_tp.columns[0],
+    )
+    clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
+    cand_cols = [c for c in df_tp.columns if "65" in str(c)]
+    def _col_priority(col_name):
+        s = str(col_name).lower()
+        is_raw = ("raw" in s or "prob" in s or s in {"65", "t65"})
+        is_bin = ("bin" in s or "pred" in s or "class" in s or "label" in s)
+        return (0 if is_raw else (2 if is_bin else 1), len(s))
+    for c in sorted(cand_cols, key=_col_priority):
+        vals = pd.to_numeric(df_tp[c], errors="coerce")
+        valid = vals.dropna()
+        if not valid.empty and ((valid >= 0.0) & (valid <= 1.0)).all():
+            print(f"Parsed TemStaPro 65C probability column: '{c}'")
+            return dict(zip(clean_ids[valid.index], valid))
+    return {}
+
 temstapro_probs = {}
-temstapro_exe = shutil.which("temstapro")
-if temstapro_exe:
+TEMSTAPRO_SCRIPT = WORKSPACE / "TemStaPro" / "temstapro"
+try:
+    import torch
+    has_gpu = torch.cuda.is_available()
+except ImportError:
+    has_gpu = False
+if TEMSTAPRO_SCRIPT.exists() and has_gpu:
+    pt_dir = WORKSPACE / "ProtTrans"
+    emb_dir = WORKSPACE / "temstapro_embeddings"
     tp_out = WORKSPACE / "temstapro_raw"
-    tp_out.mkdir(exist_ok=True)
-    res_tp = subprocess.run([temstapro_exe, "-f", str(BENCH_FASTA), "-d", str(tp_out), "--more-thresholds"], capture_output=True, text=True)
-    mean_files = list(tp_out.glob("*mean*.tsv")) + list(tp_out.glob("*.tsv"))
-    if res_tp.returncode == 0 and mean_files:
-        df_tp = pd.read_csv(mean_files[0], sep="\\t")
-        col65 = [c for c in df_tp.columns if "65" in str(c)]
-        if col65:
-            temstapro_probs = dict(zip(df_tp[df_tp.columns[0]], df_tp[col65[0]]))
+    pt_dir.mkdir(parents=True, exist_ok=True)
+    emb_dir.mkdir(parents=True, exist_ok=True)
+    tp_out.mkdir(parents=True, exist_ok=True)
+    raw_tsv = tp_out / "temstapro_mean_predictions.tsv"
+    try:
+        if not any(pt_dir.iterdir()):
+            subprocess.run(
+                [sys.executable, str(TEMSTAPRO_SCRIPT), "-d", str(pt_dir), "-t", str(TEMSTAPRO_SCRIPT.parent), "--download-only"],
+                cwd=str(TEMSTAPRO_SCRIPT.parent), capture_output=True, text=True,
+            )
+        res_tp = subprocess.run(
+            [
+                sys.executable, str(TEMSTAPRO_SCRIPT),
+                "-f", str(BENCH_FASTA.resolve()),
+                "-d", str(pt_dir.resolve()),
+                "-t", str(TEMSTAPRO_SCRIPT.parent.resolve()),
+                "-e", str(emb_dir.resolve()),
+                "--mean-output", str(raw_tsv.resolve()),
+                "--more-thresholds",
+            ],
+            cwd=str(TEMSTAPRO_SCRIPT.parent), capture_output=True, text=True,
+        )
+        if res_tp.returncode == 0 and raw_tsv.exists() and raw_tsv.stat().st_size > 0:
+            temstapro_probs = parse_temstapro_mean_tsv(raw_tsv)
+            print(f"TemStaPro predicted {len(temstapro_probs)} benchmark sequences.")
+        elif res_tp.returncode != 0:
+            print("TemStaPro warning (falling back to Ridge/heuristic):", res_tp.stderr[-600:])
+    except Exception as exc:
+        print(f"TemStaPro skipped ({exc}); using Ridge/heuristic.")
 
 calibrator = fit_pool_tm_calibrator(POOL_FASTA, POOL_META)
 print("Tm Calibrator:", f"139-pool Ridge ({calibrator['n_samples']} samples)" if calibrator else "Biophysical heuristic fallback")
@@ -990,7 +1074,11 @@ for rec in BENCHMARK_RECORDS:
     ds_bonus = (2.5 if (ds["has_cterm_disulfide"] and feats["has_cterm_cys_pair"] == 0.0) else 0.0) + (1.5 if ds["disulfide_count"] >= 2 else 0.0)
     pred_tm = round(float(np.clip(base_tm + ds_bonus, 32.0, 92.0)), 2)
     tp_prob = temstapro_probs.get(qid)
-    prob_65 = round(float(np.clip(tp_prob, 0.0, 1.0)) if tp_prob is not None else float(1.0 / (1.0 + math.exp(-(pred_tm - 65.0) / 4.5))), 4)
+    if tp_prob is not None and not pd.isna(tp_prob):
+        prob_65 = round(float(np.clip(float(tp_prob), 0.0, 1.0)), 4)
+        tm_src = f"{tm_src}+temstapro"
+    else:
+        prob_65 = round(float(1.0 / (1.0 + math.exp(-(pred_tm - 65.0) / 4.5))), 4)
 
     sol_logit = (
         0.55 - 1.65 * feats["gravy"] + 2.40 * feats["charged_frac"] - 1.80 * feats["charge_asymmetry"]
@@ -1053,7 +1141,7 @@ gen_passers = None
 if GEN_RANKED_TSV and GEN_RANKED_TSV.exists():
     df_gen = pd.read_csv(GEN_RANKED_TSV, sep="\\t")
     gen_passers = df_gen[df_gen["passed_stage1_gate"].astype(str).str.lower() == "true"].copy()
-    print(f"Loaded generated cohort ({len(gen_passers)} Stage-1 passers) from {GEN_RANKED_TSV.name} for direct Z-score projection.")
+    print(f"Loaded generated cohort ({len(gen_passers)} Stage-1 passers) from {GEN_RANKED_TSV} for direct Z-score projection.")
 elif GEN_DOCKING_TSV and GEN_DOCKING_TSV.exists() and GEN_MOD4_TSV and GEN_MOD4_TSV.exists():
     df_gm4 = pd.read_csv(GEN_MOD4_TSV, sep="\\t")
     df_gdk = pd.read_csv(GEN_DOCKING_TSV, sep="\\t")
@@ -1062,6 +1150,8 @@ elif GEN_DOCKING_TSV and GEN_DOCKING_TSV.exists() and GEN_MOD4_TSV and GEN_MOD4_
         df_gen = df_gen.merge(pd.read_csv(GEN_PLDDT_TSV, sep="\\t")[["id", "mean_plddt"]], on="id", how="left")
     gen_passers = df_gen.copy()
     print(f"Reconstructed generated cohort ({len(gen_passers)} rows) from Module 3 & 4 TSVs.")
+else:
+    print("WARNING: ranked_exp3_candidates.tsv not found! Z-scores below are standardized against the 6 benchmarks only (run Module 4+5 first or sync module_4_5_results to Drive).")
 
 z_cols = ["mean_plddt", "tm_ref", "neg_dg_bind", "combined_nac_score", "predicted_tm", "cleft_hydrophobic_sasa"]
 z_names = ["z_plddt", "z_tm_ref", "z_neg_dg", "z_nac", "z_tm_hat", "z_cleft_hp"]
