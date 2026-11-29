@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Builds the Colab-ready Jupyter notebook for Experiment 3 - Modules 4 & 5:
+"""Builds the self-contained Colab-ready Jupyter notebook for Experiment 3 - Modules 4 & 5:
 Interfacial Biophysical Proxies, Decoupled Z-Score Triage & 48-Target Wet-Lab Panel.
+
+Combines biophysical_proxies_utils.py, mod_04_biophysical_proxies.py,
+triage_panel_utils.py, and mod_05_decoupled_triage.py into one standalone notebook
+and fixes TemStaPro GitHub installation, ProtTrans directory flags, and TSV parsing.
 """
 import json
 import pathlib
+import re
 
-OUTPUT_NB_PATH = pathlib.Path(__file__).parent / "exp3_module_4_and_5_triage_and_panel.ipynb"
+HERE = pathlib.Path(__file__).resolve().parent
+MOD4_DIR = HERE.parent / "module_4_biophysical_proxies"
+OUTPUT_NB_PATH = HERE / "exp3_module_4_and_5_triage_and_panel.ipynb"
+
 cells = []
 
 
@@ -27,13 +35,68 @@ def add_code(source: str):
     })
 
 
-add_md("""# Experiment 3 — Modules 4 & 5: Interfacial Proxies, Decoupled Triage & 48-Target Wet-Lab Panel
-### Colab Pipeline for Post-Docking Biophysical Filtering & Experimental Panel Assembly
+def extract_module_body(
+    path: pathlib.Path,
+    strip_local_imports: tuple = (),
+) -> str:
+    """Strip shebang, module docstring, CLI main(), and local cross-file imports for notebook inlining."""
+    text = path.read_text(encoding="utf-8")
+    # Remove shebang and leading module docstring
+    text = re.sub(r"^#![^\n]*\n", "", text)
+    text = re.sub(r'^"""[\s\S]*?"""\n+', "", text)
 
-This notebook runs **Modules 4 & 5** directly on top of your **Module 3** outputs (`relaxed_pdbs.zip` and TSV reports synced to Google Drive or present in `/content/exp3_module_3_workspace`):
+    # Remove CLI main() and __main__ guard at bottom
+    text = re.split(r"\ndef main\(\):", text, maxsplit=1)[0]
+
+    # Remove CURRENT_DIR / EXP3_DIR / REPO_ROOT / sys.path boilerplate
+    lines = text.splitlines()
+    cleaned_lines = []
+    skip_paren_block = False
+    for line in lines:
+        stripped = line.strip()
+        if skip_paren_block:
+            if stripped.startswith(")"):
+                skip_paren_block = False
+            continue
+        if any(stripped.startswith(f"from {mod} import") for mod in strip_local_imports):
+            if "(" in stripped and ")" not in stripped:
+                skip_paren_block = True
+            continue
+        if any(
+            stripped.startswith(prefix)
+            for prefix in (
+                "import argparse",
+                "CURRENT_DIR =",
+                "EXP3_DIR =",
+                "REPO_ROOT =",
+                "if str(CURRENT_DIR) not in sys.path:",
+                "sys.path.insert(0, str(CURRENT_DIR))",
+            )
+        ):
+            continue
+        cleaned_lines.append(line)
+
+    return "\n".join(cleaned_lines).strip()
+
+
+mod4_utils_src = extract_module_body(MOD4_DIR / "biophysical_proxies_utils.py")
+mod4_runner_src = extract_module_body(
+    MOD4_DIR / "mod_04_biophysical_proxies.py",
+    strip_local_imports=("biophysical_proxies_utils",),
+)
+mod5_utils_src = extract_module_body(HERE / "triage_panel_utils.py")
+mod5_runner_src = extract_module_body(
+    HERE / "mod_05_decoupled_triage.py",
+    strip_local_imports=("triage_panel_utils",),
+)
+
+add_md("""# Experiment 3 — Modules 4 & 5: Interfacial Proxies, Decoupled Triage & 48-Target Wet-Lab Panel
+### Self-Contained Colab Pipeline for Post-Docking Biophysical Filtering & Experimental Panel Assembly
+
+This standalone notebook combines **Modules 4 & 5** in one place (no external Python module imports required) and runs directly on top of your **Module 3** outputs (`relaxed_pdbs.zip` / `exp3_module_3_gpu_checkpoint.zip` and TSV reports synced to Google Drive or present in `/content/exp3_module_3_workspace`):
 1. **Component 4.1 (Interfacial Adsorption Proxies):** Computes solvent-accessible hydrophobic cleft area ($A_{\\text{cleft\\_hp}}$ for Trp/Phe/Tyr/Leu/Ile/Val within $8\\text{ \\AA}$ of catalytic Ser $O\\gamma$ via FreeSASA / Biopython `ShrakeRupley`) and local electrostatic cleft charge.
 2. **Component 4.2 (Disulfide Topology Audit):** Audits C-terminal cutinase disulfides ($T_m > 70^\\circ\\text{C}$ determinant) and active-site `DS1`/`DS2` pairs.
-3. **Component 4.3 (Thermostability Prediction):** Runs **TemStaPro** (ESM-2 GPU embeddings) when available and combines it with a Ridge $T_m$ calibrator trained on the 139 experimentally annotated PETase pool enzymes.
+3. **Component 4.3 (Thermostability Prediction):** Clones and runs **TemStaPro** (ProtT5-XL GPU embeddings) from GitHub when on GPU and combines it with a Ridge $T_m$ calibrator trained on the 139 experimentally annotated PETase pool enzymes.
 4. **Component 4.4 (*E. coli* Solubility Proxy):** Evaluates soluble expression probability (`solubility_score >= 0.45`).
 5. **Module 5 — Stage 1 (Hard Binary Elimination Gate):**
    $$\\text{Gate} = (\\text{pLDDT} \\ge 80.0) \\land (\\text{SeqTriad}_{\\text{Ser,Asp,His}} = \\text{True}) \\land (241 \\le L \\le 306) \\land (\\text{Solubility} \\ge 0.45)$$
@@ -50,9 +113,10 @@ This notebook runs **Modules 4 & 5** directly on top of your **Module 3** output
 add_md("## 1. Environment, Drive Mount & Workspace Setup")
 add_code("""import os, sys, pathlib, subprocess, shutil, zipfile
 
-if 'google.colab' in sys.modules:
+if "google.colab" in sys.modules:
     from google.colab import drive
-    drive.mount('/content/drive')
+    if not pathlib.Path("/content/drive/MyDrive").exists():
+        drive.mount("/content/drive")
 
 WORKSPACE = pathlib.Path("exp3_module_4_5_workspace")
 WORKSPACE.mkdir(exist_ok=True)
@@ -62,15 +126,31 @@ OUT_DIR = WORKSPACE / "outputs"
 OUT_DIR.mkdir(exist_ok=True)
 
 try:
-    print(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], capture_output=True, text=True).stdout)
+    gpu_out = subprocess.run(
+        ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"],
+        capture_output=True, text=True,
+    ).stdout.strip()
+    print(gpu_out if gpu_out else "CPU runtime active.")
 except Exception:
     print("CPU runtime active.")
 print("Workspace:", WORKSPACE.resolve())""")
 
-add_md("## 2. Install Dependencies (Biopython, FreeSASA, TemStaPro / ESM-2, Plotting)")
-add_code("""!pip install -q biopython pandas numpy scipy matplotlib seaborn freesasa
-# Optional GPU thermostability predictor (TemStaPro via PyPI / GitHub)
-!pip install -q temstapro || echo "TemStaPro optional install skipped; using 139-pool calibrated Ridge Tm predictor."
+add_md("## 2. Install Dependencies & Clone TemStaPro (Biopython, FreeSASA, TemStaPro / ProtT5, Plotting)")
+add_code("""%pip install -q biopython pandas numpy scipy matplotlib seaborn freesasa sentencepiece transformers
+
+# TemStaPro is distributed via GitHub (not PyPI)
+TEMSTAPRO_DIR = WORKSPACE / "TemStaPro"
+if not (TEMSTAPRO_DIR / "temstapro").exists():
+    res_clone = subprocess.run(
+        ["git", "clone", "--depth", "1", "https://github.com/ievapudz/TemStaPro.git", str(TEMSTAPRO_DIR)],
+        capture_output=True, text=True,
+    )
+    if res_clone.returncode == 0:
+        print(f"Cloned TemStaPro into {TEMSTAPRO_DIR}")
+    else:
+        print("TemStaPro clone skipped/failed (will use 139-pool Ridge-calibrated Tm estimator):", res_clone.stderr.strip())
+else:
+    print(f"TemStaPro already present at {TEMSTAPRO_DIR}")
 
 import numpy as np
 import pandas as pd
@@ -84,15 +164,18 @@ from Bio.SeqUtils.ProtParam import ProteinAnalysis
 print("Core dependencies loaded.")""")
 
 add_md("""## 3. Locate Module 2 & Module 3 Artifacts (Drive / Local / Uploaded)
-Automatically finds your Module 3 Drive archive (`relaxed_pdbs.zip`, TSV reports, `foldseek_vs_references.m8`) and Module 2/pool files.""")
+Automatically finds your Module 3 Drive archive (`relaxed_pdbs.zip` or `exp3_module_3_gpu_checkpoint.zip`, TSV reports, `foldseek_vs_references.m8`) and Module 2/pool files.""")
 add_code("""SEARCH_ROOTS = [
     pathlib.Path("."),
     pathlib.Path("outputs"),
     pathlib.Path("../outputs"),
+    pathlib.Path("../../outputs"),
     pathlib.Path("../../data"),
+    pathlib.Path("../../../data"),
     pathlib.Path("/content"),
     pathlib.Path("/content/exp3_module_3_workspace"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/generated_proteins"),
+    pathlib.Path("/content/drive/MyDrive/experiment_3/module_2_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/module_3_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try"),
@@ -110,23 +193,37 @@ def find_file(filename):
             return hits[0]
     return None
 
-# Extract relaxed_pdbs.zip if needed
+# Extract relaxed PDBs (and any missing Module 3 TSVs from checkpoint zip if needed)
+M3_EXTRACT_DIR = WORKSPACE / "m3_extracted"
+ckpt_zip = find_file("exp3_module_3_gpu_checkpoint.zip")
 if not list(RELAX_DIR.glob("*.pdb")):
     m3_relax_dir = pathlib.Path("/content/exp3_module_3_workspace/relaxed_pdbs")
     if m3_relax_dir.exists() and list(m3_relax_dir.glob("*.pdb")):
         for p in m3_relax_dir.glob("*.pdb"):
             shutil.copy(p, RELAX_DIR / p.name)
     else:
-        rzip = find_file("relaxed_pdbs.zip")
+        rzip = find_file("relaxed_pdbs.zip") or ckpt_zip
         if rzip:
-            print(f"Extracting {rzip} -> {RELAX_DIR}...")
+            print(f"Extracting relaxed PDBs from {rzip} -> {RELAX_DIR}...")
             with zipfile.ZipFile(rzip, "r") as zf:
                 for m in zf.namelist():
-                    if m.endswith(".pdb"):
+                    if m.endswith(".pdb") and ("relaxed" in m or rzip.name == "relaxed_pdbs.zip"):
                         dest = RELAX_DIR / pathlib.Path(m).name
                         if not dest.exists():
                             with zf.open(m) as src, open(dest, "wb") as dst:
                                 shutil.copyfileobj(src, dst)
+
+if ckpt_zip:
+    M3_EXTRACT_DIR.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(ckpt_zip, "r") as zf:
+        for m in zf.namelist():
+            if m.endswith((".tsv", ".m8")):
+                dest = M3_EXTRACT_DIR / pathlib.Path(m).name
+                if not dest.exists():
+                    with zf.open(m) as src, open(dest, "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+if M3_EXTRACT_DIR.exists() and M3_EXTRACT_DIR not in SEARCH_ROOTS:
+    SEARCH_ROOTS.insert(1, M3_EXTRACT_DIR)
 
 FASTA_PATH = find_file("designs_exp3_screened_novel.faa") or find_file("designs_exp3*.faa")
 GRID_TSV = find_file("generated_continuations_grid.tsv") or find_file("generated_continuations*.tsv")
@@ -149,49 +246,109 @@ for label, p in [
 print(f"  Relaxed PDBs  : {len(list(RELAX_DIR.glob('*.pdb')))} files")""")
 
 add_md("""## 4. Module 4 — Optional TemStaPro GPU Thermostability Run
-Runs TemStaPro on GPU if installed in Colab to obtain ESM-2 $P(T_m \\ge 65^\\circ\\text{C})$ predictions; seamlessly falls back to the 139-enzyme PETase pool Ridge calibrator if TemStaPro is unavailable.""")
-add_code("""TEMSTAPRO_TSV = WORKSPACE / "temstapro_results.tsv"
-temstapro_exe = shutil.which("temstapro")
-if temstapro_exe and FASTA_PATH and not TEMSTAPRO_TSV.exists():
-    print("Running TemStaPro on GPU...")
+Runs TemStaPro (ProtT5-XL embeddings) on GPU if available to obtain $P(T_m \\ge 65^\\circ\\text{C})$ predictions; seamlessly falls back to the 139-enzyme PETase pool Ridge calibrator if GPU or TemStaPro is unavailable.""")
+add_code("""try:
+    import torch
+    has_gpu = torch.cuda.is_available()
+except ImportError:
+    has_gpu = False
+
+TEMSTAPRO_TSV = WORKSPACE / "temstapro_results.tsv"
+TEMSTAPRO_SCRIPT = TEMSTAPRO_DIR / "temstapro"
+FORCE_TEMSTAPRO_CPU = False  # Set True if you intentionally want ProtT5 inference on CPU
+
+def parse_temstapro_mean_tsv(raw_tsv: pathlib.Path) -> pd.DataFrame:
+    df_tp = pd.read_csv(raw_tsv, sep="\\t")
+    if df_tp.empty:
+        return pd.DataFrame(columns=["id", "temstapro_tm65_prob"])
+    id_col = next(
+        (c for c in df_tp.columns if str(c).strip().lower() in {"id", "protein_id", "protein id", "header", "name"}),
+        df_tp.columns[0],
+    )
+    clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
+
+    cand_cols = [c for c in df_tp.columns if "65" in str(c)]
+    def _col_priority(col_name: str) -> tuple:
+        s = str(col_name).lower()
+        is_raw = ("raw" in s or "prob" in s or s in {"65", "t65"})
+        is_bin = ("bin" in s or "pred" in s or "class" in s or "label" in s)
+        return (0 if is_raw else (2 if is_bin else 1), len(s))
+
+    prob_series = None
+    for c in sorted(cand_cols, key=_col_priority):
+        vals = pd.to_numeric(df_tp[c], errors="coerce")
+        valid = vals.dropna()
+        if not valid.empty and ((valid >= 0.0) & (valid <= 1.0)).all():
+            prob_series = vals
+            print(f"Parsed TemStaPro 65C probability column: '{c}'")
+            break
+
+    if prob_series is None:
+        return pd.DataFrame(columns=["id", "temstapro_tm65_prob"])
+    return pd.DataFrame({"id": clean_ids, "temstapro_tm65_prob": prob_series}).dropna()
+
+if TEMSTAPRO_TSV.exists():
+    print(f"Using cached TemStaPro predictions: {TEMSTAPRO_TSV}")
+elif TEMSTAPRO_SCRIPT.exists() and FASTA_PATH and (has_gpu or FORCE_TEMSTAPRO_CPU):
+    pt_dir = WORKSPACE / "ProtTrans"
+    emb_dir = WORKSPACE / "temstapro_embeddings"
     tp_out = WORKSPACE / "temstapro_raw"
-    tp_out.mkdir(exist_ok=True)
-    res = subprocess.run([temstapro_exe, "-f", str(FASTA_PATH), "-d", str(tp_out), "--more-thresholds"], capture_output=True, text=True)
-    print("TemStaPro returncode:", res.returncode)
-    mean_files = list(tp_out.glob("*mean*.tsv")) + list(tp_out.glob("*.tsv"))
-    if mean_files:
-        df_tp = pd.read_csv(mean_files[0], sep="\\t")
-        id_c = df_tp.columns[0]
-        col65 = [c for c in df_tp.columns if "65" in str(c)]
-        if col65:
-            pd.DataFrame({"id": df_tp[id_c], "temstapro_tm65_prob": df_tp[col65[0]]}).to_csv(TEMSTAPRO_TSV, sep="\\t", index=False)
-            print("Saved TemStaPro predictions to", TEMSTAPRO_TSV)
+    pt_dir.mkdir(parents=True, exist_ok=True)
+    emb_dir.mkdir(parents=True, exist_ok=True)
+    tp_out.mkdir(parents=True, exist_ok=True)
+    raw_tsv = tp_out / "temstapro_mean_predictions.tsv"
+
+    try:
+        if not any(pt_dir.iterdir()):
+            print("Downloading ProtT5-XL weights for TemStaPro (one-time)...")
+            dl = subprocess.run(
+                [sys.executable, str(TEMSTAPRO_SCRIPT), "-d", str(pt_dir), "-t", str(TEMSTAPRO_DIR), "--download-only"],
+                cwd=str(TEMSTAPRO_DIR), capture_output=True, text=True,
+            )
+            if dl.returncode != 0:
+                print("ProtTrans download warning:", dl.stderr[-800:])
+
+        print(f"Running TemStaPro ({'GPU' if has_gpu else 'CPU'}) on {FASTA_PATH.name}...")
+        res = subprocess.run(
+            [
+                sys.executable, str(TEMSTAPRO_SCRIPT),
+                "-f", str(FASTA_PATH.resolve()),
+                "-d", str(pt_dir.resolve()),
+                "-t", str(TEMSTAPRO_DIR.resolve()),
+                "-e", str(emb_dir.resolve()),
+                "--mean-output", str(raw_tsv.resolve()),
+                "--more-thresholds",
+            ],
+            cwd=str(TEMSTAPRO_DIR), capture_output=True, text=True,
+        )
+        print("TemStaPro returncode:", res.returncode)
+        if res.returncode != 0:
+            print("TemStaPro stderr (tail):", res.stderr[-1000:])
+        if raw_tsv.exists() and raw_tsv.stat().st_size > 0:
+            parsed_tp = parse_temstapro_mean_tsv(raw_tsv)
+            if not parsed_tp.empty:
+                parsed_tp.to_csv(TEMSTAPRO_TSV, sep="\\t", index=False)
+                print(f"Saved {len(parsed_tp)} TemStaPro predictions to {TEMSTAPRO_TSV}")
+            else:
+                print("TemStaPro TSV had no parseable 65C probability column; falling back to 139-pool Ridge Tm estimator.")
+        else:
+            print("TemStaPro did not emit mean TSV; falling back to 139-pool Ridge Tm estimator.")
+    except Exception as exc:
+        print(f"TemStaPro execution skipped ({exc}); falling back to 139-pool Ridge Tm estimator.")
 else:
-    print("Using 139-pool Ridge-calibrated Tm estimator (TemStaPro CLI not present or already cached).")""")
+    reason = "no GPU runtime" if not has_gpu else ("FASTA missing" if not FASTA_PATH else "TemStaPro repo not found")
+    print(f"Using 139-pool Ridge-calibrated Tm estimator ({reason}).")""")
 
-add_md("""## 5. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, $\\hat{T}_m$, & Solubility""")
-add_code("""# Add module_4 and module_5 to sys.path if repo is mounted, or define inline helpers
-for mod_dir in [
-    pathlib.Path("."),
-    pathlib.Path("/content"),
-    pathlib.Path("module_4_biophysical_proxies"),
-    pathlib.Path("../module_4_biophysical_proxies"),
-    pathlib.Path("/content/drive/MyDrive/experiment_3/module_4_biophysical_proxies"),
-    pathlib.Path("/content/drive/MyDrive/experiment_3/generated_proteins"),
-    pathlib.Path("/content/drive/MyDrive/experiment_3"),
-    pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration/module_4_biophysical_proxies"),
-    pathlib.Path("module_5_triage_and_panel"),
-    pathlib.Path("../module_5_triage_and_panel"),
-    pathlib.Path("/content/drive/MyDrive/experiment_3/module_5_triage_and_panel"),
-    pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration/module_5_triage_and_panel"),
-]:
-    if mod_dir.exists() and str(mod_dir.resolve()) not in sys.path:
-        sys.path.insert(0, str(mod_dir.resolve()))
+add_md("""## 5. Module 4 Implementation (Biophysical Proxies, Disulfides, $\\hat{T}_m$ & Solubility)
+Inlined directly from `biophysical_proxies_utils.py` and `mod_04_biophysical_proxies.py` so this notebook runs standalone.""")
+add_code(mod4_utils_src + "\n\n\n" + mod4_runner_src)
 
-from mod_04_biophysical_proxies import run_module_4
-from mod_05_decoupled_triage import run_module_5
+add_md("""## 6. Module 5 Implementation (Stage 1 Gate, Stage 2 Z-Score Ranking & 48-Target Panel)
+Inlined directly from `triage_panel_utils.py` and `mod_05_decoupled_triage.py` so this notebook runs standalone.""")
+add_code(mod5_utils_src + "\n\n\n" + mod5_runner_src)
 
-df_m4 = run_module_4(
+add_md("## 7. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, $\\hat{T}_m$, & Solubility")
+add_code("""df_m4 = run_module_4(
     fasta_path=FASTA_PATH,
     reranked_tsv=RERANK_TSV,
     grid_tsv=GRID_TSV,
@@ -206,7 +363,7 @@ df_m4 = run_module_4(
 )
 df_m4.head(5)""")
 
-add_md("""## 6. Run Module 5: Stage 1 Binary Gate, Stage 2 Z-Score Ranking & 48-Target Wet-Lab Panel""")
+add_md("## 8. Run Module 5: Stage 1 Binary Gate, Stage 2 Z-Score Ranking & 48-Target Wet-Lab Panel")
 add_code("""summary_m5 = run_module_5(
     fasta_path=FASTA_PATH,
     reranked_tsv=RERANK_TSV,
@@ -227,9 +384,11 @@ print("\\n48-Target Wet-Lab Panel Breakdown:")
 print(df_panel["panel"].value_counts())
 df_panel[df_panel["panel"] == "A_thermostable_lead"][["id", "fitness_score", "mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "predicted_tm", "solubility_score"]]""")
 
-add_md("""## 7. Visualization: Stage 1 Elimination, Z-Score Pareto Space & 48-Target Panel""")
+add_md("## 9. Visualization: Stage 1 Elimination, Z-Score Pareto Space & 48-Target Panel")
 add_code("""df_audit = pd.read_csv(OUT_DIR / "triage_elimination_audit.tsv", sep="\\t")
 passers = df_ranked[df_ranked["passed_stage1_gate"]].copy()
+if "max_pid" not in passers.columns:
+    passers["max_pid"] = 70.0
 
 fig, axes = plt.subplots(2, 2, figsize=(15, 11))
 
@@ -287,8 +446,8 @@ fig_path = OUT_DIR / "module_4_5_triage_summary.png"
 plt.savefig(fig_path, dpi=300)
 plt.show()""")
 
-add_md("## 8. Export & Sync Modules 4 & 5 Artifacts to Google Drive")
-add_code("""if 'google.colab' in sys.modules:
+add_md("## 10. Export & Sync Modules 4 & 5 Artifacts to Google Drive")
+add_code("""if "google.colab" in sys.modules:
     drive_out = pathlib.Path("/content/drive/MyDrive/experiment_3/module_4_5_results")
     drive_out.mkdir(parents=True, exist_ok=True)
     for f in OUT_DIR.glob("*"):

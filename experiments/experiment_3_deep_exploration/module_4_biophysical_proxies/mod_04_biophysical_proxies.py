@@ -52,10 +52,10 @@ def _parse_coord(val: Any) -> Optional[list]:
 
 
 def run_module_4(
-    fasta_path: pathlib.Path,
-    reranked_tsv: pathlib.Path,
-    pool_fasta: pathlib.Path,
-    pool_metadata_tsv: pathlib.Path,
+    fasta_path: Optional[pathlib.Path],
+    reranked_tsv: Optional[pathlib.Path],
+    pool_fasta: Optional[pathlib.Path],
+    pool_metadata_tsv: Optional[pathlib.Path],
     out_dir: pathlib.Path,
     grid_tsv: Optional[pathlib.Path] = None,
     relaxed_pdb_dir: Optional[pathlib.Path] = None,
@@ -67,6 +67,9 @@ def run_module_4(
     external_sol_tsv: Optional[pathlib.Path] = None,
 ) -> pd.DataFrame:
     """Execute Module 4 biophysical proxy computation and save summary artifacts."""
+    if fasta_path is None or not fasta_path.exists():
+        raise FileNotFoundError(f"Candidate FASTA not found: {fasta_path}")
+
     out_dir.mkdir(parents=True, exist_ok=True)
     print("=" * 78)
     print("EXPERIMENT 3 — MODULE 4: INTERFACIAL ADSORPTION & THERMOSTABILITY PROXIES")
@@ -81,7 +84,7 @@ def run_module_4(
         df_g = pd.read_csv(grid_tsv, sep="\t")
         if "design_id" in df_g.columns:
             rerank_map.update(df_g.drop_duplicates("design_id").set_index("design_id").to_dict(orient="index"))
-    if reranked_tsv.exists():
+    if reranked_tsv and reranked_tsv.exists():
         df_rerank = pd.read_csv(reranked_tsv, sep="\t")
         if "design_id" in df_rerank.columns:
             for k, v in df_rerank.drop_duplicates("design_id").set_index("design_id").to_dict(orient="index").items():
@@ -128,6 +131,8 @@ def run_module_4(
         pdb_path: Optional[pathlib.Path] = None
         if relaxed_pdb_dir and (relaxed_pdb_dir / f"{qid}_relaxed.pdb").exists():
             pdb_path = relaxed_pdb_dir / f"{qid}_relaxed.pdb"
+        elif relaxed_pdb_dir and (relaxed_pdb_dir / f"{qid}.pdb").exists():
+            pdb_path = relaxed_pdb_dir / f"{qid}.pdb"
         elif esmfold_pdb_dir and (esmfold_pdb_dir / f"{qid}.pdb").exists():
             pdb_path = esmfold_pdb_dir / f"{qid}.pdb"
 
@@ -153,14 +158,14 @@ def run_module_4(
             calibrator=calibrator,
             has_cterm_disulfide=bool(ds["has_cterm_disulfide"]),
             disulfide_count=int(ds["disulfide_count"]),
-            delta_ll=float(delta_ll) if delta_ll is not None else None,
+            delta_ll=float(delta_ll) if delta_ll is not None and not pd.isna(delta_ll) else None,
             temstapro_prob65=ext_tm.get("temstapro_tm65_prob"),
             deepstabp_tm=ext_tm.get("deepstabp_tm") or ext_tm.get("predicted_tm"),
         )
 
         sol_res = predict_ecoli_solubility(
             sequence=seq,
-            mean_plddt=float(mean_plddt) if mean_plddt is not None else None,
+            mean_plddt=float(mean_plddt) if mean_plddt is not None and not pd.isna(mean_plddt) else None,
             external_solubility=ext_sol_map.get(qid),
         )
         seq_feats = extract_sequence_biophysical_features(seq)

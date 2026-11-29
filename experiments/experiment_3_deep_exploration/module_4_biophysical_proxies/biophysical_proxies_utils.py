@@ -394,21 +394,44 @@ def predict_thermostability(
         ds_bonus += 1.5
     # Contrastive thermo log-likelihood refinement (centered around median ~580)
     ll_adj = 0.0
-    if delta_ll is not None and not (isinstance(delta_ll, float) and math.isnan(delta_ll)):
-        ll_adj = float(np.clip((delta_ll - 550.0) / 150.0, -2.0, 4.0))
+    if delta_ll is not None:
+        try:
+            dll_val = float(delta_ll)
+            if not math.isnan(dll_val):
+                ll_adj = float(np.clip((dll_val - 550.0) / 150.0, -2.0, 4.0))
+        except (TypeError, ValueError):
+            pass
 
     ridge_tm = float(np.clip(base_tm + ds_bonus + ll_adj, 32.0, 92.0))
 
-    if deepstabp_tm is not None and not (isinstance(deepstabp_tm, float) and math.isnan(deepstabp_tm)):
-        final_tm = float(deepstabp_tm)
+    deep_val = None
+    if deepstabp_tm is not None:
+        try:
+            v = float(deepstabp_tm)
+            if not math.isnan(v):
+                deep_val = v
+        except (TypeError, ValueError):
+            pass
+
+    if deep_val is not None:
+        final_tm = deep_val
         source = "deepstabp"
     else:
         final_tm = ridge_tm
         source = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
 
     # Logistic probability of Tm >= 65 C if TemStaPro was not executed externally
-    if temstapro_prob65 is not None and not (isinstance(temstapro_prob65, float) and math.isnan(temstapro_prob65)):
-        prob_65 = float(np.clip(temstapro_prob65, 0.0, 1.0))
+    tp_val = None
+    if temstapro_prob65 is not None:
+        try:
+            v = float(temstapro_prob65)
+            if not math.isnan(v):
+                tp_val = v
+        except (TypeError, ValueError):
+            pass
+
+    if tp_val is not None:
+        prob_65 = float(np.clip(tp_val, 0.0, 1.0))
         if source != "deepstabp":
             source = f"{source}+temstapro"
     else:

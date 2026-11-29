@@ -39,10 +39,10 @@ from triage_panel_utils import (
 
 
 def run_module_5(
-    fasta_path: pathlib.Path,
-    reranked_tsv: pathlib.Path,
+    fasta_path: Optional[pathlib.Path],
+    reranked_tsv: Optional[pathlib.Path],
     mod4_features_tsv: pathlib.Path,
-    pool_fasta: pathlib.Path,
+    pool_fasta: Optional[pathlib.Path],
     out_dir: pathlib.Path,
     grid_tsv: Optional[pathlib.Path] = None,
     plddt_tsv: Optional[pathlib.Path] = None,
@@ -52,6 +52,9 @@ def run_module_5(
     seed: int = 42,
 ) -> dict:
     """Execute Module 5 decoupled triage and 48-target panel assembly."""
+    if fasta_path is None or not fasta_path.exists():
+        raise FileNotFoundError(f"Candidate FASTA not found: {fasta_path}")
+
     out_dir.mkdir(parents=True, exist_ok=True)
     print("=" * 78)
     print("EXPERIMENT 3 — MODULE 5: DECOUPLED TRIAGE & 48-TARGET WET-LAB PANEL")
@@ -69,7 +72,7 @@ def run_module_5(
         g_cols = [c for c in ["design_id", "n_examples", "temperature", "max_pid", "delta_ll"] if c in df_g.columns]
         if "design_id" in g_cols:
             df = df.merge(df_g[g_cols].drop_duplicates("design_id").rename(columns={"design_id": "id"}), on="id", how="left")
-    if reranked_tsv.exists():
+    if reranked_tsv and reranked_tsv.exists():
         df_m2 = pd.read_csv(reranked_tsv, sep="\t")
         m2_cols = [c for c in ["design_id", "n_examples", "temperature", "max_pid", "delta_ll"] if c in df_m2.columns]
         if "design_id" in m2_cols:
@@ -80,6 +83,8 @@ def run_module_5(
             for col in [c for c in df_m2_ren.columns if c not in df.columns]:
                 df[col] = df_m2_ren[col]
             df = df.reset_index()
+    if "max_pid" not in df.columns:
+        df["max_pid"] = 70.0
 
     # Merge Module 4 interfacial & stability features
     if not mod4_features_tsv.exists():
