@@ -31,7 +31,9 @@ for p in (str(MOD4_DIR), str(MOD5_DIR)):
 from biophysical_proxies_utils import (
     audit_disulfide_topology,
     compute_cleft_interface_proxies,
+    estimate_tm_from_temstapro_probs,
     fit_pool_tm_calibrator,
+    parse_temstapro_mean_tsv,
     predict_ecoli_solubility,
     predict_thermostability,
 )
@@ -279,6 +281,39 @@ class TestModules4And5(unittest.TestCase):
                 p_seq = pa_seqs[parent_id]
                 diffs = [(a, b) for a, b in zip(p_seq, ko_row["sequence"]) if a != b]
                 self.assertEqual(diffs, [("S", "A")])
+
+    def test_05_temstapro_tsv_parsing_and_tm_integration(self):
+        """TemStaPro multi-threshold TSV parser prefers raw probabilities over binary columns and drives predicted_tm."""
+        tsv_content = (
+            "protein id\tlength\tt40_raw\tt40_bin\tt45_raw\tt45_bin\tt50_raw\tt50_bin\t"
+            "t55_raw\tt55_bin\tt60_raw\tt60_bin\tt65_raw\tt65_bin\tt70_raw\tt70_bin\t"
+            "t75_raw\tt75_bin\tt80_raw\tt80_bin\tleft_hand_label\tclash\n"
+            ">003_LCC_ICCG LCC-ICCG\t260\t0.99\t1\t0.99\t1\t0.98\t1\t0.97\t1\t0.96\t1\t0.94\t1\t0.90\t1\t0.85\t1\t0.75\t1\t80<=\t-\n"
+            ">001_IsPETase WT\t264\t0.90\t1\t0.60\t1\t0.20\t0\t0.05\t0\t0.02\t0\t0.01\t0\t0.00\t0\t0.00\t0\t0.00\t0\t[45-50)\t-\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_tsv = pathlib.Path(tmp) / "temstapro_mean_predictions.tsv"
+            raw_tsv.write_text(tsv_content, encoding="utf-8")
+            parsed = parse_temstapro_mean_tsv(raw_tsv)
+            self.assertEqual(len(parsed), 2)
+            by_id = parsed.set_index("id").to_dict(orient="index")
+            self.assertAlmostEqual(by_id["003_LCC_ICCG"]["temstapro_tm65_prob"], 0.94, places=3)
+            self.assertGreater(by_id["003_LCC_ICCG"]["temstapro_tm"], 75.0)
+            self.assertAlmostEqual(by_id["001_IsPETase"]["temstapro_tm65_prob"], 0.01, places=3)
+            self.assertLess(by_id["001_IsPETase"]["temstapro_tm"], 50.0)
+
+            bms = {b["id"]: b["sequence"] for b in build_engineered_benchmarks(self.pool_fasta)}
+            cal = fit_pool_tm_calibrator(self.pool_fasta, self.pool_meta)
+            tm_iccg = predict_thermostability(
+                bms["003_LCC_ICCG"],
+                cal,
+                has_cterm_disulfide=True,
+                temstapro_prob65=by_id["003_LCC_ICCG"]["temstapro_tm65_prob"],
+                temstapro_tm=by_id["003_LCC_ICCG"]["temstapro_tm"],
+            )
+            self.assertEqual(tm_iccg["tm_source"], "temstapro")
+            self.assertTrue(tm_iccg["passed_tm65"])
+            self.assertGreater(tm_iccg["predicted_tm"], 75.0)
 
 
 if __name__ == "__main__":

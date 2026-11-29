@@ -247,7 +247,9 @@ print(f"  Relaxed PDBs  : {len(list(RELAX_DIR.glob('*.pdb')))} files")""")
 
 add_md("""## 4. Module 4 — Optional TemStaPro GPU Thermostability Run
 Runs TemStaPro (ProtT5-XL embeddings) on GPU if available to obtain $P(T_m \\ge 65^\\circ\\text{C})$ predictions; seamlessly falls back to the 139-enzyme PETase pool Ridge calibrator if GPU or TemStaPro is unavailable.""")
-add_code("""try:
+add_code("""import re
+
+try:
     import torch
     has_gpu = torch.cuda.is_available()
 except ImportError:
@@ -257,39 +259,86 @@ TEMSTAPRO_TSV = WORKSPACE / "temstapro_results.tsv"
 TEMSTAPRO_SCRIPT = TEMSTAPRO_DIR / "temstapro"
 FORCE_TEMSTAPRO_CPU = False  # Set True if you intentionally want ProtT5 inference on CPU
 
+def estimate_tm_from_temstapro_probs(thresh_probs: dict):
+    if len(thresh_probs) < 3:
+        return None
+    temps = sorted(thresh_probs.keys())
+    probs = np.clip(np.array([float(thresh_probs[t]) for t in temps], dtype=float), 0.0, 1.0)
+    s_left = np.minimum.accumulate(probs)
+    s_right = np.maximum.accumulate(probs[::-1])[::-1]
+    s = 0.5 * (s_left + s_right)
+    trap_area = sum(0.5 * (s[i] + s[i + 1]) * (temps[i + 1] - temps[i]) for i in range(len(temps) - 1))
+    tm_est = float(temps[0]) - 5.0 * (1.0 - float(s[0])) + float(trap_area) + 8.0 * float(s[-1])
+    return round(float(np.clip(tm_est, 32.0, 92.0)), 2)
+
 def parse_temstapro_mean_tsv(raw_tsv: pathlib.Path) -> pd.DataFrame:
     df_tp = pd.read_csv(raw_tsv, sep="\\t")
     if df_tp.empty:
-        return pd.DataFrame(columns=["id", "temstapro_tm65_prob"])
+        return pd.DataFrame(columns=["id", "temstapro_tm65_prob", "temstapro_tm"])
     id_col = next(
         (c for c in df_tp.columns if str(c).strip().lower() in {"id", "protein_id", "protein id", "header", "name"}),
         df_tp.columns[0],
     )
     clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
 
-    cand_cols = [c for c in df_tp.columns if "65" in str(c)]
-    def _col_priority(col_name: str) -> tuple:
-        s = str(col_name).lower()
-        is_raw = ("raw" in s or "prob" in s or s in {"65", "t65"})
-        is_bin = ("bin" in s or "pred" in s or "class" in s or "label" in s)
-        return (0 if is_raw else (2 if is_bin else 1), len(s))
+    def _pick_prob_col(thresh: int):
+        pat = re.compile(rf"(?<!\\d){thresh}(?!\\d)")
+        cand_cols = [
+            c for c in df_tp.columns
+            if c != id_col
+            and pat.search(str(c))
+            and not any(bad in str(c).lower() for bad in ("label", "clash", "length", "seq"))
+        ]
+        scored = []
+        for c in cand_cols:
+            vals = pd.to_numeric(df_tp[c], errors="coerce")
+            valid = vals.dropna()
+            if valid.empty or not ((valid >= 0.0) & (valid <= 1.0)).all():
+                continue
+            s = str(c).lower().strip()
+            is_raw = ("raw" in s or "prob" in s or "score" in s or s in {str(thresh), f"t{thresh}"})
+            is_bin = ("bin" in s or "pred" in s or "class" in s)
+            is_non_binary = bool(((valid > 0.0) & (valid < 1.0)).any())
+            prio = (0 if is_raw else (2 if is_bin else 1), 0 if is_non_binary else 1, len(s))
+            scored.append((prio, c, vals))
+        if not scored:
+            return None
+        scored.sort(key=lambda item: item[0])
+        return scored[0][2]
 
-    prob_series = None
-    for c in sorted(cand_cols, key=_col_priority):
-        vals = pd.to_numeric(df_tp[c], errors="coerce")
-        valid = vals.dropna()
-        if not valid.empty and ((valid >= 0.0) & (valid <= 1.0)).all():
-            prob_series = vals
-            print(f"Parsed TemStaPro 65C probability column: '{c}'")
-            break
+    thresh_series = {}
+    for t in (40, 45, 50, 55, 60, 65, 70, 75, 80):
+        ser = _pick_prob_col(t)
+        if ser is not None:
+            thresh_series[t] = ser
 
-    if prob_series is None:
-        return pd.DataFrame(columns=["id", "temstapro_tm65_prob"])
-    return pd.DataFrame({"id": clean_ids, "temstapro_tm65_prob": prob_series}).dropna()
+    if not thresh_series:
+        return pd.DataFrame(columns=["id", "temstapro_tm65_prob", "temstapro_tm"])
 
-if TEMSTAPRO_TSV.exists():
-    print(f"Using cached TemStaPro predictions: {TEMSTAPRO_TSV}")
-elif TEMSTAPRO_SCRIPT.exists() and FASTA_PATH and (has_gpu or FORCE_TEMSTAPRO_CPU):
+    print(f"Parsed TemStaPro thresholds: {sorted(thresh_series.keys())} from columns {list(df_tp.columns)}")
+    rows = []
+    for idx in df_tp.index:
+        rid = clean_ids.loc[idx]
+        t_probs = {t: float(ser.loc[idx]) for t, ser in thresh_series.items() if not pd.isna(ser.loc[idx])}
+        if not t_probs:
+            continue
+        p65 = t_probs.get(65)
+        tm_est = estimate_tm_from_temstapro_probs(t_probs)
+        rows.append({
+            "id": rid,
+            "temstapro_tm65_prob": round(p65, 4) if p65 is not None else np.nan,
+            "temstapro_tm": tm_est if tm_est is not None else np.nan,
+        })
+    return pd.DataFrame(rows)
+
+cached_ok = False
+if TEMSTAPRO_TSV.exists() and TEMSTAPRO_TSV.stat().st_size > 0:
+    df_cached_tp = pd.read_csv(TEMSTAPRO_TSV, sep="\\t")
+    if not df_cached_tp.empty and {"id", "temstapro_tm65_prob", "temstapro_tm"}.issubset(df_cached_tp.columns):
+        cached_ok = True
+        print(f"Using cached TemStaPro predictions ({len(df_cached_tp)} rows): {TEMSTAPRO_TSV}")
+
+if not cached_ok and TEMSTAPRO_SCRIPT.exists() and FASTA_PATH and (has_gpu or FORCE_TEMSTAPRO_CPU):
     pt_dir = WORKSPACE / "ProtTrans"
     emb_dir = WORKSPACE / "temstapro_embeddings"
     tp_out = WORKSPACE / "temstapro_raw"
@@ -298,44 +347,56 @@ elif TEMSTAPRO_SCRIPT.exists() and FASTA_PATH and (has_gpu or FORCE_TEMSTAPRO_CP
     tp_out.mkdir(parents=True, exist_ok=True)
     raw_tsv = tp_out / "temstapro_mean_predictions.tsv"
 
+    tp_dir_abs = TEMSTAPRO_DIR.resolve()
+    tp_script_abs = TEMSTAPRO_SCRIPT.resolve()
+    pt_dir_abs = pt_dir.resolve()
+    emb_dir_abs = emb_dir.resolve()
+    raw_tsv_abs = raw_tsv.resolve()
+    fasta_abs = FASTA_PATH.resolve()
+
     try:
-        if not any(pt_dir.iterdir()):
+        if not any(pt_dir_abs.iterdir()):
             print("Downloading ProtT5-XL weights for TemStaPro (one-time)...")
             dl = subprocess.run(
-                [sys.executable, str(TEMSTAPRO_SCRIPT), "-d", str(pt_dir), "-t", str(TEMSTAPRO_DIR), "--download-only"],
-                cwd=str(TEMSTAPRO_DIR), capture_output=True, text=True,
+                [sys.executable, str(tp_script_abs), "-d", str(pt_dir_abs), "-t", str(tp_dir_abs), "--download-only"],
+                cwd=str(tp_dir_abs), capture_output=True, text=True,
             )
             if dl.returncode != 0:
-                print("ProtTrans download warning:", dl.stderr[-800:])
+                print("ProtTrans download warning:", (dl.stderr or dl.stdout)[-800:])
 
         print(f"Running TemStaPro ({'GPU' if has_gpu else 'CPU'}) on {FASTA_PATH.name}...")
         res = subprocess.run(
             [
-                sys.executable, str(TEMSTAPRO_SCRIPT),
-                "-f", str(FASTA_PATH.resolve()),
-                "-d", str(pt_dir.resolve()),
-                "-t", str(TEMSTAPRO_DIR.resolve()),
-                "-e", str(emb_dir.resolve()),
-                "--mean-output", str(raw_tsv.resolve()),
+                sys.executable, str(tp_script_abs),
+                "-f", str(fasta_abs),
+                "-d", str(pt_dir_abs),
+                "-t", str(tp_dir_abs),
+                "-e", str(emb_dir_abs),
+                "--mean-output", str(raw_tsv_abs),
                 "--more-thresholds",
             ],
-            cwd=str(TEMSTAPRO_DIR), capture_output=True, text=True,
+            cwd=str(tp_dir_abs), capture_output=True, text=True,
         )
         print("TemStaPro returncode:", res.returncode)
         if res.returncode != 0:
-            print("TemStaPro stderr (tail):", res.stderr[-1000:])
-        if raw_tsv.exists() and raw_tsv.stat().st_size > 0:
-            parsed_tp = parse_temstapro_mean_tsv(raw_tsv)
+            print("TemStaPro stderr (tail):", (res.stderr or res.stdout)[-1000:])
+        elif (not raw_tsv_abs.exists() or raw_tsv_abs.stat().st_size == 0) and res.stdout and "\\t" in res.stdout:
+            raw_tsv_abs.write_text(res.stdout, encoding="utf-8")
+
+        if raw_tsv_abs.exists() and raw_tsv_abs.stat().st_size > 0:
+            shutil.copy(raw_tsv_abs, OUT_DIR / "temstapro_mean_predictions.tsv")
+            parsed_tp = parse_temstapro_mean_tsv(raw_tsv_abs)
             if not parsed_tp.empty:
                 parsed_tp.to_csv(TEMSTAPRO_TSV, sep="\\t", index=False)
-                print(f"Saved {len(parsed_tp)} TemStaPro predictions to {TEMSTAPRO_TSV}")
+                shutil.copy(TEMSTAPRO_TSV, OUT_DIR / "temstapro_results.tsv")
+                print(f"Saved {len(parsed_tp)} TemStaPro predictions to {TEMSTAPRO_TSV} (mean Tm={parsed_tp['temstapro_tm'].mean():.1f} C)")
             else:
-                print("TemStaPro TSV had no parseable 65C probability column; falling back to 139-pool Ridge Tm estimator.")
+                print("TemStaPro TSV had no parseable threshold columns; falling back to 139-pool Ridge Tm estimator.")
         else:
             print("TemStaPro did not emit mean TSV; falling back to 139-pool Ridge Tm estimator.")
     except Exception as exc:
         print(f"TemStaPro execution skipped ({exc}); falling back to 139-pool Ridge Tm estimator.")
-else:
+elif not cached_ok:
     reason = "no GPU runtime" if not has_gpu else ("FASTA missing" if not FASTA_PATH else "TemStaPro repo not found")
     print(f"Using 139-pool Ridge-calibrated Tm estimator ({reason}).")""")
 

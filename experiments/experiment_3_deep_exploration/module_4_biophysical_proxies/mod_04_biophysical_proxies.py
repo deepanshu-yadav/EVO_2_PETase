@@ -160,6 +160,7 @@ def run_module_4(
             disulfide_count=int(ds["disulfide_count"]),
             delta_ll=float(delta_ll) if delta_ll is not None and not pd.isna(delta_ll) else None,
             temstapro_prob65=ext_tm.get("temstapro_tm65_prob"),
+            temstapro_tm=ext_tm.get("temstapro_tm"),
             deepstabp_tm=ext_tm.get("deepstabp_tm") or ext_tm.get("predicted_tm"),
         )
 

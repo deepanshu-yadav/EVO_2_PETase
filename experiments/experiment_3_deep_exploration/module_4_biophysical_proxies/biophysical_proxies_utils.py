@@ -358,6 +358,89 @@ def fit_pool_tm_calibrator(
     }
 
 
+def estimate_tm_from_temstapro_probs(thresh_probs: Dict[int, float]) -> Optional[float]:
+    """Convert TemStaPro multi-threshold P(Tm >= T) survival curve into a continuous Tm (C) estimate."""
+    if len(thresh_probs) < 3:
+        return None
+    temps = sorted(thresh_probs.keys())
+    probs = np.clip(np.array([float(thresh_probs[t]) for t in temps], dtype=float), 0.0, 1.0)
+    # Smooth any classifier clashes into a monotonic non-increasing survival curve
+    s_left = np.minimum.accumulate(probs)
+    s_right = np.maximum.accumulate(probs[::-1])[::-1]
+    s = 0.5 * (s_left + s_right)
+    trap_area = sum(0.5 * (s[i] + s[i + 1]) * (temps[i + 1] - temps[i]) for i in range(len(temps) - 1))
+    tm_est = float(temps[0]) - 5.0 * (1.0 - float(s[0])) + float(trap_area) + 8.0 * float(s[-1])
+    return round(float(np.clip(tm_est, 32.0, 92.0)), 2)
+
+
+def parse_temstapro_mean_tsv(raw_tsv: pathlib.Path) -> "pd.DataFrame":
+    """Parse TemStaPro --mean-output TSV into id, temstapro_tm65_prob, and multi-threshold temstapro_tm."""
+    import pandas as pd
+
+    df_tp = pd.read_csv(raw_tsv, sep="\t")
+    if df_tp.empty:
+        return pd.DataFrame(columns=["id", "temstapro_tm65_prob", "temstapro_tm"])
+
+    id_col = next(
+        (c for c in df_tp.columns if str(c).strip().lower() in {"id", "protein_id", "protein id", "header", "name"}),
+        df_tp.columns[0],
+    )
+    clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
+
+    def _pick_prob_col(thresh: int) -> Optional[pd.Series]:
+        pat = re.compile(rf"(?<!\d){thresh}(?!\d)")
+        cand_cols = [
+            c for c in df_tp.columns
+            if c != id_col
+            and pat.search(str(c))
+            and not any(bad in str(c).lower() for bad in ("label", "clash", "length", "seq"))
+        ]
+        scored = []
+        for c in cand_cols:
+            vals = pd.to_numeric(df_tp[c], errors="coerce")
+            valid = vals.dropna()
+            if valid.empty or not ((valid >= 0.0) & (valid <= 1.0)).all():
+                continue
+            s = str(c).lower().strip()
+            is_raw = ("raw" in s or "prob" in s or "score" in s or s in {str(thresh), f"t{thresh}"})
+            is_bin = ("bin" in s or "pred" in s or "class" in s)
+            is_non_binary = bool(((valid > 0.0) & (valid < 1.0)).any())
+            prio = (0 if is_raw else (2 if is_bin else 1), 0 if is_non_binary else 1, len(s))
+            scored.append((prio, c, vals))
+        if not scored:
+            return None
+        scored.sort(key=lambda item: item[0])
+        return scored[0][2]
+
+    thresh_series: Dict[int, pd.Series] = {}
+    for t in (40, 45, 50, 55, 60, 65, 70, 75, 80):
+        ser = _pick_prob_col(t)
+        if ser is not None:
+            thresh_series[t] = ser
+
+    if not thresh_series:
+        return pd.DataFrame(columns=["id", "temstapro_tm65_prob", "temstapro_tm"])
+
+    rows = []
+    for idx in df_tp.index:
+        rid = clean_ids.loc[idx]
+        t_probs = {
+            t: float(ser.loc[idx])
+            for t, ser in thresh_series.items()
+            if not pd.isna(ser.loc[idx])
+        }
+        if not t_probs:
+            continue
+        p65 = t_probs.get(65)
+        tm_est = estimate_tm_from_temstapro_probs(t_probs)
+        rows.append({
+            "id": rid,
+            "temstapro_tm65_prob": round(p65, 4) if p65 is not None else np.nan,
+            "temstapro_tm": tm_est if tm_est is not None else np.nan,
+        })
+    return pd.DataFrame(rows)
+
+
 def predict_thermostability(
     sequence: str,
     calibrator: Optional[Dict[str, Any]],
@@ -365,6 +448,7 @@ def predict_thermostability(
     disulfide_count: int = 0,
     delta_ll: Optional[float] = None,
     temstapro_prob65: Optional[float] = None,
+    temstapro_tm: Optional[float] = None,
     deepstabp_tm: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Predict enzyme melting temperature (Tm, C) and >=65C thermostability classification.
@@ -413,14 +497,15 @@ def predict_thermostability(
         except (TypeError, ValueError):
             pass
 
-    if deep_val is not None:
-        final_tm = deep_val
-        source = "deepstabp"
-    else:
-        final_tm = ridge_tm
-        source = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
+    tp_tm_val = None
+    if temstapro_tm is not None:
+        try:
+            v = float(temstapro_tm)
+            if not math.isnan(v):
+                tp_tm_val = v
+        except (TypeError, ValueError):
+            pass
 
-    # Logistic probability of Tm >= 65 C if TemStaPro was not executed externally
     tp_val = None
     if temstapro_prob65 is not None:
         try:
@@ -430,9 +515,26 @@ def predict_thermostability(
         except (TypeError, ValueError):
             pass
 
+    if deep_val is not None:
+        final_tm = deep_val
+        source = "deepstabp"
+    elif tp_tm_val is not None:
+        final_tm = float(np.clip(tp_tm_val, 32.0, 92.0))
+        source = "temstapro"
+    elif tp_val is not None:
+        p_clip = float(np.clip(tp_val, 0.02, 0.98))
+        implied_tm = 65.0 + 4.5 * math.log(p_clip / (1.0 - p_clip))
+        final_tm = float(np.clip(0.6 * implied_tm + 0.4 * ridge_tm, 32.0, 92.0))
+        base_src = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
+        source = f"{base_src}+temstapro_p65"
+    else:
+        final_tm = ridge_tm
+        source = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
+
+    # Logistic probability of Tm >= 65 C if TemStaPro was not executed externally
     if tp_val is not None:
         prob_65 = float(np.clip(tp_val, 0.0, 1.0))
-        if source != "deepstabp":
+        if source in {"pool_ridge_calibrated", "biophysical_heuristic"}:
             source = f"{source}+temstapro"
     else:
         prob_65 = float(1.0 / (1.0 + math.exp(-(final_tm - 65.0) / 4.5)))

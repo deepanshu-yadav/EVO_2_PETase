@@ -195,6 +195,11 @@ def standardize_z(series: pd.Series) -> pd.Series:
     return (vals - mu) / sd
 
 
+def _as_bool_series(series: pd.Series, default: bool = False) -> pd.Series:
+    """Convert nullable/object series to strict bool without pandas FutureWarning."""
+    return series.astype("boolean").fillna(default).astype(bool)
+
+
 def apply_stage1_hard_gate(df: pd.DataFrame) -> pd.DataFrame:
     """Stage 1: Hard binary plausibility elimination before continuous Z-score ranking.
 
@@ -204,7 +209,8 @@ def apply_stage1_hard_gate(df: pd.DataFrame) -> pd.DataFrame:
     out["gate_plddt80"] = pd.to_numeric(out["mean_plddt"], errors="coerce").fillna(0.0) >= 80.0
 
     if "seq_triad_intact" in out.columns:
-        seq_triad = out["seq_triad_intact"].fillna(out["sequence"].map(has_sequence_triad)).astype(bool)
+        fallback_triad = out["sequence"].map(has_sequence_triad).astype("boolean")
+        seq_triad = out["seq_triad_intact"].astype("boolean").fillna(fallback_triad).astype(bool)
     else:
         seq_triad = out["sequence"].map(has_sequence_triad).astype(bool)
     out["gate_seq_triad"] = seq_triad
@@ -262,8 +268,8 @@ def compute_zscore_fitness(df_gated: pd.DataFrame) -> pd.DataFrame:
     dist_3pet = pd.to_numeric(out.get("3pet_attack_dist", pd.Series(99.0, index=out.index)), errors="coerce").fillna(99.0)
     out["min_attack_dist"] = np.minimum(dist_2he, dist_3pet)
     out["any_strict_nac"] = (
-        out.get("2he_mhet_is_nac", pd.Series(False, index=out.index)).fillna(False).astype(bool)
-        | out.get("3pet_is_nac", pd.Series(False, index=out.index)).fillna(False).astype(bool)
+        _as_bool_series(out.get("2he_mhet_is_nac", pd.Series(False, index=out.index)))
+        | _as_bool_series(out.get("3pet_is_nac", pd.Series(False, index=out.index)))
     )
 
     if "tm_ref" not in out.columns:
@@ -341,10 +347,10 @@ def assemble_wetlab_panel_48(
     # Ensure required flags exist with safe defaults
     if "triad_intact" not in passers.columns:
         passers["triad_intact"] = True
-    passers["triad_intact"] = passers["triad_intact"].fillna(False).astype(bool)
+    passers["triad_intact"] = _as_bool_series(passers["triad_intact"])
     if "has_groove_w159" not in passers.columns:
         passers["has_groove_w159"] = False
-    passers["has_groove_w159"] = passers["has_groove_w159"].fillna(False).astype(bool)
+    passers["has_groove_w159"] = _as_bool_series(passers["has_groove_w159"])
     if "max_pid" not in passers.columns:
         passers["max_pid"] = 70.0
     if "delta_ll" not in passers.columns:

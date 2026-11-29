@@ -982,6 +982,18 @@ def fit_pool_tm_calibrator(pool_fasta, metadata_tsv):
     return {"feature_keys": fkeys, "mu": mu, "sd": sd, "w": w, "y_mean": y_mean, "n_samples": len(y)}
 
 # Optional TemStaPro GPU run on the 6 benchmark FASTA records
+def estimate_tm_from_temstapro_probs(thresh_probs):
+    if len(thresh_probs) < 3:
+        return None
+    temps = sorted(thresh_probs.keys())
+    probs = np.clip(np.array([float(thresh_probs[t]) for t in temps], dtype=float), 0.0, 1.0)
+    s_left = np.minimum.accumulate(probs)
+    s_right = np.maximum.accumulate(probs[::-1])[::-1]
+    s = 0.5 * (s_left + s_right)
+    trap_area = sum(0.5 * (s[i] + s[i + 1]) * (temps[i + 1] - temps[i]) for i in range(len(temps) - 1))
+    tm_est = float(temps[0]) - 5.0 * (1.0 - float(s[0])) + float(trap_area) + 8.0 * float(s[-1])
+    return round(float(np.clip(tm_est, 32.0, 92.0)), 2)
+
 def parse_temstapro_mean_tsv(raw_tsv):
     df_tp = pd.read_csv(raw_tsv, sep="\\t")
     if df_tp.empty:
@@ -991,28 +1003,64 @@ def parse_temstapro_mean_tsv(raw_tsv):
         df_tp.columns[0],
     )
     clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
-    cand_cols = [c for c in df_tp.columns if "65" in str(c)]
-    def _col_priority(col_name):
-        s = str(col_name).lower()
-        is_raw = ("raw" in s or "prob" in s or s in {"65", "t65"})
-        is_bin = ("bin" in s or "pred" in s or "class" in s or "label" in s)
-        return (0 if is_raw else (2 if is_bin else 1), len(s))
-    for c in sorted(cand_cols, key=_col_priority):
-        vals = pd.to_numeric(df_tp[c], errors="coerce")
-        valid = vals.dropna()
-        if not valid.empty and ((valid >= 0.0) & (valid <= 1.0)).all():
-            print(f"Parsed TemStaPro 65C probability column: '{c}'")
-            return dict(zip(clean_ids[valid.index], valid))
-    return {}
 
-temstapro_probs = {}
+    def _pick_prob_col(thresh):
+        pat = re.compile(rf"(?<!\\d){thresh}(?!\\d)")
+        cand_cols = [
+            c for c in df_tp.columns
+            if c != id_col
+            and pat.search(str(c))
+            and not any(bad in str(c).lower() for bad in ("label", "clash", "length", "seq"))
+        ]
+        scored = []
+        for c in cand_cols:
+            vals = pd.to_numeric(df_tp[c], errors="coerce")
+            valid = vals.dropna()
+            if valid.empty or not ((valid >= 0.0) & (valid <= 1.0)).all():
+                continue
+            s = str(c).lower().strip()
+            is_raw = ("raw" in s or "prob" in s or "score" in s or s in {str(thresh), f"t{thresh}"})
+            is_bin = ("bin" in s or "pred" in s or "class" in s)
+            is_non_binary = bool(((valid > 0.0) & (valid < 1.0)).any())
+            prio = (0 if is_raw else (2 if is_bin else 1), 0 if is_non_binary else 1, len(s))
+            scored.append((prio, c, vals))
+        if not scored:
+            return None
+        scored.sort(key=lambda item: item[0])
+        return scored[0][2]
+
+    thresh_series = {}
+    for t in (40, 45, 50, 55, 60, 65, 70, 75, 80):
+        ser = _pick_prob_col(t)
+        if ser is not None:
+            thresh_series[t] = ser
+
+    if not thresh_series:
+        return {}
+    print(f"Parsed TemStaPro thresholds: {sorted(thresh_series.keys())} from columns {list(df_tp.columns)}")
+    out = {}
+    for idx in df_tp.index:
+        rid = clean_ids.loc[idx]
+        t_probs = {t: float(ser.loc[idx]) for t, ser in thresh_series.items() if not pd.isna(ser.loc[idx])}
+        if not t_probs:
+            continue
+        p65 = t_probs.get(65)
+        tm_est = estimate_tm_from_temstapro_probs(t_probs)
+        out[rid] = {
+            "temstapro_tm65_prob": round(p65, 4) if p65 is not None else np.nan,
+            "temstapro_tm": tm_est if tm_est is not None else np.nan,
+        }
+    return out
+
+temstapro_preds = {}
 TEMSTAPRO_SCRIPT = WORKSPACE / "TemStaPro" / "temstapro"
+FORCE_TEMSTAPRO_CPU = False
 try:
     import torch
     has_gpu = torch.cuda.is_available()
 except ImportError:
     has_gpu = False
-if TEMSTAPRO_SCRIPT.exists() and has_gpu:
+if TEMSTAPRO_SCRIPT.exists() and (has_gpu or FORCE_TEMSTAPRO_CPU):
     pt_dir = WORKSPACE / "ProtTrans"
     emb_dir = WORKSPACE / "temstapro_embeddings"
     tp_out = WORKSPACE / "temstapro_raw"
@@ -1020,29 +1068,45 @@ if TEMSTAPRO_SCRIPT.exists() and has_gpu:
     emb_dir.mkdir(parents=True, exist_ok=True)
     tp_out.mkdir(parents=True, exist_ok=True)
     raw_tsv = tp_out / "temstapro_mean_predictions.tsv"
+
+    tp_script_abs = TEMSTAPRO_SCRIPT.resolve()
+    tp_dir_abs = tp_script_abs.parent
+    pt_dir_abs = pt_dir.resolve()
+    emb_dir_abs = emb_dir.resolve()
+    raw_tsv_abs = raw_tsv.resolve()
+    bench_fasta_abs = BENCH_FASTA.resolve()
+
     try:
-        if not any(pt_dir.iterdir()):
-            subprocess.run(
-                [sys.executable, str(TEMSTAPRO_SCRIPT), "-d", str(pt_dir), "-t", str(TEMSTAPRO_SCRIPT.parent), "--download-only"],
-                cwd=str(TEMSTAPRO_SCRIPT.parent), capture_output=True, text=True,
+        if not any(pt_dir_abs.iterdir()):
+            print("Downloading ProtT5-XL weights for TemStaPro (one-time)...")
+            dl_tp = subprocess.run(
+                [sys.executable, str(tp_script_abs), "-d", str(pt_dir_abs), "-t", str(tp_dir_abs), "--download-only"],
+                cwd=str(tp_dir_abs), capture_output=True, text=True,
             )
+            if dl_tp.returncode != 0:
+                print("ProtTrans download warning:", (dl_tp.stderr or dl_tp.stdout)[-600:])
+        print(f"Running TemStaPro ({'GPU' if has_gpu else 'CPU'}) on {BENCH_FASTA.name}...")
         res_tp = subprocess.run(
             [
-                sys.executable, str(TEMSTAPRO_SCRIPT),
-                "-f", str(BENCH_FASTA.resolve()),
-                "-d", str(pt_dir.resolve()),
-                "-t", str(TEMSTAPRO_SCRIPT.parent.resolve()),
-                "-e", str(emb_dir.resolve()),
-                "--mean-output", str(raw_tsv.resolve()),
+                sys.executable, str(tp_script_abs),
+                "-f", str(bench_fasta_abs),
+                "-d", str(pt_dir_abs),
+                "-t", str(tp_dir_abs),
+                "-e", str(emb_dir_abs),
+                "--mean-output", str(raw_tsv_abs),
                 "--more-thresholds",
             ],
-            cwd=str(TEMSTAPRO_SCRIPT.parent), capture_output=True, text=True,
+            cwd=str(tp_dir_abs), capture_output=True, text=True,
         )
-        if res_tp.returncode == 0 and raw_tsv.exists() and raw_tsv.stat().st_size > 0:
-            temstapro_probs = parse_temstapro_mean_tsv(raw_tsv)
-            print(f"TemStaPro predicted {len(temstapro_probs)} benchmark sequences.")
+        print("TemStaPro returncode:", res_tp.returncode)
+        if res_tp.returncode == 0 and (not raw_tsv_abs.exists() or raw_tsv_abs.stat().st_size == 0) and res_tp.stdout and "\\t" in res_tp.stdout:
+            raw_tsv_abs.write_text(res_tp.stdout, encoding="utf-8")
+        if res_tp.returncode == 0 and raw_tsv_abs.exists() and raw_tsv_abs.stat().st_size > 0:
+            shutil.copy(raw_tsv_abs, OUT_DIR / "benchmark_temstapro_mean_predictions.tsv")
+            temstapro_preds = parse_temstapro_mean_tsv(raw_tsv_abs)
+            print(f"TemStaPro predicted {len(temstapro_preds)} benchmark sequences.")
         elif res_tp.returncode != 0:
-            print("TemStaPro warning (falling back to Ridge/heuristic):", res_tp.stderr[-600:])
+            print("TemStaPro warning (falling back to Ridge/heuristic):", (res_tp.stderr or res_tp.stdout)[-600:])
     except Exception as exc:
         print(f"TemStaPro skipped ({exc}); using Ridge/heuristic.")
 
@@ -1072,11 +1136,24 @@ for rec in BENCHMARK_RECORDS:
         base_tm = 44.0 + 0.35 * (feats["aliphatic_index"] - 70.0) + 14.0 * (feats["arg_lys_ratio"] - 0.5) + 120.0 * (feats["pro_frac"] - 0.06) + (6.5 if ds["has_cterm_disulfide"] else 0.0)
         tm_src = "biophysical_heuristic"
     ds_bonus = (2.5 if (ds["has_cterm_disulfide"] and feats["has_cterm_cys_pair"] == 0.0) else 0.0) + (1.5 if ds["disulfide_count"] >= 2 else 0.0)
-    pred_tm = round(float(np.clip(base_tm + ds_bonus, 32.0, 92.0)), 2)
-    tp_prob = temstapro_probs.get(qid)
+    ridge_tm = float(np.clip(base_tm + ds_bonus, 32.0, 92.0))
+
+    tp_info = temstapro_preds.get(qid, {})
+    tp_tm = tp_info.get("temstapro_tm")
+    tp_prob = tp_info.get("temstapro_tm65_prob")
+    if tp_tm is not None and not pd.isna(tp_tm):
+        pred_tm = round(float(np.clip(float(tp_tm), 32.0, 92.0)), 2)
+        tm_src = "temstapro"
+    elif tp_prob is not None and not pd.isna(tp_prob):
+        p_clip = float(np.clip(float(tp_prob), 0.02, 0.98))
+        implied_tm = 65.0 + 4.5 * math.log(p_clip / (1.0 - p_clip))
+        pred_tm = round(float(np.clip(0.6 * implied_tm + 0.4 * ridge_tm, 32.0, 92.0)), 2)
+        tm_src = f"{tm_src}+temstapro_p65"
+    else:
+        pred_tm = round(ridge_tm, 2)
+
     if tp_prob is not None and not pd.isna(tp_prob):
         prob_65 = round(float(np.clip(float(tp_prob), 0.0, 1.0)), 4)
-        tm_src = f"{tm_src}+temstapro"
     else:
         prob_65 = round(float(1.0 / (1.0 + math.exp(-(pred_tm - 65.0) / 4.5))), 4)
 
