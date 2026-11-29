@@ -16,6 +16,7 @@ Every phase of the project is documented in modular, reproducible experiment rep
 - 🗂️ **[Experiments Suite Overview (`experiments/README.md`)](experiments/README.md):** Architectural roadmap connecting data curation, nucleotide generative design, and multi-tiered biophysical validation.
 - 🔬 **[Experiment 1: In-Context Learning & Initial Discovery (`experiments/experiment1_initial_tests/README.md`)](experiments/experiment1_initial_tests/README.md):** DNA prompt engineering, context depth scaling ($n \in \{2, 4, 8, 16, 32, 64\}$), Evo 2 autoregression, 4-stage screening funnel, and curation of **71 novel de novo designs**.
 - 🧬 **[Experiment 2: Structural Validation & Active-Site Architecture (`experiments/experiment_2_folding/README.md`)](experiments/experiment_2_folding/README.md):** ESMFold tertiary folding ($\text{pLDDT} \ge 80.0$), Foldseek topological superposition against IsPETase (`6EQE`) and LCC (`4EB0`), pairwise alignment-based active site auditing, native-frame 2-HE(MHET) Smina docking, and construction of a **controlled wet-lab testing panel**.
+- 🚀 **[Experiment 3: Combined Results & Technical Report (`experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb`)](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb):** Aggregated report across **Module 3** ([README](experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/README.md)), **Modules 4 & 5** (interfacial proxies, decoupled triage & 48-target panel), and **Module 6** ([README](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/README.md)) gold-standard benchmarking. See also [`experiment_3_modular_plan.md`](experiments/experiment_3_deep_exploration/experiment_3_modular_plan.md).
 
 ---
 
@@ -78,15 +79,58 @@ flowchart TD
         M --> N["Plausibility Gating & Multi-Arm Selection<br/>Controlled Wet-Lab Panel (Panels A–F)"]
     end
 
-    subgraph Phase3 ["Phase 5: Biased ICL & Wet-Lab Testing"]
-        N --> O["Activity-Biased In-Context Conditioning<br/>Condition on Thermophilic Seeds (LCC, TfCut2, BhrPETase)"]
-        N --> P["Recombinant Expression in E. coli<br/>Controlled Wet-Lab Testing"]
+    subgraph Exp3 ["Phase 5: Experiment 3 Deep Exploration & Benchmarking (Modules 1–6)"]
+        N --> O["Modules 1–2: Thermally Stratified 70%-Cluster Prompts<br/>Temperature Sweeps & Contrastive ΔLL Reranking (140 Designs)"]
+        O --> P["Module 3: ESMFold (139/140 pLDDT>=80) → OpenMM Relaxation (0.1162 Å)<br/>3D Pocket Audit (129/139) → Flexible Smina 2-HE(MHET) & 3PET Docking"]
+        P --> Q["Modules 4–5: Interfacial Cleft SASA, Disulfides & TemStaPro<br/>Stage-1 Gate (135/140) → Z-Score Ranking → 48-Target Wet-Lab Panel"]
+        Q --> R["Module 6: Head-to-Head Benchmarking vs 6 Reference PETases<br/>(LCC, LCC-ICCG, PHL7, TfCut2, IsPETase, Fast-PETase)"]
     end
 ```
 
 ---
 
-## 🏆 Top Validated Candidates (Audited v2 Results)
+## 🧪 Experiment 3: Updated Results (Modules 3, 4+5 & 6)
+
+Experiment 3 upgrades the pipeline with **OpenMM AMBER14SB local relaxation**, **complete-pocket pre-filtering**, **dual-ligand (`2-HE(MHET)` + `3PET`) flexible Smina docking**, **interfacial & TemStaPro stability proxies**, **two-stage decoupled Z-score triage**, and **direct Module 6 benchmarking against 6 natural/engineered reference PETases**. Full aggregated tables and visualizations are compiled in [`exp3_combined_results_report.ipynb`](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb).
+
+### Why Module 3 Results Are More Explainable
+- **Physical Side-Chain Relaxation Without Fold Drift:** `139 / 140` (`99.3%`) folded above `pLDDT >= 80.0` (mean `90.537`, max `96.030`), and `139 / 139` (`100%`) relaxed cleanly with OpenMM at `0.1162 Å` mean backbone RMSD (`0.095–0.163 Å`), eliminating rigid-rotamer clashes while preserving backbone topology.
+- **Pocket-Completeness Separation (`129 / 139` Docked):** Only structures with a complete 3D active site (`catalytic_triad_geometry_report.tsv`: `134` 3D triads intact, `132` oxyanion Tyr, `131` Trp185 clamp, `129` complete pockets) enter Smina docking. The `10` incomplete pockets are explicitly logged rather than generating noisy failure poses.
+- **Benchmark-Calibrated NAC & Dual-Ligand Interpretation:** Across `129` docked designs, `22 / 129` reached `d_attack <= 3.5 Å` on `2-HE(MHET)` (mean affinity `-5.149 kcal/mol`) and `24 / 70` gated runs reached `d_attack <= 3.5 Å` on `3PET` (mean affinity `-5.459 kcal/mol`, best `-7.081`). Although `0 / 129` passed the strict simultaneous `is_nac` filter (`d_attack <= 3.5 Å` and Bürgi-Dunitz angle $\in [95^\circ, 115^\circ]$), **Module 6 confirmed `0 / 6` natural benchmark standards (`IsPETase`, `Fast-PETase`, `LCC`, `LCC-ICCG`, `PHL7`, `TfCut2`) pass that same simultaneous angle filter in Smina**—establishing continuous `min_attack_dist` and `combined_nac_score` as the explainable catalytic-approach metrics.
+- **Stage-1 Triage & 48-Target Wet-Lab Panel (Modules 4 & 5):** `140 / 140` passed *E. coli* solubility (`>= 0.45`, mean `0.815`), `130 / 140` retained C-terminal disulfides, and `135 / 140` (`96.4%`) passed all Stage-1 binary gates (`1` dropped for `pLDDT < 80`, `4` for missing sequence triad). The final `48`-target panel (`wetlab_panel_exp3_48targets.tsv`) spans **Panel A** thermostable/fitness leads (`12`, including rescued `Tm >= 70°C` outlier `petase_n032_T0.8_seq_37` at `predicted_tm = 85.31°C`), **Panel B** deep novelty `55.2%–64.3%` PID (`12`), **Panel C** *Is*PETase `Trp159` groove rescues (`8`), **Panel D** random gate-passer controls (`6`), **Panel E** `Ser -> Ala` knockouts (`4`), and **Panel F** reference benchmarks (`6`).
+
+### Top 10 Ranked Experiment 3 Candidates (Modules 3–5)
+
+| Rank | Candidate ID | Context $n$ / $T$ | ESMFold pLDDT | Max %ID | Foldseek `tm_ref` | Ser–His / His–Asp ($\text{\AA}$) | Min Attack Dist ($\text{\AA}$) | Combined $\Delta G$ (kcal/mol) | `predicted_tm` ($^\circ\text{C}$) | Fitness Score |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **`petase_n064_T0.8_seq_38`** | 64 / 0.8 | 93.78 | 79.8% | 0.9722 | 2.90 / 3.04 | 3.66 | **-6.042** | 56.19 | **+0.9978** |
+| **2** | **`petase_n008_T0.8_seq_34`** | 8 / 0.8  | **96.03** | 82.1% | 0.9731 | 2.91 / 3.03 | 3.57 | -5.322 | 40.50 | **+0.8751** |
+| **3** | **`petase_n008_T1.0_seq_31`** | 8 / 1.0  | 93.27 | **69.6%** | 0.9680 | 2.87 / 3.11 | **3.24** | -5.629 | 51.42 | **+0.8741** |
+| **4** | **`petase_n064_T1.0_seq_3`**  | 64 / 1.0 | 92.88 | 73.8% | 0.9673 | 2.82 / 3.15 | **3.13** | **-6.076** | 49.07 | **+0.8712** |
+| **5** | **`petase_n016_T0.8_seq_34`** | 16 / 0.8 | 91.42 | 73.7% | 0.9755 | 2.88 / 3.08 | 3.67 | **-6.212** | 50.21 | **+0.7551** |
+| **6** | **`petase_n032_T1.0_seq_18`** | 32 / 1.0 | 93.34 | **60.7%** | 0.9700 | 2.89 / 3.07 | **3.41** | -5.609 | 43.21 | **+0.7029** |
+| **7** | **`petase_n032_T0.8_seq_4`**  | 32 / 0.8 | 93.13 | **65.2%** | 0.9711 | 2.92 / 3.06 | 3.53 | -5.171 | 51.29 | **+0.6771** |
+| **8** | **`petase_n064_T1.0_seq_7`**  | 64 / 1.0 | 93.19 | 70.4% | **0.9831** | 2.91 / 3.00 | 3.68 | -5.620 | 45.57 | **+0.6317** |
+| **9** | **`petase_n064_T1.0_seq_36`** | 64 / 1.0 | 93.24 | **62.7%** | 0.9621 | 2.90 / 3.09 | 3.58 | -4.984 | 55.24 | **+0.6081** |
+| **10**| **`petase_n008_T0.8_seq_13`** | 8 / 0.8  | 91.39 | 76.2% | 0.9571 | 2.89 / 3.03 | **3.24** | -5.359 | 54.75 | **+0.6026** |
+
+### Module 6 Head-to-Head Benchmark vs. Generated Cohort (`benchmark_vs_generated_comparison.tsv`)
+
+| Metric | Benchmark Mean (6 Standards) | Benchmark Best | Generated Mean (135 Passers) | Generated Top-10 Mean |
+| :--- | :---: | :---: | :---: | :---: |
+| **`mean_plddt`** | 94.458 | 95.530 | 90.967 | **94.344** |
+| **`tm_ref`** | 0.990 | 0.997 | 0.962 | **0.978** |
+| **`combined_affinity` (kcal/mol)** | -4.821 | -5.284 | -4.958 | **-5.950** |
+| **`min_attack_dist` ($\text{\AA}$)** | 4.027 | 3.460 | 8.211 | **3.208** |
+| **`combined_nac_score`** | 0.626 | 0.778 | 0.473 | **0.868** |
+| **`cleft_hydrophobic_sasa` ($\text{\AA}^2$)** | 334.042 | 367.520 | 384.720 | **478.185** |
+| **`predicted_tm` ($^\circ\text{C}$)** | 46.723 | 57.780 | 44.688 | **58.356** |
+| **`solubility_score`** | 0.822 | 0.845 | 0.817 | **0.862** |
+| **`fitness_score` (Z-score)** | 0.701 | **1.108** (`003_LCC`) | 0.000 | **0.760** |
+
+---
+
+## 🏆 Experiment 2 Top Validated Candidates (Historical Audited v2 Baseline)
 
 Following resolution of the coordinate-frame bug and implementation of SMARTS ester carbon detection, all 70 designs were docked cleanly without clash artifacts:
 
@@ -132,17 +176,34 @@ evo_2_try/
     │   ├── README.md                          # Experiment 1 full report
     │   ├── exp1_initial_discovery.ipynb       # Evo 2 (7B) generation notebook
     │   └── designs_71_novel.faa               # 71 curated novel de novo sequences
-    └── experiment_2_folding/                  # Phase 2: Structural validation & gating
-        ├── README.md                          # Experiment 2 full report & audited results
-        ├── exp2_structural_validation_and_biased_icl.ipynb # Structural analysis notebook
-        ├── run_structural_validation_v2.py     # Audited structural & docking pipeline
-        ├── rank_v2.py                         # Gating & wet-lab panel generation script
-        └── results/                           # Validated structures, reports, and panel files
-            ├── ranked_functional_petase_candidates.tsv # Master ranked results table
-            ├── wetlab_panel_v2.tsv            # Master controlled wet-lab panel
-            ├── wetlab_panel_v2.faa            # FASTA sequences of expression targets
-            ├── all_designs_v2_features.tsv    # Comprehensive feature audit across all 70 designs
-            ├── catalytic_triad_geometry_report.tsv # Sub-angstrom active site geometry (66 intact)
-            ├── esmfold_plddt_passed_80.tsv    # 70 candidates passing pLDDT >= 80.0
-            └── docking_results/               # 70 docked receptor–ligand PDBQT files
+    ├── experiment_2_folding/                  # Phase 2: Structural validation & gating
+    │   ├── README.md                          # Experiment 2 full report & audited results
+    │   ├── exp2_structural_validation_and_biased_icl.ipynb # Structural analysis notebook
+    │   ├── run_structural_validation_v2.py     # Audited structural & docking pipeline
+    │   ├── rank_v2.py                         # Gating & wet-lab panel generation script
+    │   └── results/                           # Validated structures, reports, and panel files
+    │       ├── ranked_functional_petase_candidates.tsv # Master ranked results table
+    │       ├── wetlab_panel_v2.tsv            # Master controlled wet-lab panel
+    │       ├── wetlab_panel_v2.faa            # FASTA sequences of expression targets
+    │       ├── all_designs_v2_features.tsv    # Comprehensive feature audit across all 70 designs
+    │       ├── catalytic_triad_geometry_report.tsv # Sub-angstrom active site geometry (66 intact)
+    │       ├── esmfold_plddt_passed_80.tsv    # 70 candidates passing pLDDT >= 80.0
+    │       └── docking_results/               # 70 docked receptor–ligand PDBQT files
+    └── experiment_3_deep_exploration/         # Phase 5: Modular exploration, relaxation & benchmarking
+        ├── experiment_3_modular_plan.md       # Experiment 3 architectural plan
+        ├── exp3_combined_results_report.ipynb # Aggregated results notebook & report (Modules 3, 4+5, 6)
+        ├── module_1_prompt_engineering/       # MMseqs2 70%-cluster balanced & thermally stratified prompts
+        ├── module_2_decoding_sweeps/          # Temperature/min-p sweeps & contrastive ΔLL reranking
+        ├── module_3_structural_relaxation_and_docking/
+        │   ├── README.md                      # Module 3 guide, results & explainability analysis
+        │   ├── exp3_module_3_structural_relaxation_and_docking.ipynb
+        │   └── module_3_results/              # ESMFold, OpenMM relaxation, pocket & Smina docking TSVs + PNG
+        ├── module_4_biophysical_proxies/      # Interfacial cleft SASA, disulfides & TemStaPro proxies
+        ├── module_5_triage_and_panel/
+        │   ├── exp3_module_4_and_5_triage_and_panel.ipynb
+        │   └── module_5_results/              # Audit, Z-score ranking & 48-target wet-lab panel (.tsv/.faa)
+        └── module_6_reference_benchmarking/
+            ├── README.md                      # Module 6 reference standards guide
+            ├── exp3_module_6_reference_benchmarking.ipynb
+            └── benchmark_results/             # 6-reference master table & head-to-head comparison
 ```
