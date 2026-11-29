@@ -308,28 +308,29 @@ add_md("""## 5. Stability Pillar 2 — ThermoMPNN (`thermoMPNN_default.pt`)
 Runs exhaustive single-mutant $\\Delta\\Delta G$ scans on all 6 relaxed structures and extracts:
 1. **Per-scaffold mutational stability profile** (`thermo_mean_ddg`, `thermo_frac_stab` where $\\Delta\\Delta G < -0.5$ kcal/mol).
 2. **Paired engineering check:** Exact $\\Delta\\Delta G$ predictions on `003_LCC` for the 4 ICCG mutations (`Y94G`, `D205C`, `F210I`, `S250C` in 1-based mature numbering) and on `001_IsPETase` for the 5 Fast-PETase mutations (`S95E`, `D160H`, `R198Q`, `N207K`, `R254A`).""")
-add_code("""custom_inf = TMPNN_DIR / "analysis" / "custom_inference.py"
+add_code("""custom_inf = (TMPNN_DIR / "analysis" / "custom_inference.py").resolve()
 if not custom_inf.exists():
     cands = list(TMPNN_DIR.rglob("custom_inference.py"))
     if cands:
-        custom_inf = cands[0]
+        custom_inf = cands[0].resolve()
+tmpnn_ckpt_abs = tmpnn_ckpt.resolve()
 
 tmpnn_rows = []
 paired_checks = []
 
 for r in BENCHMARK_RECORDS:
     qid = r["id"]
-    pdb_p = CLEAN_PDB_DIR / f"{qid}.pdb"
-    t_out = OUT_DIR / "thermompnn" / qid
+    pdb_p = (CLEAN_PDB_DIR / f"{qid}.pdb").resolve()
+    t_out = (OUT_DIR / "thermompnn" / qid).resolve()
     t_out.mkdir(parents=True, exist_ok=True)
     cmd = [
         sys.executable, str(custom_inf),
         "--pdb", str(pdb_p),
         "--chain", "A",
-        "--model_path", str(tmpnn_ckpt),
+        "--model_path", str(tmpnn_ckpt_abs),
         "--out_dir", str(t_out),
     ]
-    res = subprocess.run(cmd, cwd=str(TMPNN_DIR), capture_output=True, text=True)
+    res = subprocess.run(cmd, cwd=str(TMPNN_DIR.resolve()), capture_output=True, text=True)
     csvs = list(t_out.glob("*.csv"))
     if not csvs:
         print(f"ThermoMPNN warning ({qid}):", (res.stderr or res.stdout)[-400:])
@@ -377,6 +378,7 @@ add_code("""def parse_evoef2_energy(stdout_text: str) -> float:
 evo_rows = []
 EVO_OUT = OUT_DIR / "evoef2"
 EVO_OUT.mkdir(exist_ok=True)
+EVOEF2_BIN_ABS = EVOEF2_BIN.resolve()
 
 has_pyrosetta = False
 try:
@@ -395,17 +397,17 @@ for r in BENCHMARK_RECORDS:
     shutil.copy(pdb_src, work_pdb)
 
     # 1. RepairStructure
-    subprocess.run(
-        [str(EVOEF2_BIN), "--command=RepairStructure", f"--pdb={work_pdb.name}"],
-        cwd=str(EVO_OUT), capture_output=True, text=True
+    res_rep = subprocess.run(
+        [str(EVOEF2_BIN_ABS), "--command=RepairStructure", f"--pdb={work_pdb.name}"],
+        cwd=str(EVO_OUT.resolve()), capture_output=True, text=True
     )
     repaired_pdb = EVO_OUT / f"{qid}_Repair.pdb"
     target_pdb = repaired_pdb if repaired_pdb.exists() else work_pdb
 
     # 2. ComputeStability
     res_stab = subprocess.run(
-        [str(EVOEF2_BIN), "--command=ComputeStability", f"--pdb={target_pdb.name}"],
-        cwd=str(EVO_OUT), capture_output=True, text=True
+        [str(EVOEF2_BIN_ABS), "--command=ComputeStability", f"--pdb={target_pdb.name}"],
+        cwd=str(EVO_OUT.resolve()), capture_output=True, text=True
     )
     tot_e = parse_evoef2_energy(res_stab.stdout)
     row_out = {
@@ -431,7 +433,7 @@ from Bio.PDB.SASA import ShrakeRupley
 
 # 1. NetSolP-1.0 run
 netsolp_out_csv = OUT_DIR / "netsolp_6_preds.csv"
-netsolp_pred_script = NETSOLP_DIR / "PredictionServer" / "predict.py"
+netsolp_pred_script = (NETSOLP_DIR / "PredictionServer" / "predict.py").resolve()
 netsolp_models = NETSOLP_DIR / "PredictionServer" / "models"
 df_netsolp = pd.DataFrame([{"id": r["id"], "netsolp_sol": np.nan, "netsolp_use": np.nan} for r in BENCHMARK_RECORDS])
 
@@ -444,7 +446,7 @@ if netsolp_pred_script.exists() and netsolp_models.exists() and any(netsolp_mode
             "--MODEL_TYPE", "ESM12",
             "--PREDICTION_TYPE", "B",
         ],
-        cwd=str(netsolp_pred_script.parent),
+        cwd=str(netsolp_pred_script.parent.resolve()),
         capture_output=True, text=True,
     )
     if res_ns.returncode == 0 and netsolp_out_csv.exists():
