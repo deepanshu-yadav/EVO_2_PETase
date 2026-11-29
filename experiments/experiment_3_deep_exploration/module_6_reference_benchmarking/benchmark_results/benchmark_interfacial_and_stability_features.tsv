@@ -1,0 +1,7 @@
+id	label	clade	tm_exp	length	cleft_hydrophobic_sasa	net_charge_cleft	cleft_hp_res_count	cleft_sasa_method	disulfide_count	has_cterm_disulfide	has_active_site_disulfide	disulfide_pairs	predicted_tm	temstapro_tm65_prob	passed_tm65	tm_source	solubility_score	passed_solubility_gate	aliphatic_index	gravy	isoelectric_point	instability_index
+001_IsPETase	IsPETase (WT)	meso	48.0	264	327.41	-0.9	4	freesasa	2	True	True	[(177, 213, 2.03), (247, 263, 2.04)]	41.69	0.0056	False	pool_ridge_calibrated	0.8173	True	61.818	-0.2598	9.413	40.874
+001_IsPETase_FastPETase	Fast-PETase (5-mut)	meso_eng	56.0	264	321.77	0.2	4	freesasa	2	True	True	[(177, 213, 2.03), (247, 263, 2.04)]	40.12	0.004	False	pool_ridge_calibrated	0.8203	True	62.197	-0.2428	9.252	40.429
+003_LCC	LCC (WT)	thermo	71.0	260	358.59	0.3	5	freesasa	1	True	False	[(242, 259, 2.03)]	59.64	0.2331	False	pool_ridge_calibrated	0.8151	True	76.577	-0.1942	9.325	35.345
+003_LCC_ICCG	LCC-ICCG (4-mut)	thermo_eng	94.0	260	269.46	0.3	4	freesasa	2	True	True	[(205, 250, 2.04), (242, 259, 2.03)]	58.72	0.1985	False	pool_ridge_calibrated	0.7984	True	78.077	-0.1485	9.297	37.7
+004_PHL7	PHL7 (WT)	thermo	79.0	260	367.52	0.3	5	freesasa	1	True	False	[(243, 258, 2.03)]	55.84	0.1155	False	pool_ridge_calibrated	0.8451	True	74.0	-0.2638	5.511	39.505
+002_TfCut2	TfCut2 (WT)	thermo	71.0	262	359.5	0.3	5	freesasa	1	True	False	[(242, 260, 2.03)]	58.88	0.2042	False	pool_ridge_calibrated	0.8363	True	80.496	-0.221	6.301	36.387

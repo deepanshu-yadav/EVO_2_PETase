@@ -1,0 +1,7 @@
+id	2he_mhet_affinity	2he_mhet_attack_dist	2he_mhet_burgi_dunitz_angle	2he_mhet_nac_score	2he_mhet_is_nac	2he_mhet_clash	2he_mhet_best_mode	3pet_affinity	3pet_attack_dist	3pet_burgi_dunitz_angle	3pet_nac_score	3pet_is_nac	3pet_clash	3pet_best_mode
+001_IsPETase	-4.17125	6.25	100.16	0.247	False	False	1	-5.79284	6.38	115.3	0.239	False	False	1
+001_IsPETase_FastPETase	-3.91238	3.58	44.45	0.725	False	False	3	-5.38632	3.71	43.09	0.662	False	False	1
+003_LCC	-4.30734	3.56	42.87	0.735	False	False	4	-5.83857	3.72	30.04	0.658	False	False	4
+003_LCC_ICCG	-3.84875	3.88	38.32	0.595	False	False	3	-4.1769	3.78	39.99	0.633	False	False	4
+004_PHL7	-4.5347	3.46	56.22	0.794	False	False	1	-5.31261	3.51	57.12	0.763	False	False	5
+002_TfCut2	-4.27134	3.6	50.1	0.714	False	False	3	-6.2963	3.53	46.87	0.752	False	False	1
