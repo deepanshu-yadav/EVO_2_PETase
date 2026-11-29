@@ -215,7 +215,7 @@ for r in BENCHMARK_RECORDS:
 print("All 6 relaxed & clean benchmark PDBs ready.")""")
 
 add_md("## 3. Install & Clone Tools (ProteinMPNN, ThermoMPNN, EvoEF2, NetSolP-1.0, Biopython/FreeSASA)")
-add_code("""subprocess.run([sys.executable, "-m", "pip", "install", "-q", "biopython", "freesasa", "omegaconf", "pytorch-lightning", "fair-esm", "scipy", "seaborn"], check=False)
+add_code("""subprocess.run([sys.executable, "-m", "pip", "install", "-q", "biopython", "freesasa", "omegaconf", "pytorch-lightning", "fair-esm", "scipy", "seaborn", "onnxruntime"], check=False)
 
 # 1. ProteinMPNN
 PMPNN_DIR = TOOLS_DIR / "ProteinMPNN"
@@ -323,14 +323,17 @@ for r in BENCHMARK_RECORDS:
     pdb_p = (CLEAN_PDB_DIR / f"{qid}.pdb").resolve()
     t_out = (OUT_DIR / "thermompnn" / qid).resolve()
     t_out.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        sys.executable, str(custom_inf),
-        "--pdb", str(pdb_p),
-        "--chain", "A",
-        "--model_path", str(tmpnn_ckpt_abs),
-        "--out_dir", str(t_out),
-    ]
-    res = subprocess.run(cmd, cwd=str(TMPNN_DIR.resolve()), capture_output=True, text=True)
+    # Prepend ThermoMPNN repo root to sys.path so its local datasets.py shadows HuggingFace 'datasets',
+    # and patch torch.load weights_only=False for PyTorch >=2.6 checkpoints.
+    runner_code = (
+        "import sys, runpy, torch; "
+        f"sys.path.insert(0, {repr(str(TMPNN_DIR.resolve()))}); "
+        "_orig_load = torch.load; "
+        "torch.load = lambda *a, **kw: _orig_load(*a, **{**kw, 'weights_only': False}); "
+        f"sys.argv = [{repr(str(custom_inf))}, '--pdb', {repr(str(pdb_p))}, '--chain', 'A', '--model_path', {repr(str(tmpnn_ckpt_abs))}, '--out_dir', {repr(str(t_out))}]; "
+        f"runpy.run_path({repr(str(custom_inf))}, run_name='__main__')"
+    )
+    res = subprocess.run([sys.executable, "-c", runner_code], cwd=str(TMPNN_DIR.resolve()), capture_output=True, text=True)
     csvs = list(t_out.glob("*.csv"))
     if not csvs:
         print(f"ThermoMPNN warning ({qid}):", (res.stderr or res.stdout)[-400:])
@@ -444,7 +447,7 @@ if netsolp_pred_script.exists() and netsolp_models.exists() and any(netsolp_mode
             "--FASTA_PATH", str(BENCH_FASTA.resolve()),
             "--OUTPUT_PATH", str(netsolp_out_csv.resolve()),
             "--MODEL_TYPE", "ESM12",
-            "--PREDICTION_TYPE", "B",
+            "--PREDICTION_TYPE", "SU",
         ],
         cwd=str(netsolp_pred_script.parent.resolve()),
         capture_output=True, text=True,
