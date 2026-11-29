@@ -30,10 +30,9 @@ for p in (str(MOD4_DIR), str(MOD5_DIR)):
 
 from biophysical_proxies_utils import (
     audit_disulfide_topology,
+    compute_camsol_3d_proxy,
     compute_cleft_interface_proxies,
-    estimate_tm_from_temstapro_probs,
     fit_pool_tm_calibrator,
-    parse_temstapro_mean_tsv,
     predict_ecoli_solubility,
     predict_thermostability,
 )
@@ -129,41 +128,55 @@ class TestModules4And5(unittest.TestCase):
             {
                 "id": "pass_1", "sequence": "M" + "A" * 100 + "GHSMG" + "D" + "H" + "A" * 150,
                 "length": 258, "mean_plddt": 90.0, "solubility_score": 0.65,
+                "active_site_complete": True,
                 "tm_ref": 0.96, "2he_mhet_affinity": -6.5, "3pet_affinity": -7.5,
                 "2he_mhet_nac_score": 0.9, "3pet_nac_score": 0.7,
                 "2he_mhet_attack_dist": 3.1, "3pet_attack_dist": 3.3,
-                "predicted_tm": 74.0, "cleft_hydrophobic_sasa": 620.0,
+                "stability_score": 5.56, "predicted_tm": 74.0, "cleft_hydrophobic_sasa": 620.0,
             },
             {
                 "id": "pass_2", "sequence": "M" + "A" * 100 + "GHSMG" + "D" + "H" + "A" * 150,
                 "length": 258, "mean_plddt": 84.0, "solubility_score": 0.55,
+                "active_site_complete": True,
                 "tm_ref": 0.90, "2he_mhet_affinity": -5.5, "3pet_affinity": -6.5,
                 "2he_mhet_nac_score": 0.5, "3pet_nac_score": 0.5,
                 "2he_mhet_attack_dist": 3.8, "3pet_attack_dist": 4.0,
-                "predicted_tm": 68.0, "cleft_hydrophobic_sasa": 520.0,
+                "stability_score": 5.26, "predicted_tm": 68.0, "cleft_hydrophobic_sasa": 520.0,
             },
             {
                 "id": "fail_low_plddt", "sequence": "M" + "A" * 100 + "GHSMG" + "D" + "H" + "A" * 150,
                 "length": 258, "mean_plddt": 72.0, "solubility_score": 0.70,
+                "active_site_complete": True,
                 "tm_ref": 0.95, "2he_mhet_affinity": -7.0, "3pet_affinity": -7.0,
                 "2he_mhet_nac_score": 0.8, "3pet_nac_score": 0.8,
                 "2he_mhet_attack_dist": 3.0, "3pet_attack_dist": 3.0,
-                "predicted_tm": 75.0, "cleft_hydrophobic_sasa": 600.0,
+                "stability_score": 5.60, "predicted_tm": 75.0, "cleft_hydrophobic_sasa": 600.0,
             },
             {
                 "id": "fail_insoluble_short", "sequence": "M" * 120 + "GHSMG" + "D" + "H",
                 "length": 127, "mean_plddt": 92.0, "solubility_score": 0.30,
+                "active_site_complete": True,
                 "tm_ref": 0.95, "2he_mhet_affinity": -6.0, "3pet_affinity": -6.0,
                 "2he_mhet_nac_score": 0.7, "3pet_nac_score": 0.7,
                 "2he_mhet_attack_dist": 3.0, "3pet_attack_dist": 3.0,
-                "predicted_tm": 72.0, "cleft_hydrophobic_sasa": 550.0,
+                "stability_score": 5.50, "predicted_tm": 72.0, "cleft_hydrophobic_sasa": 550.0,
+            },
+            {
+                "id": "fail_incomplete_undocked", "sequence": "M" + "A" * 100 + "GHSMG" + "D" + "H" + "A" * 150,
+                "length": 258, "mean_plddt": 94.8, "solubility_score": 0.84,
+                "active_site_complete": False,
+                "tm_ref": 0.87, "2he_mhet_affinity": 0.0, "3pet_affinity": 0.0,
+                "2he_mhet_nac_score": 0.0, "3pet_nac_score": 0.0,
+                "2he_mhet_attack_dist": 99.0, "3pet_attack_dist": 99.0,
+                "stability_score": 5.65, "predicted_tm": 85.3, "cleft_hydrophobic_sasa": 211.0,
             },
         ])
         gated = apply_stage1_hard_gate(df)
         self.assertEqual(int(gated["passed_stage1_gate"].sum()), 2)
         reasons = dict(zip(gated["id"], gated["stage1_drop_reasons"]))
         self.assertEqual(reasons["fail_low_plddt"], "plddt<80")
-        self.assertEqual(reasons["fail_insoluble_short"], "length_out_of_241_306;solubility<0.45")
+        self.assertEqual(reasons["fail_insoluble_short"], "length_out_of_241_306;solubility_gate_failed")
+        self.assertEqual(reasons["fail_incomplete_undocked"], "active_site_incomplete;undocked_or_nonbinding")
 
         ranked = compute_zscore_fitness(gated)
         # With exactly 2 symmetric passers, Z-scores are +1.0 for pass_1 and -1.0 for pass_2
@@ -264,12 +277,15 @@ class TestModules4And5(unittest.TestCase):
             })
 
             panel_df = pd.read_csv(tmp_dir / "wetlab_panel_exp3_48targets.tsv", sep="\t")
-            # Zero duplicate IDs in Arms A-D
-            ad_ids = panel_df[panel_df["panel"].isin([
+            # Zero duplicate IDs in Arms A-D, and zero incomplete/undocked targets
+            ad_df = panel_df[panel_df["panel"].isin([
                 "A_thermostable_lead", "B_deep_novelty", "C_ispetase_groove_rescue", "D_random_control"
-            ])]["id"].tolist()
+            ])]
+            ad_ids = ad_df["id"].tolist()
             self.assertEqual(len(ad_ids), 38)
             self.assertEqual(len(set(ad_ids)), 38)
+            self.assertTrue(ad_df["active_site_complete"].astype(bool).all())
+            self.assertTrue((ad_df["combined_affinity"] < 0.0).all())
 
             # Panel E knockouts differ from corresponding Panel A parents by exactly 1 S->A substitution
             pa_seqs = dict(zip(
@@ -282,38 +298,36 @@ class TestModules4And5(unittest.TestCase):
                 diffs = [(a, b) for a, b in zip(p_seq, ko_row["sequence"]) if a != b]
                 self.assertEqual(diffs, [("S", "A")])
 
-    def test_05_temstapro_tsv_parsing_and_tm_integration(self):
-        """TemStaPro multi-threshold TSV parser prefers raw probabilities over binary columns and drives predicted_tm."""
-        tsv_content = (
-            "protein id\tlength\tt40_raw\tt40_bin\tt45_raw\tt45_bin\tt50_raw\tt50_bin\t"
-            "t55_raw\tt55_bin\tt60_raw\tt60_bin\tt65_raw\tt65_bin\tt70_raw\tt70_bin\t"
-            "t75_raw\tt75_bin\tt80_raw\tt80_bin\tleft_hand_label\tclash\n"
-            ">003_LCC_ICCG LCC-ICCG\t260\t0.99\t1\t0.99\t1\t0.98\t1\t0.97\t1\t0.96\t1\t0.94\t1\t0.90\t1\t0.85\t1\t0.75\t1\t80<=\t-\n"
-            ">001_IsPETase WT\t264\t0.90\t1\t0.60\t1\t0.20\t0\t0.05\t0\t0.02\t0\t0.01\t0\t0.00\t0\t0.00\t0\t0.00\t0\t[45-50)\t-\n"
-        )
-        with tempfile.TemporaryDirectory() as tmp:
-            raw_tsv = pathlib.Path(tmp) / "temstapro_mean_predictions.tsv"
-            raw_tsv.write_text(tsv_content, encoding="utf-8")
-            parsed = parse_temstapro_mean_tsv(raw_tsv)
-            self.assertEqual(len(parsed), 2)
-            by_id = parsed.set_index("id").to_dict(orient="index")
-            self.assertAlmostEqual(by_id["003_LCC_ICCG"]["temstapro_tm65_prob"], 0.94, places=3)
-            self.assertGreater(by_id["003_LCC_ICCG"]["temstapro_tm"], 75.0)
-            self.assertAlmostEqual(by_id["001_IsPETase"]["temstapro_tm65_prob"], 0.01, places=3)
-            self.assertLess(by_id["001_IsPETase"]["temstapro_tm"], 50.0)
+    def test_05_evoef2_and_netsolp_integration(self):
+        """EvoEF2 stability replaces TemStaPro override, and NetSolP uses the 0.30 calibrated gate."""
+        bms = {b["id"]: b["sequence"] for b in build_engineered_benchmarks(self.pool_fasta)}
+        cal = fit_pool_tm_calibrator(self.pool_fasta, self.pool_meta)
 
-            bms = {b["id"]: b["sequence"] for b in build_engineered_benchmarks(self.pool_fasta)}
-            cal = fit_pool_tm_calibrator(self.pool_fasta, self.pool_meta)
-            tm_iccg = predict_thermostability(
-                bms["003_LCC_ICCG"],
-                cal,
-                has_cterm_disulfide=True,
-                temstapro_prob65=by_id["003_LCC_ICCG"]["temstapro_tm65_prob"],
-                temstapro_tm=by_id["003_LCC_ICCG"]["temstapro_tm"],
-            )
-            self.assertEqual(tm_iccg["tm_source"], "temstapro")
-            self.assertTrue(tm_iccg["passed_tm65"])
-            self.assertGreater(tm_iccg["predicted_tm"], 75.0)
+        # Even if legacy temstapro_tm is passed, EvoEF2 stability drives stability_score & predicted_tm
+        tm_iccg = predict_thermostability(
+            bms["003_LCC_ICCG"],
+            cal,
+            has_cterm_disulfide=True,
+            external_stability_score=5.5437,
+            temstapro_tm=38.0,
+        )
+        self.assertEqual(tm_iccg["stability_source"], "external_evoef2")
+        self.assertAlmostEqual(tm_iccg["stability_score"], 5.5437, places=4)
+        self.assertGreater(tm_iccg["predicted_tm"], 70.0)
+
+        # NetSolP-1.0 gate >= 0.30 passes 003_LCC_ICCG (0.3575) while rejecting genuinely insoluble (0.25)
+        sol_iccg = predict_ecoli_solubility(
+            bms["003_LCC_ICCG"], external_solubility=0.3575, external_usability=0.2930
+        )
+        self.assertEqual(sol_iccg["solubility_source"], "netsolp_esm12")
+        self.assertTrue(sol_iccg["passed_solubility_gate"])
+        self.assertAlmostEqual(sol_iccg["netsolp_usability"], 0.2930, places=4)
+
+        sol_bad = predict_ecoli_solubility(bms["003_LCC_ICCG"], external_solubility=0.25, external_usability=0.15)
+        self.assertFalse(sol_bad["passed_solubility_gate"])
+
+        camsol = compute_camsol_3d_proxy(bms["004_PHL7"])
+        self.assertIn("camsol_seq_proxy", camsol)
 
 
 if __name__ == "__main__":

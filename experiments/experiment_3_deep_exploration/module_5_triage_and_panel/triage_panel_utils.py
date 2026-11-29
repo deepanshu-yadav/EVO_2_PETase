@@ -200,10 +200,22 @@ def _as_bool_series(series: pd.Series, default: bool = False) -> pd.Series:
     return series.astype("boolean").fillna(default).astype(bool)
 
 
+def _compute_combined_affinity(df: pd.DataFrame) -> pd.Series:
+    aff_2he = pd.to_numeric(df.get("2he_mhet_affinity", pd.Series(0.0, index=df.index)), errors="coerce").fillna(0.0)
+    aff_3pet = pd.to_numeric(df.get("3pet_affinity", pd.Series(0.0, index=df.index)), errors="coerce").fillna(0.0)
+    aff_combined = np.where(
+        (aff_2he < 0.0) & (aff_3pet < 0.0),
+        0.5 * aff_2he + 0.5 * aff_3pet,
+        np.where(aff_2he < 0.0, aff_2he, aff_3pet),
+    )
+    return pd.Series(np.round(aff_combined, 3), index=df.index)
+
+
 def apply_stage1_hard_gate(df: pd.DataFrame) -> pd.DataFrame:
     """Stage 1: Hard binary plausibility elimination before continuous Z-score ranking.
 
-    Gate = (pLDDT >= 80.0) & (SeqTriad == True) & (241 <= L <= 306) & (Solubility >= 0.45)
+    Gate = (pLDDT >= 80.0) & (SeqTriad == True) & (241 <= L <= 306)
+           & (SolubilityGate == True) & (active_site_complete == True) & (combined_affinity < 0)
     """
     out = df.copy()
     out["gate_plddt80"] = pd.to_numeric(out["mean_plddt"], errors="coerce").fillna(0.0) >= 80.0
@@ -219,9 +231,34 @@ def apply_stage1_hard_gate(df: pd.DataFrame) -> pd.DataFrame:
     out["length"] = lengths.astype(int)
     out["gate_length"] = out["length"].between(241, 306)
 
-    out["gate_solubility"] = pd.to_numeric(out["solubility_score"], errors="coerce").fillna(0.0) >= 0.45
+    sol_vals = pd.to_numeric(out["solubility_score"], errors="coerce").fillna(0.0)
+    if "solubility_source" in out.columns:
+        is_netsolp = out["solubility_source"].astype(str).str.startswith("netsolp")
+        out["gate_solubility"] = np.where(is_netsolp, sol_vals >= 0.30, sol_vals >= 0.45)
+    elif "passed_solubility_gate" in out.columns:
+        out["gate_solubility"] = _as_bool_series(out["passed_solubility_gate"])
+    else:
+        out["gate_solubility"] = sol_vals >= 0.45
+
+    if "active_site_complete" in out.columns:
+        out["gate_active_site"] = _as_bool_series(out["active_site_complete"], default=False)
+    else:
+        out["gate_active_site"] = True
+
+    if "combined_affinity" in out.columns:
+        comb_aff = pd.to_numeric(out["combined_affinity"], errors="coerce").fillna(0.0)
+    else:
+        comb_aff = _compute_combined_affinity(out)
+    out["combined_affinity"] = comb_aff
+    out["gate_docking_valid"] = comb_aff < 0.0
+
     out["passed_stage1_gate"] = (
-        out["gate_plddt80"] & out["gate_seq_triad"] & out["gate_length"] & out["gate_solubility"]
+        out["gate_plddt80"]
+        & out["gate_seq_triad"]
+        & out["gate_length"]
+        & out["gate_solubility"]
+        & out["gate_active_site"]
+        & out["gate_docking_valid"]
     )
 
     reasons = []
@@ -234,7 +271,11 @@ def apply_stage1_hard_gate(df: pd.DataFrame) -> pd.DataFrame:
         if not r["gate_length"]:
             fails.append("length_out_of_241_306")
         if not r["gate_solubility"]:
-            fails.append("solubility<0.45")
+            fails.append("solubility_gate_failed")
+        if not r["gate_active_site"]:
+            fails.append("active_site_incomplete")
+        if not r["gate_docking_valid"]:
+            fails.append("undocked_or_nonbinding")
         reasons.append(";".join(fails) if fails else "PASSED")
     out["stage1_drop_reasons"] = reasons
     return out
@@ -243,21 +284,13 @@ def apply_stage1_hard_gate(df: pd.DataFrame) -> pd.DataFrame:
 def compute_zscore_fitness(df_gated: pd.DataFrame) -> pd.DataFrame:
     """Stage 2: Continuous Z-score composite ranking strictly across Stage 1 gate-passers.
 
-    Fitness = 0.25*Z(pLDDT) + 0.20*Z(TM_ref) + 0.20*Z(-dG_bind) + 0.15*Z(NAC)
-              + 0.10*Z(Tm_hat) + 0.10*Z(A_cleft_hp)
+    Fitness = 0.25*Z(pLDDT) + 0.20*Z(TM_ref) + 0.20*Z(-dG_bind) + 0.15*Z(NAC_dist)
+              + 0.10*Z(Stability_EvoEF2) + 0.10*Z(A_cleft_hp)
     """
     out = df_gated.copy()
     pass_mask = out["passed_stage1_gate"].astype(bool)
 
-    # Derive unified docking metrics from 2-HE(MHET) & 3PET
-    aff_2he = pd.to_numeric(out.get("2he_mhet_affinity", pd.Series(0.0, index=out.index)), errors="coerce").fillna(0.0)
-    aff_3pet = pd.to_numeric(out.get("3pet_affinity", pd.Series(0.0, index=out.index)), errors="coerce").fillna(0.0)
-    aff_combined = np.where(
-        (aff_2he < 0.0) & (aff_3pet < 0.0),
-        0.5 * aff_2he + 0.5 * aff_3pet,
-        np.where(aff_2he < 0.0, aff_2he, aff_3pet),
-    )
-    out["combined_affinity"] = np.round(aff_combined, 3)
+    out["combined_affinity"] = _compute_combined_affinity(out)
     out["neg_dg_bind"] = -out["combined_affinity"]
 
     nac_2he = pd.to_numeric(out.get("2he_mhet_nac_score", pd.Series(0.0, index=out.index)), errors="coerce").fillna(0.0)
@@ -267,6 +300,7 @@ def compute_zscore_fitness(df_gated: pd.DataFrame) -> pd.DataFrame:
     dist_2he = pd.to_numeric(out.get("2he_mhet_attack_dist", pd.Series(99.0, index=out.index)), errors="coerce").fillna(99.0)
     dist_3pet = pd.to_numeric(out.get("3pet_attack_dist", pd.Series(99.0, index=out.index)), errors="coerce").fillna(99.0)
     out["min_attack_dist"] = np.minimum(dist_2he, dist_3pet)
+    out["passed_coarse_steric"] = (out["min_attack_dist"] <= 4.0) & (out["combined_affinity"] < 0.0)
     out["any_strict_nac"] = (
         _as_bool_series(out.get("2he_mhet_is_nac", pd.Series(False, index=out.index)))
         | _as_bool_series(out.get("3pet_is_nac", pd.Series(False, index=out.index)))
@@ -279,13 +313,15 @@ def compute_zscore_fitness(df_gated: pd.DataFrame) -> pd.DataFrame:
     for z_col in ["z_plddt", "z_tm_ref", "z_neg_dg", "z_nac", "z_tm_hat", "z_cleft_hp", "fitness_score"]:
         out[z_col] = np.nan
 
+    stab_col = "stability_score" if ("stability_score" in out.columns and pd.to_numeric(out["stability_score"], errors="coerce").notna().any()) else "predicted_tm"
+
     if pass_mask.sum() > 0:
         sub = out.loc[pass_mask]
         z_plddt = standardize_z(sub["mean_plddt"])
         z_tm_ref = standardize_z(sub["tm_ref"])
         z_neg_dg = standardize_z(sub["neg_dg_bind"])
         z_nac = standardize_z(sub["combined_nac_score"])
-        z_tm_hat = standardize_z(sub["predicted_tm"])
+        z_tm_hat = standardize_z(sub[stab_col])
         z_cleft_hp = standardize_z(sub["cleft_hydrophobic_sasa"])
 
         fitness = (
@@ -321,10 +357,12 @@ def _to_panel_entry(panel_name: str, row: pd.Series, note: str = "") -> Dict[str
         "max_pid": row.get("max_pid", np.nan),
         "delta_ll": row.get("delta_ll", np.nan),
         "triad_intact": row.get("triad_intact", np.nan),
+        "active_site_complete": row.get("active_site_complete", np.nan),
         "has_groove_w159": row.get("has_groove_w159", np.nan),
         "combined_affinity": row.get("combined_affinity", np.nan),
         "min_attack_dist": row.get("min_attack_dist", np.nan),
         "combined_nac_score": row.get("combined_nac_score", np.nan),
+        "stability_score": row.get("stability_score", np.nan),
         "predicted_tm": row.get("predicted_tm", np.nan),
         "solubility_score": row.get("solubility_score", np.nan),
         "cleft_hydrophobic_sasa": row.get("cleft_hydrophobic_sasa", np.nan),
@@ -344,7 +382,13 @@ def assemble_wetlab_panel_48(
     if len(passers) < 38:
         raise ValueError(f"Need at least 38 Stage-1 gate-passers to populate Arms A-D; found {len(passers)}.")
 
-    # Ensure required flags exist with safe defaults
+    # Ensure required flags exist with safe defaults and strictly enforce active_site_complete + docking
+    if "active_site_complete" in passers.columns:
+        passers["active_site_complete"] = _as_bool_series(passers["active_site_complete"], default=False)
+        passers = passers[passers["active_site_complete"]].copy()
+    if "combined_affinity" in passers.columns:
+        passers = passers[pd.to_numeric(passers["combined_affinity"], errors="coerce").fillna(0.0) < 0.0].copy()
+
     if "triad_intact" not in passers.columns:
         passers["triad_intact"] = True
     passers["triad_intact"] = _as_bool_series(passers["triad_intact"])
@@ -355,6 +399,8 @@ def assemble_wetlab_panel_48(
         passers["max_pid"] = 70.0
     if "delta_ll" not in passers.columns:
         passers["delta_ll"] = 0.0
+    if "stability_score" not in passers.columns:
+        passers["stability_score"] = np.nan
 
     aligner = make_global_aligner()
     benchmarks = build_engineered_benchmarks(pool_fasta)
@@ -363,13 +409,15 @@ def assemble_wetlab_panel_48(
     taken_ids = set()
     panel_rows: List[Dict[str, Any]] = []
 
-    # --- Panel A (12): Thermostable Structural Leads ---
-    # Priority: Tm >= 70 C & triad_intact & d_attack <= 3.5 A; then relax d_attack, then Tm >= 65 C
+    # --- Panel A (12): Thermostable Structural Leads (Coarse d_attack <= 4.0 A + EvoEF2 stability) ---
+    stab_vals = pd.to_numeric(passers["stability_score"], errors="coerce")
+    has_evoef2 = stab_vals.notna().any()
+    high_stab = (stab_vals >= 5.45) if has_evoef2 else (passers["predicted_tm"] >= 65.0)
     pa_tiers = [
-        (passers["triad_intact"] & (passers["predicted_tm"] >= 70.0) & (passers["min_attack_dist"] <= 3.5), "Tm>=70C + triad + d<=3.5A"),
-        (passers["triad_intact"] & (passers["predicted_tm"] >= 70.0), "Tm>=70C + triad (d_attack relaxed)"),
-        (passers["triad_intact"] & (passers["predicted_tm"] >= 65.0), "Tm>=65C + triad fallback"),
-        (pd.Series(True, index=passers.index), "Top fitness fallback"),
+        (passers["triad_intact"] & high_stab & (passers["min_attack_dist"] <= 3.5), "High stability + triad + d<=3.5A"),
+        (passers["triad_intact"] & high_stab & (passers["min_attack_dist"] <= 4.0), "High stability + triad + coarse d<=4.0A"),
+        (passers["triad_intact"] & (passers["min_attack_dist"] <= 4.0), "Top fitness + coarse d<=4.0A"),
+        (pd.Series(True, index=passers.index), "Top fitness Stage-1 passer fallback"),
     ]
     panel_a_rows = []
     for cond, note in pa_tiers:
@@ -456,10 +504,12 @@ def assemble_wetlab_panel_48(
             "max_pid": np.nan,
             "delta_ll": np.nan,
             "triad_intact": False,
+            "active_site_complete": False,
             "has_groove_w159": entry_a["has_groove_w159"],
             "combined_affinity": np.nan,
             "min_attack_dist": np.nan,
             "combined_nac_score": np.nan,
+            "stability_score": entry_a.get("stability_score", np.nan),
             "predicted_tm": entry_a["predicted_tm"],
             "solubility_score": entry_a["solubility_score"],
             "cleft_hydrophobic_sasa": entry_a["cleft_hydrophobic_sasa"],
@@ -480,10 +530,12 @@ def assemble_wetlab_panel_48(
             "max_pid": 100.0,
             "delta_ll": np.nan,
             "triad_intact": True,
+            "active_site_complete": True,
             "has_groove_w159": True,
             "combined_affinity": np.nan,
             "min_attack_dist": np.nan,
             "combined_nac_score": np.nan,
+            "stability_score": np.nan,
             "predicted_tm": bm["tm_exp"],
             "solubility_score": 1.0,
             "cleft_hydrophobic_sasa": np.nan,

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Module 4 Biophysical Utilities: Interfacial Adsorption, Disulfide Topology, Thermostability & Solubility.
+"""Module 4 Biophysical Utilities: Interfacial Adsorption, Disulfide Topology, EvoEF2 Stability & NetSolP/CamSol Solubility.
 
 Implements:
 1. Component 4.1: Cleft hydrophobic solvent-accessible surface area (A_cleft_hp via Biopython ShrakeRupley
    or FreeSASA) and local electrostatic cleft charge within 8 A of the catalytic triad.
 2. Component 4.2: Disulfide topology audit (C-terminal cutinase disulfide & active-site DS1/DS2 pairs).
-3. Component 4.3: Calibrated PETase thermostability (Tm) estimator trained on the 139 annotated pool enzymes,
-   plus optional ingestion of TemStaPro / DeepSTABp GPU predictions.
-4. Component 4.4: E. coli soluble expression proxy (Protein-Sol-style biophysical score >= 0.45 gate).
+3. Component 4.3: Structure-aware stability via EvoEF2 (RepairStructure + ComputeStability -> -energy/res),
+   replacing TemStaPro (with 139-pool Ridge fallback only when PDB/EvoEF2 is absent).
+4. Component 4.4: NetSolP-1.0 E. coli solubility (>= 0.30 calibrated gate) & CamSol 3D surface-corrected proxy.
 """
 import math
 import pathlib
 import re
+import shutil
+import subprocess
+import tempfile
 from typing import Dict, List, Optional, Tuple, Any
 
 import numpy as np
@@ -441,20 +444,111 @@ def parse_temstapro_mean_tsv(raw_tsv: pathlib.Path) -> "pd.DataFrame":
     return pd.DataFrame(rows)
 
 
+def compute_evoef2_stability(
+    pdb_path: Optional[pathlib.Path],
+    sequence: str,
+    evoef2_bin: Optional[pathlib.Path] = None,
+    work_dir: Optional[pathlib.Path] = None,
+) -> Dict[str, Any]:
+    """Compute all-atom EvoEF2 folding energy (RepairStructure + ComputeStability).
+
+    Returns evoef2_total, evoef2_per_res, stability_score (-evoef2_per_res, higher = more stable),
+    and stability_source. Returns NaN scores when EvoEF2 binary or PDB is unavailable.
+    """
+    exe = None
+    if evoef2_bin is not None and pathlib.Path(evoef2_bin).exists():
+        exe = pathlib.Path(evoef2_bin).resolve()
+    else:
+        found = shutil.which("EvoEF2")
+        if found:
+            exe = pathlib.Path(found).resolve()
+
+    if exe is None or pdb_path is None or not pdb_path.exists() or pdb_path.stat().st_size == 0:
+        return {
+            "evoef2_total": float("nan"),
+            "evoef2_per_res": float("nan"),
+            "stability_score": float("nan"),
+            "stability_source": "unavailable",
+        }
+
+    L = max(len(clean_seq(sequence)), 1)
+    tmp_ctx = None
+    if work_dir is None:
+        tmp_ctx = tempfile.TemporaryDirectory()
+        run_dir = pathlib.Path(tmp_ctx.name)
+    else:
+        run_dir = pathlib.Path(work_dir)
+        run_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        stem = pdb_path.stem.replace("_relaxed", "")
+        clean_pdb = run_dir / f"{stem}.pdb"
+        # Strip hydrogens so EvoEF2 RepairStructure builds consistent coordinates
+        lines_out = []
+        with open(pdb_path, "r", encoding="utf-8") as fh:
+            for ln in fh:
+                if ln.startswith("ATOM"):
+                    elem = ln[76:78].strip()
+                    aname = ln[12:16].strip()
+                    if elem == "H" or aname.startswith("H"):
+                        continue
+                    lines_out.append(ln)
+        lines_out.append("TER\nEND\n")
+        clean_pdb.write_text("".join(lines_out), encoding="utf-8")
+
+        subprocess.run(
+            [str(exe), "--command=RepairStructure", f"--pdb={clean_pdb.name}"],
+            cwd=str(run_dir.resolve()),
+            capture_output=True, text=True,
+        )
+        repaired_pdb = run_dir / f"{stem}_Repair.pdb"
+        target_pdb = repaired_pdb if repaired_pdb.exists() else clean_pdb
+
+        res_stab = subprocess.run(
+            [str(exe), "--command=ComputeStability", f"--pdb={target_pdb.name}"],
+            cwd=str(run_dir.resolve()),
+            capture_output=True, text=True,
+        )
+        tot_e = float("nan")
+        for ln in reversed(res_stab.stdout.splitlines()):
+            m = re.search(r"Total\s*=\s*([-+]?\d+\.\d+)", ln)
+            if m:
+                tot_e = float(m.group(1))
+                break
+        if math.isnan(tot_e):
+            return {
+                "evoef2_total": float("nan"),
+                "evoef2_per_res": float("nan"),
+                "stability_score": float("nan"),
+                "stability_source": "evoef2_failed",
+            }
+        per_res = round(tot_e / L, 4)
+        return {
+            "evoef2_total": round(tot_e, 2),
+            "evoef2_per_res": per_res,
+            "stability_score": round(-per_res, 4),
+            "stability_source": "evoef2",
+        }
+    finally:
+        if tmp_ctx is not None:
+            tmp_ctx.cleanup()
+
+
 def predict_thermostability(
     sequence: str,
     calibrator: Optional[Dict[str, Any]],
     has_cterm_disulfide: bool = False,
     disulfide_count: int = 0,
     delta_ll: Optional[float] = None,
+    evoef2_res: Optional[Dict[str, Any]] = None,
+    external_stability_score: Optional[float] = None,
     temstapro_prob65: Optional[float] = None,
     temstapro_tm: Optional[float] = None,
     deepstabp_tm: Optional[float] = None,
 ) -> Dict[str, Any]:
-    """Predict enzyme melting temperature (Tm, C) and >=65C thermostability classification.
+    """Predict enzyme structural stability score (EvoEF2 -energy/res primary; Ridge fallback).
 
-    Combines external DeepSTABp / TemStaPro GPU predictions when available, or uses the
-    139-enzyme PETase pool Ridge calibrator adjusted for verified 3D disulfide topology.
+    TemStaPro is intentionally retired as a cutinase Tm ranking override due to OGT bias.
     """
     feats = extract_sequence_biophysical_features(sequence)
 
@@ -463,7 +557,6 @@ def predict_thermostability(
         xn = (x - calibrator["mu"]) / calibrator["sd"]
         base_tm = float(calibrator["y_mean"] + xn @ calibrator["w"])
     else:
-        # Biophysical heuristic centered on cutinase/PETase Tm range
         base_tm = (
             44.0
             + 0.35 * (feats["aliphatic_index"] - 70.0)
@@ -472,11 +565,9 @@ def predict_thermostability(
             + (6.5 if has_cterm_disulfide else 0.0)
         )
 
-    # Structural disulfide stability refinement (C-terminal disulfide contributes ~6-8 C in cutinases)
     ds_bonus = 2.5 if (has_cterm_disulfide and feats["has_cterm_cys_pair"] == 0.0) else 0.0
     if disulfide_count >= 2:
         ds_bonus += 1.5
-    # Contrastive thermo log-likelihood refinement (centered around median ~580)
     ll_adj = 0.0
     if delta_ll is not None:
         try:
@@ -488,58 +579,37 @@ def predict_thermostability(
 
     ridge_tm = float(np.clip(base_tm + ds_bonus + ll_adj, 32.0, 92.0))
 
-    deep_val = None
-    if deepstabp_tm is not None:
-        try:
-            v = float(deepstabp_tm)
-            if not math.isnan(v):
-                deep_val = v
-        except (TypeError, ValueError):
-            pass
+    # Primary structure-aware stability score: EvoEF2 (-energy/res)
+    evo_tot = float("nan")
+    evo_per_res = float("nan")
+    stab_score = float("nan")
+    source = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
 
-    tp_tm_val = None
-    if temstapro_tm is not None:
-        try:
-            v = float(temstapro_tm)
-            if not math.isnan(v):
-                tp_tm_val = v
-        except (TypeError, ValueError):
-            pass
+    if external_stability_score is not None and not (isinstance(external_stability_score, float) and math.isnan(external_stability_score)):
+        stab_score = round(float(external_stability_score), 4)
+        source = "external_evoef2"
+    elif evoef2_res and not math.isnan(float(evoef2_res.get("stability_score", float("nan")))):
+        evo_tot = float(evoef2_res["evoef2_total"])
+        evo_per_res = float(evoef2_res["evoef2_per_res"])
+        stab_score = float(evoef2_res["stability_score"])
+        source = "evoef2"
+    else:
+        # Calibrated fallback scaled into typical EvoEF2 (-energy/res) range (~5.1 - 5.7) when EvoEF2 is unavailable
+        stab_score = round(5.15 + 0.011 * (ridge_tm - 45.0), 4)
 
-    tp_val = None
-    if temstapro_prob65 is not None:
-        try:
-            v = float(temstapro_prob65)
-            if not math.isnan(v):
-                tp_val = v
-        except (TypeError, ValueError):
-            pass
-
-    if deep_val is not None:
-        final_tm = deep_val
-        source = "deepstabp"
-    elif tp_tm_val is not None:
-        final_tm = float(np.clip(tp_tm_val, 32.0, 92.0))
-        source = "temstapro"
-    elif tp_val is not None:
-        p_clip = float(np.clip(tp_val, 0.02, 0.98))
-        implied_tm = 65.0 + 4.5 * math.log(p_clip / (1.0 - p_clip))
-        final_tm = float(np.clip(0.6 * implied_tm + 0.4 * ridge_tm, 32.0, 92.0))
-        base_src = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
-        source = f"{base_src}+temstapro_p65"
+    # Keep predicted_tm populated linearly from EvoEF2 when available (anchored to 6-benchmark fit: ~5.26 -> 48C, ~5.56 -> 78C)
+    if source in {"evoef2", "external_evoef2"}:
+        final_tm = float(np.clip(48.0 + (stab_score - 5.26) * 100.0, 32.0, 95.0))
     else:
         final_tm = ridge_tm
-        source = "pool_ridge_calibrated" if calibrator is not None else "biophysical_heuristic"
 
-    # Logistic probability of Tm >= 65 C if TemStaPro was not executed externally
-    if tp_val is not None:
-        prob_65 = float(np.clip(tp_val, 0.0, 1.0))
-        if source in {"pool_ridge_calibrated", "biophysical_heuristic"}:
-            source = f"{source}+temstapro"
-    else:
-        prob_65 = float(1.0 / (1.0 + math.exp(-(final_tm - 65.0) / 4.5)))
+    prob_65 = float(1.0 / (1.0 + math.exp(-(final_tm - 65.0) / 4.5)))
 
     return {
+        "evoef2_total": round(evo_tot, 2) if not math.isnan(evo_tot) else np.nan,
+        "evoef2_per_res": round(evo_per_res, 4) if not math.isnan(evo_per_res) else np.nan,
+        "stability_score": round(stab_score, 4),
+        "stability_source": source,
         "predicted_tm": round(final_tm, 2),
         "temstapro_tm65_prob": round(prob_65, 4),
         "passed_tm65": final_tm >= 65.0,
@@ -547,28 +617,82 @@ def predict_thermostability(
     }
 
 
+def compute_camsol_3d_proxy(
+    sequence: str,
+    pdb_path: Optional[pathlib.Path] = None,
+) -> Dict[str, Any]:
+    """Compute CamSol-style intrinsic & 3D SASA-corrected solubility profile (Sormanni et al. 2015)."""
+    s = clean_seq(sequence)
+    if not s:
+        return {"camsol_seq_proxy": 0.0, "camsol_3d_proxy": 0.0, "agg_hotspot_frac": 0.0}
+
+    charge_ph7 = {"K": 1.0, "R": 1.0, "H": 0.1, "D": -1.0, "E": -1.0}
+    gatekeepers = {"K", "R", "D", "E", "P"}
+    raw_p = np.array([
+        -0.35 * KD_HYDROPATHY.get(aa, 0.0) + 1.2 * abs(charge_ph7.get(aa, 0.0)) + (0.6 if aa in {"P", "G"} else 0.0)
+        for aa in s
+    ], dtype=float)
+    win = np.convolve(raw_p, np.ones(7) / 7.0, mode="same")
+    for idx, aa in enumerate(s):
+        if aa in gatekeepers:
+            win[max(0, idx - 2):min(len(s), idx + 3)] += 0.15
+
+    seq_score = round(float(np.mean(win)), 4)
+    if pdb_path is None or not pdb_path.exists() or pdb_path.stat().st_size == 0:
+        return {"camsol_seq_proxy": seq_score, "camsol_3d_proxy": seq_score, "agg_hotspot_frac": 0.0}
+
+    try:
+        parser = PDBParser(QUIET=True)
+        struct = parser.get_structure("p", str(pdb_path))
+        sr = ShrakeRupley()
+        sr.compute(struct[0], level="R")
+        res_list = [r for r in list(struct[0].get_chains())[0] if r.id[0] == " "]
+        sasas = np.array([float(getattr(r, "sasa", 30.0)) for r in res_list[:len(win)]], dtype=float)
+        if len(sasas) == 0:
+            return {"camsol_seq_proxy": seq_score, "camsol_3d_proxy": seq_score, "agg_hotspot_frac": 0.0}
+        rel_exp = np.clip(sasas / 120.0, 0.05, 1.0)
+        surf_score = float(np.sum(win[:len(rel_exp)] * rel_exp) / np.sum(rel_exp))
+        agg_hotspot_frac = float(np.mean((win[:len(rel_exp)] < -0.5) & (rel_exp > 0.35)))
+        return {
+            "camsol_seq_proxy": seq_score,
+            "camsol_3d_proxy": round(surf_score, 4),
+            "agg_hotspot_frac": round(agg_hotspot_frac, 4),
+        }
+    except Exception:
+        return {"camsol_seq_proxy": seq_score, "camsol_3d_proxy": seq_score, "agg_hotspot_frac": 0.0}
+
+
 def predict_ecoli_solubility(
     sequence: str,
     mean_plddt: Optional[float] = None,
     external_solubility: Optional[float] = None,
+    external_usability: Optional[float] = None,
+    pdb_path: Optional[pathlib.Path] = None,
 ) -> Dict[str, Any]:
-    """Predict E. coli soluble expression score in [0, 1] (Protein-Sol-style gate >= 0.45).
+    """Predict E. coli soluble expression score using NetSolP-1.0 (gate >= 0.30) + CamSol 3D diagnostic.
 
-    Integrates charge-hydropathy balance (Wilkinson-Harrison / Uversky boundary),
-    Kyte-Doolittle gravy, turn-forming residue fraction, instability index, and structural
-    fold confidence (mean pLDDT when available).
+    When NetSolP predictions are supplied via external_solubility, uses the 6-benchmark-calibrated
+    gate >= 0.30 (since LCC-ICCG = 0.3575 and LCC = 0.3993). Falls back to biophysical proxy (>= 0.45)
+    only when NetSolP is not provided.
     """
+    camsol = compute_camsol_3d_proxy(sequence, pdb_path=pdb_path)
+
     if external_solubility is not None and not (isinstance(external_solubility, float) and math.isnan(external_solubility)):
         score = float(np.clip(external_solubility, 0.0, 1.0))
+        use_val = (
+            round(float(np.clip(external_usability, 0.0, 1.0)), 4)
+            if external_usability is not None and not (isinstance(external_usability, float) and math.isnan(external_usability))
+            else np.nan
+        )
         return {
             "solubility_score": round(score, 4),
-            "passed_solubility_gate": score >= 0.45,
-            "solubility_source": "external_protein_sol",
+            "netsolp_usability": use_val,
+            "passed_solubility_gate": score >= 0.30,
+            "solubility_source": "netsolp_esm12",
+            **camsol,
         }
 
     feats = extract_sequence_biophysical_features(sequence)
-    # Linear logit calibrated so well-folded soluble PET hydrolases (IsPETase/LCC/TfCut2/PHL7)
-    # score ~0.52-0.78 while overly hydrophobic or disordered sequences fall below 0.45.
     logit = (
         0.55
         - 1.65 * feats["gravy"]
@@ -584,6 +708,8 @@ def predict_ecoli_solubility(
     score = float(1.0 / (1.0 + math.exp(-logit)))
     return {
         "solubility_score": round(score, 4),
+        "netsolp_usability": np.nan,
         "passed_solubility_gate": score >= 0.45,
         "solubility_source": "biophysical_protein_sol_proxy",
+        **camsol,
     }

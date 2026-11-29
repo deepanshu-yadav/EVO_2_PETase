@@ -29,6 +29,7 @@ if str(CURRENT_DIR) not in sys.path:
 from biophysical_proxies_utils import (
     audit_disulfide_topology,
     compute_cleft_interface_proxies,
+    compute_evoef2_stability,
     extract_sequence_biophysical_features,
     fit_pool_tm_calibrator,
     predict_ecoli_solubility,
@@ -65,6 +66,7 @@ def run_module_4(
     disulfide_tsv: Optional[pathlib.Path] = None,
     external_tm_tsv: Optional[pathlib.Path] = None,
     external_sol_tsv: Optional[pathlib.Path] = None,
+    evoef2_bin: Optional[pathlib.Path] = None,
 ) -> pd.DataFrame:
     """Execute Module 4 biophysical proxy computation and save summary artifacts."""
     if fasta_path is None or not fasta_path.exists():
@@ -116,16 +118,24 @@ def run_module_4(
             ext_tm_map = df_tm.set_index(id_col).to_dict(orient="index")
 
     ext_sol_map: Dict[str, float] = {}
+    ext_use_map: Dict[str, float] = {}
     if external_sol_tsv and external_sol_tsv.exists():
-        df_sol = pd.read_csv(external_sol_tsv, sep="\t")
-        id_col = "id" if "id" in df_sol.columns else ("design_id" if "design_id" in df_sol.columns else None)
-        if id_col and "solubility_score" in df_sol.columns:
-            ext_sol_map = dict(zip(df_sol[id_col], df_sol["solubility_score"]))
+        sep = "," if external_sol_tsv.suffix.lower() == ".csv" else "\t"
+        df_sol = pd.read_csv(external_sol_tsv, sep=sep)
+        id_col = next((c for c in ("id", "design_id", "sid", "name") if c in df_sol.columns), None)
+        sol_col = next((c for c in ("solubility_score", "predicted_solubility", "netsolp_sol") if c in df_sol.columns), None)
+        use_col = next((c for c in ("netsolp_usability", "predicted_usability", "netsolp_use") if c in df_sol.columns), None)
+        if id_col and sol_col:
+            clean_ids = df_sol[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
+            ext_sol_map = dict(zip(clean_ids, pd.to_numeric(df_sol[sol_col], errors="coerce")))
+            if use_col:
+                ext_use_map = dict(zip(clean_ids, pd.to_numeric(df_sol[use_col], errors="coerce")))
 
     calibrator = fit_pool_tm_calibrator(pool_fasta, pool_metadata_tsv)
     if calibrator:
         print(f"Calibrated PETase Tm predictor on {calibrator['n_samples']} pool enzymes (train MAE={calibrator['train_mae']} C)")
 
+    evoef2_work = out_dir / "evoef2_work"
     rows = []
     for qid, seq in records.items():
         pdb_path: Optional[pathlib.Path] = None
@@ -153,21 +163,23 @@ def run_module_4(
         delta_ll = rr.get("delta_ll")
         mean_plddt = plddt_map.get(qid)
         ext_tm = ext_tm_map.get(qid, {})
+        evo_res = compute_evoef2_stability(pdb_path, seq, evoef2_bin=evoef2_bin, work_dir=evoef2_work)
         tm_res = predict_thermostability(
             sequence=seq,
             calibrator=calibrator,
             has_cterm_disulfide=bool(ds["has_cterm_disulfide"]),
             disulfide_count=int(ds["disulfide_count"]),
             delta_ll=float(delta_ll) if delta_ll is not None and not pd.isna(delta_ll) else None,
-            temstapro_prob65=ext_tm.get("temstapro_tm65_prob"),
-            temstapro_tm=ext_tm.get("temstapro_tm"),
-            deepstabp_tm=ext_tm.get("deepstabp_tm") or ext_tm.get("predicted_tm"),
+            evoef2_res=evo_res,
+            external_stability_score=ext_tm.get("stability_score"),
         )
 
         sol_res = predict_ecoli_solubility(
             sequence=seq,
             mean_plddt=float(mean_plddt) if mean_plddt is not None and not pd.isna(mean_plddt) else None,
             external_solubility=ext_sol_map.get(qid),
+            external_usability=ext_use_map.get(qid),
+            pdb_path=pdb_path,
         )
         seq_feats = extract_sequence_biophysical_features(seq)
 
@@ -182,13 +194,21 @@ def run_module_4(
             "has_cterm_disulfide": ds["has_cterm_disulfide"],
             "has_active_site_disulfide": ds["has_active_site_disulfide"],
             "disulfide_source": ds["disulfide_source"],
+            "evoef2_total": tm_res["evoef2_total"],
+            "evoef2_per_res": tm_res["evoef2_per_res"],
+            "stability_score": tm_res["stability_score"],
+            "stability_source": tm_res["stability_source"],
             "predicted_tm": tm_res["predicted_tm"],
             "temstapro_tm65_prob": tm_res["temstapro_tm65_prob"],
             "passed_tm65": tm_res["passed_tm65"],
             "tm_source": tm_res["tm_source"],
             "solubility_score": sol_res["solubility_score"],
+            "netsolp_usability": sol_res["netsolp_usability"],
             "passed_solubility_gate": sol_res["passed_solubility_gate"],
             "solubility_source": sol_res["solubility_source"],
+            "camsol_seq_proxy": sol_res["camsol_seq_proxy"],
+            "camsol_3d_proxy": sol_res["camsol_3d_proxy"],
+            "agg_hotspot_frac": sol_res["agg_hotspot_frac"],
             "aliphatic_index": seq_feats["aliphatic_index"],
             "gravy": seq_feats["gravy"],
             "isoelectric_point": seq_feats["isoelectric_point"],
@@ -204,10 +224,13 @@ def run_module_4(
         "passed_tm65_count": int(df_out["passed_tm65"].sum()),
         "passed_solubility_gate_count": int(df_out["passed_solubility_gate"].sum()),
         "cterm_disulfide_count": int(df_out["has_cterm_disulfide"].sum()),
+        "mean_stability_score": round(float(df_out["stability_score"].mean()), 4),
         "mean_predicted_tm": round(float(df_out["predicted_tm"].mean()), 2),
         "mean_solubility_score": round(float(df_out["solubility_score"].mean()), 4),
         "mean_cleft_hydrophobic_sasa": round(float(df_out["cleft_hydrophobic_sasa"].mean()), 2),
         "sasa_methods": df_out["cleft_sasa_method"].value_counts().to_dict(),
+        "stability_sources": df_out["stability_source"].value_counts().to_dict(),
+        "solubility_sources": df_out["solubility_source"].value_counts().to_dict(),
         "output_tsv": str(out_tsv),
     }
     with open(out_dir / "module_4_summary.json", "w", encoding="utf-8") as f:
@@ -216,8 +239,8 @@ def run_module_4(
     print(f"\nModule 4 Summary ({len(df_out)} designs):")
     print(f"  Mean Cleft Hydrophobic SASA (A_cleft_hp): {summary['mean_cleft_hydrophobic_sasa']:.1f} A^2")
     print(f"  Intact C-Terminal Disulfide:              {summary['cterm_disulfide_count']} / {len(df_out)}")
-    print(f"  Predicted Tm >= 65.0 C:                   {summary['passed_tm65_count']} / {len(df_out)} (mean {summary['mean_predicted_tm']:.1f} C)")
-    print(f"  Soluble Expression Gate (>= 0.45):        {summary['passed_solubility_gate_count']} / {len(df_out)} (mean {summary['mean_solubility_score']:.3f})")
+    print(f"  Mean Stability Score (-EvoEF2/res):       {summary['mean_stability_score']:.4f} (pred Tm mean {summary['mean_predicted_tm']:.1f} C)")
+    print(f"  Soluble Expression Gate Passed:           {summary['passed_solubility_gate_count']} / {len(df_out)} (mean {summary['mean_solubility_score']:.3f})")
     print(f"  Saved: {out_tsv}")
     return df_out
 

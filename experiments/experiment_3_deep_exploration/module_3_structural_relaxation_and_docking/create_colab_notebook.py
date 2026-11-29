@@ -672,20 +672,25 @@ for name, conf in ligands_config.items():
     print(f"Ligand {name:<8} SDF ready: {conf['sdf'].exists()} | PDBQT ready: {conf['pdbqt'].exists()}")
     print(f"  Paired Ester C & Carbonyl O indices: {list(zip(conf['ester_c_indices'], conf['carbonyl_o_indices']))}")""")
 
-# Cell 10: Flexible Smina Docking & Near-Attack Conformation (NAC)
-add_md("""## 10. Tier 6: Flexible-Receptor Smina Docking (--flexres) & Multi-Mode NAC
-Docks 2-HE(MHET) and 3PET into each OpenMM-relaxed design centered on catalytic Ser $O\\gamma$:
-- Pre-converts relaxed PDBs to united-atom PDBQT via `obabel -xr` (merging ~2,000 nonpolar hydrogens while keeping polar `HD` hydrogens and exact chain/residue IDs), eliminating per-run PDB perception overhead.
-- Passes `-l lig_conf["sdf"]` directly to Smina (native SDF support, robust for SMARTS ester matching).
-- Tunes receptor flexibility and search budget for Colab's CPU threads (`--cpu`):
-  - **2-HE(MHET):** `--flexres` on catalytic His + Trp clamp (2 residues), `--exhaustiveness 8`, `18 x 18 x 18` Å box.
-  - **3PET Trimer (~21 ligand torsions):** `--flexres` on gating Trp clamp (1 residue), `--exhaustiveness 4`, `20 x 20 x 20` Å box.
-- Includes **resume caching** (skips existing non-empty `.sdf` outputs) and **automatic rigid-relaxed fallback** if a flexible run exceeds its timeout.
-- Parses **all 5 output modes** within $\\le 1.5\\text{ kcal/mol}$ of the top mode to capture true near-attack conformations without false-negative mode truncation.
-- Accurately evaluates Bürgi-Dunitz angle trajectory by pairing each ester carbon $C_k$ with its bonded carbonyl oxygen $O_k$:
-$$d_{\\text{attack}} \\le 3.5\\text{ \\AA} \\quad \\text{and} \\quad \\theta_{\\text{Bürgi-Dunitz}} = \\angle(O\\gamma \\cdots C_{\\text{ester}} = O_{\\text{carbonyl}}) \\in [95^\\circ, 115^\\circ] \\quad \\text{and} \\quad \\Delta G_{\\text{bind}} \\le -5.0\\text{ kcal/mol}$$""")
+# Cell 10: Flexible Smina Docking & Coarse Steric Filter (Parity Config with Module 6)
+add_md("""## 10. Tier 6: Two-Stage Induced-Fit Smina Docking (--flexres) & Coarse Steric Filter
+Docks `2-HE(MHET)` and gated `3PET` into each OpenMM-relaxed complete-pocket design centered on catalytic Ser $O\\gamma$:
+- **Canonical Parity Protocol (Matched Exactly in Module 6):**
+  - `FILTER_COMPLETE_POCKETS = True`: only complete 3D pockets (`active_site_complete == True`) enter docking.
+  - `TWO_STAGE_FLEX = True`: fast rigid screen (`exhaustiveness=2`) followed by targeted `--flexres` (`His + Trp`, `exhaustiveness=4`) on promising poses.
+  - `GATE_3PET_ON_2HE = True`: docks `3PET` (`exhaustiveness=2`, rigid relaxed receptor) for `2-HE` coarse hits.
+- **Coarse Steric/Binding Filter (`d_attack <= 4.0 A`):** Replaces Smina's strict `95-115 deg` angle cutoff (which collapsed on 0/6 benchmarks) with `2.2 <= attack_dist <= 4.0` A and `affinity < 0.0`. True Burgi-Dunitz (`100-110 deg`) PRS occupancy is measured via explicit-solvent OpenMM MD (`exp3_module_3b_md_prs_validation.ipynb`).""")
 add_code("""import math
 from rdkit import Chem
+
+FILTER_COMPLETE_POCKETS = True
+TWO_STAGE_FLEX = True
+RIGID_EXHAUSTIVENESS = 2
+FLEX_EXHAUSTIVENESS = 4
+FLEX_TIMEOUT_S = 180
+GATE_3PET_ON_2HE = True
+THREEPET_EXHAUSTIVENESS = 2
+FLEX_3PET = False
 
 RECEPTOR_PDBQT_DIR = WORKSPACE / "receptor_pdbqts"
 RECEPTOR_PDBQT_DIR.mkdir(exist_ok=True)
@@ -710,19 +715,16 @@ def prepare_receptor_pdbqt(pdb_path):
     return pdb_path
 
 def select_flexres_for_ligand(flexres_str, lig_name):
-    \"\"\"Trim --flexres to avoid combinatorial timeouts:
-    - If an older 3-residue string (His,Asp,Trp) is passed, drop buried Asp.
-    - Use His+Trp (2 residues) for 2-HE(MHET) and Trp clamp (1 residue) for 21-torsion 3PET.
-    \"\"\"
+    \"\"\"Use His+Trp (2 residues) for 2-HE(MHET) and Trp clamp (1 residue) for 3PET.\"\"\"
     if not flexres_str or (isinstance(flexres_str, float) and np.isnan(flexres_str)):
         return None
     parts = [p.strip() for p in str(flexres_str).split(",") if p.strip()]
     if not parts:
         return None
     if len(parts) >= 3:
-        parts = [parts[0], parts[-1]]  # Keep His + Trp, drop buried Asp
+        parts = [parts[0], parts[-1]]
     if lig_name == "3pet":
-        return parts[-1]  # 1 gating Trp clamp residue for 21-torsion trimer
+        return parts[-1] if FLEX_3PET else None
     return ",".join(parts[:2])
 
 def calc_bd_angle(ser_og, ester_c, carbonyl_o):
@@ -735,19 +737,20 @@ def calc_bd_angle(ser_og, ester_c, carbonyl_o):
     cos_th = np.clip(np.dot(v_c_to_ser, v_c_to_o) / (n_ser * n_o), -1.0, 1.0)
     return round(math.degrees(math.acos(cos_th)), 2)
 
+DEFAULT_DOCK_RES = {
+    "affinity": 0.0, "attack_dist": 99.0, "burgi_dunitz_angle": 0.0,
+    "nac_score": 0.0, "coarse_steric_pass": False, "is_nac": False, "clash": False, "best_mode": 1
+}
+
 def parse_all_docking_modes_sdf(out_sdf_path, ser_og, ester_smarts, max_energy_diff=1.5):
-    default_res = {
-        "affinity": 0.0, "attack_dist": 99.0, "burgi_dunitz_angle": 0.0,
-        "nac_score": 0.0, "is_nac": False, "clash": False, "best_mode": 1
-    }
     if not out_sdf_path.exists() or out_sdf_path.stat().st_size == 0:
-        return default_res
+        return dict(DEFAULT_DOCK_RES)
 
     patt = Chem.MolFromSmarts(ester_smarts)
     suppl = Chem.SDMolSupplier(str(out_sdf_path), removeHs=False)
     mols = [m for m in suppl if m is not None]
     if not mols:
-        return default_res
+        return dict(DEFAULT_DOCK_RES)
 
     def get_aff(mol):
         for prop in ("minimizedAffinity", "score", "vina_affinity"):
@@ -784,7 +787,7 @@ def parse_all_docking_modes_sdf(out_sdf_path, ser_og, ester_smarts, max_energy_d
         else:
             nac_score = round(1.0 / (1.0 + max(0.0, attack_dist - 3.2)), 3)
 
-        is_nac = (2.5 <= attack_dist <= 3.5) and (95.0 <= best_ang <= 115.0) and (aff <= -5.0)
+        coarse_pass = (2.2 <= attack_dist <= 4.0) and (aff < 0.0)
         within_window = (aff <= top_aff + max_energy_diff)
 
         evaluated.append({
@@ -793,12 +796,13 @@ def parse_all_docking_modes_sdf(out_sdf_path, ser_og, ester_smarts, max_energy_d
             "attack_dist": attack_dist,
             "burgi_dunitz_angle": best_ang,
             "nac_score": nac_score,
-            "is_nac": is_nac,
+            "coarse_steric_pass": coarse_pass,
+            "is_nac": coarse_pass,
             "clash": clash,
             "within_window": within_window
         })
 
-    nac_modes = [em for em in evaluated if em["is_nac"] and em["within_window"]]
+    nac_modes = [em for em in evaluated if em["coarse_steric_pass"] and em["within_window"]]
     if nac_modes:
         best = sorted(nac_modes, key=lambda x: (x["attack_dist"], -x["nac_score"]))[0]
     else:
@@ -810,16 +814,15 @@ def parse_all_docking_modes_sdf(out_sdf_path, ser_og, ester_smarts, max_energy_d
         "attack_dist": best["attack_dist"],
         "burgi_dunitz_angle": best["burgi_dunitz_angle"],
         "nac_score": best["nac_score"],
+        "coarse_steric_pass": best["coarse_steric_pass"],
         "is_nac": best["is_nac"],
         "clash": best["clash"],
         "best_mode": best["mode"]
     }
 
-def run_flexible_docking(receptor_path, ser_coord, flexres_str, lig_conf, out_sdf,
-                         box_size=18.0, exhaustiveness=8, timeout_s=360):
+def run_smina_job(receptor_path, ser_coord, flexres_str, lig_conf, out_sdf,
+                  box_size=18.0, exhaustiveness=8, timeout_s=360, fallback_rigid=True):
     ser_og = np.array(ser_coord)
-
-    # Resume cache: reuse completed non-empty SDF outputs
     if out_sdf.exists() and out_sdf.stat().st_size > 0:
         return parse_all_docking_modes_sdf(
             out_sdf, ser_og, lig_conf["ester_smarts"], max_energy_diff=1.5
@@ -852,36 +855,35 @@ def run_flexible_docking(receptor_path, ser_coord, flexres_str, lig_conf, out_sd
         elif res.returncode != 0:
             print(f"Smina warning ({out_sdf.name}): {res.stderr.strip()[:200]}")
     except subprocess.TimeoutExpired:
-        print(f"Smina flex timeout after {timeout_s}s ({out_sdf.name}); falling back to rigid OpenMM-relaxed receptor...")
+        print(f"Smina timeout after {timeout_s}s ({out_sdf.name})")
+        out_sdf.unlink(missing_ok=True)
     except Exception as e:
         print(f"Smina exception ({out_sdf.name}): {e}")
 
-    # Fallback to rigid docking on the already OpenMM-relaxed receptor if flexres failed/timed out
-    if not ran_ok and flexres_str:
+    if not ran_ok and flexres_str and fallback_rigid:
         out_sdf.unlink(missing_ok=True)
         try:
-            res_fb = subprocess.run(build_cmd(None, min(exhaustiveness, 8)), capture_output=True, text=True, timeout=180)
-            if res_fb.returncode != 0:
-                print(f"Smina rigid fallback warning ({out_sdf.name}): {res_fb.stderr.strip()[:200]}")
-                out_sdf.unlink(missing_ok=True)
-        except Exception as e:
-            print(f"Smina rigid fallback exception ({out_sdf.name}): {e}")
+            subprocess.run(build_cmd(None, RIGID_EXHAUSTIVENESS), capture_output=True, text=True, timeout=90)
+        except Exception:
             out_sdf.unlink(missing_ok=True)
 
     return parse_all_docking_modes_sdf(
         out_sdf, ser_og, lig_conf["ester_smarts"], max_energy_diff=1.5
     )
 
-print(f"Preparing united-atom PDBQT receptors and running Smina docking on {N_CPUS} CPU thread(s) across {len(df_triads)} designs...")
+dock_targets = df_triads.copy()
+if FILTER_COMPLETE_POCKETS and "active_site_complete" in dock_targets.columns:
+    dock_targets = dock_targets[dock_targets["active_site_complete"].astype(str).str.lower() == "true"].copy()
+
+print(
+    f"Running Smina docking on {N_CPUS} CPU thread(s) across {len(dock_targets)} / {len(df_triads)} designs "
+    f"(TWO_STAGE_FLEX={TWO_STAGE_FLEX}, RIGID_EXH={RIGID_EXHAUSTIVENESS}, FLEX_EXH={FLEX_EXHAUSTIVENESS}, "
+    f"GATE_3PET_ON_2HE={GATE_3PET_ON_2HE}, 3PET_EXH={THREEPET_EXHAUSTIVENESS})..."
+)
 docking_results = []
 t_dock_start = time.time()
 
-lig_params = {
-    "2he_mhet": {"box_size": 18.0, "exhaustiveness": 8, "timeout_s": 360},
-    "3pet":     {"box_size": 20.0, "exhaustiveness": 4, "timeout_s": 480},
-}
-
-for idx, (_, row) in enumerate(df_triads.iterrows()):
+for idx, (_, row) in enumerate(dock_targets.iterrows()):
     qid = row["id"]
     ser_coord = row["ser_og_coord"]
     flexres_raw = row.get("flexres_str")
@@ -895,32 +897,60 @@ for idx, (_, row) in enumerate(df_triads.iterrows()):
 
     t_one = time.time()
     entry = {"id": qid}
-    for lig_name, lig_conf in ligands_config.items():
-        out_dock = DOCK_DIR / f"{qid}_{lig_name}_docked.sdf"
-        lp = lig_params[lig_name]
-        lig_flex = select_flexres_for_ligand(flexres_raw, lig_name)
-        d_res = run_flexible_docking(
-            receptor_path, ser_coord, lig_flex, lig_conf, out_dock,
-            box_size=lp["box_size"], exhaustiveness=lp["exhaustiveness"], timeout_s=lp["timeout_s"]
+
+    # 2-HE(MHET) two-stage docking
+    out_2he_rigid = DOCK_DIR / f"{qid}_2he_mhet_rigid.sdf"
+    out_2he_flex = DOCK_DIR / f"{qid}_2he_mhet_docked.sdf"
+    if TWO_STAGE_FLEX:
+        res_2he = run_smina_job(
+            receptor_path, ser_coord, None, ligands_config["2he_mhet"], out_2he_rigid,
+            box_size=18.0, exhaustiveness=RIGID_EXHAUSTIVENESS, timeout_s=180, fallback_rigid=False
         )
-        for k, v in d_res.items():
-            entry[f"{lig_name}_{k}"] = v
+        if (res_2he["affinity"] <= -4.5) and (res_2he["attack_dist"] <= 5.0) and (not res_2he["coarse_steric_pass"]):
+            res_flex = run_smina_job(
+                receptor_path, ser_coord, select_flexres_for_ligand(flexres_raw, "2he_mhet"),
+                ligands_config["2he_mhet"], out_2he_flex,
+                box_size=18.0, exhaustiveness=FLEX_EXHAUSTIVENESS, timeout_s=FLEX_TIMEOUT_S, fallback_rigid=False
+            )
+            if res_flex["coarse_steric_pass"] or (res_flex["affinity"] < 0 and res_flex["attack_dist"] < res_2he["attack_dist"]):
+                res_2he = res_flex
+    else:
+        res_2he = run_smina_job(
+            receptor_path, ser_coord, select_flexres_for_ligand(flexres_raw, "2he_mhet"),
+            ligands_config["2he_mhet"], out_2he_flex,
+            box_size=18.0, exhaustiveness=FLEX_EXHAUSTIVENESS, timeout_s=FLEX_TIMEOUT_S, fallback_rigid=True
+        )
+    for k, v in res_2he.items():
+        entry[f"2he_mhet_{k}"] = v
+
+    # 3PET gated docking
+    run_3pet = (not GATE_3PET_ON_2HE) or res_2he["coarse_steric_pass"] or (res_2he["affinity"] <= -5.0 and res_2he["attack_dist"] <= 4.5)
+    if run_3pet:
+        res_3pet = run_smina_job(
+            receptor_path, ser_coord, select_flexres_for_ligand(flexres_raw, "3pet"),
+            ligands_config["3pet"], DOCK_DIR / f"{qid}_3pet_docked.sdf",
+            box_size=20.0, exhaustiveness=THREEPET_EXHAUSTIVENESS, timeout_s=240, fallback_rigid=True
+        )
+    else:
+        res_3pet = dict(DEFAULT_DOCK_RES)
+    for k, v in res_3pet.items():
+        entry[f"3pet_{k}"] = v
 
     docking_results.append(entry)
     dt = time.time() - t_one
     print(
-        f"  [{idx+1:>3}/{len(df_triads)}] {qid:<26} ({dt:.1f}s | total {time.time()-t_dock_start:.0f}s) "
-        f"2HE: aff={entry['2he_mhet_affinity']:.2f}, d={entry['2he_mhet_attack_dist']:.2f}A, NAC={entry['2he_mhet_is_nac']} | "
+        f"  [{idx+1:>3}/{len(dock_targets)}] {qid:<26} ({dt:.1f}s | total {time.time()-t_dock_start:.0f}s) "
+        f"2HE: aff={entry['2he_mhet_affinity']:.2f}, d={entry['2he_mhet_attack_dist']:.2f}A, pass={entry['2he_mhet_coarse_steric_pass']} | "
         f"3PET: aff={entry['3pet_affinity']:.2f}, d={entry['3pet_attack_dist']:.2f}A"
     )
-    if (idx + 1) % 10 == 0 or (idx + 1) == len(df_triads):
+    if (idx + 1) % 10 == 0 or (idx + 1) == len(dock_targets):
         pd.DataFrame(docking_results).to_csv(WORKSPACE / "smina_flexible_docking_results.tsv", sep="\t", index=False)
 
 df_docking = pd.DataFrame(docking_results)
 df_docking.to_csv(WORKSPACE / "smina_flexible_docking_results.tsv", sep="\t", index=False)
-print("\\nFlexible Docking Complete. Near-Attack Conformation (NAC) Yield:")
-print(f"  2-HE(MHET) Passing Strict NAC: {df_docking['2he_mhet_is_nac'].sum()} / {len(df_docking)}")
-print(f"  3PET Trimer Passing Strict NAC: {df_docking['3pet_is_nac'].sum()} / {len(df_docking)}")""")
+print("\\nCoarse Smina Docking Complete (d_attack <= 4.0 A):")
+print(f"  2-HE(MHET) Passing Coarse Steric Filter: {df_docking['2he_mhet_coarse_steric_pass'].sum()} / {len(df_docking)}")
+print(f"  3PET Trimer Passing Coarse Steric Filter: {df_docking['3pet_coarse_steric_pass'].sum()} / {len(df_docking)}")""")
 
 # Cell 11: Disulfide Topology & Interfacial Biophysical Proxies
 add_md("## 11. Tier 7: Disulfide Bond Topology & Interfacial Biophysical Proxies\nScans conserved C-terminal disulfides (thermophilic stability determinant) and active-site pairs (DS1/DS2).")

@@ -83,7 +83,7 @@ WORKSPACE = pathlib.Path("exp3_module_6_workspace")
 PDB_DIR = WORKSPACE / "esmfold_pdbs"
 RELAX_DIR = WORKSPACE / "relaxed_pdbs"
 RECEPTOR_PDBQT_DIR = WORKSPACE / "receptor_pdbqts"
-DOCK_DIR = WORKSPACE / "docking_results"
+DOCK_DIR = WORKSPACE / "docking_results_parity"
 LIGAND_DIR = WORKSPACE / "docking_ligands"
 REFS_DIR = WORKSPACE / "references"
 OUT_DIR = WORKSPACE / "outputs"
@@ -101,19 +101,50 @@ add_code("""!apt-get update -qq
 !apt-get install -y -qq libboost-all-dev swig openbabel curl wget
 
 !pip install -q vina
-!pip install -q transformers accelerate torch biopython matplotlib seaborn pandas numpy rdkit "meeko<=0.4.0" scipy openmm pdbfixer freesasa sentencepiece
+!pip install -q transformers accelerate torch biopython matplotlib seaborn pandas numpy rdkit "meeko<=0.4.0" scipy openmm pdbfixer freesasa fair-esm onnxruntime
 
-# TemStaPro is distributed via GitHub (not PyPI)
-TEMSTAPRO_DIR = WORKSPACE / "TemStaPro"
-if not (TEMSTAPRO_DIR / "temstapro").exists():
-    res_clone = subprocess.run(
-        ["git", "clone", "--depth", "1", "https://github.com/ievapudz/TemStaPro.git", str(TEMSTAPRO_DIR)],
-        capture_output=True, text=True,
-    )
-    if res_clone.returncode == 0:
-        print(f"Cloned TemStaPro into {TEMSTAPRO_DIR}")
-    else:
-        print("TemStaPro clone skipped/failed (will use 139-pool Ridge/biophysical Tm estimator):", res_clone.stderr.strip())
+TOOLS_DIR = WORKSPACE / "tools"
+TOOLS_DIR.mkdir(exist_ok=True)
+
+# EvoEF2 (open-source physics stability energy)
+EVOEF2_DIR = TOOLS_DIR / "EvoEF2"
+EVOEF2_BIN = EVOEF2_DIR / "EvoEF2"
+if not EVOEF2_BIN.exists():
+    if not EVOEF2_DIR.exists():
+        subprocess.run(["git", "clone", "-q", "https://github.com/tommyhuangthu/EvoEF2.git", str(EVOEF2_DIR)], check=True)
+    subprocess.run("g++ -O3 -o EvoEF2 src/*.cpp", shell=True, cwd=str(EVOEF2_DIR), check=True)
+print("EvoEF2 binary ready:", EVOEF2_BIN.exists())
+
+# NetSolP-1.0 (ESM12 ONNX solubility & usability)
+NETSOLP_DIR = TOOLS_DIR / "NetSolP-1.0"
+if not NETSOLP_DIR.exists():
+    subprocess.run(["git", "clone", "-q", "https://github.com/tvinet/NetSolP-1.0.git", str(NETSOLP_DIR)], check=True)
+
+def find_netsolp_onnx_dir():
+    for search_base in (TOOLS_DIR, pathlib.Path("/content/exp3_module_6_pilot_workspace/tools"), pathlib.Path("/content")):
+        if not search_base.exists():
+            continue
+        for fname in ("Solubility_ESM12_0_quantized.onnx", "Solubility_ESM1b_0_quantized.onnx"):
+            hits = list(search_base.rglob(fname))
+            if hits:
+                return hits[0].parent
+    return None
+
+NETSOLP_ONNX_DIR = find_netsolp_onnx_dir()
+if NETSOLP_ONNX_DIR is None:
+    tar_path = TOOLS_DIR / "netsolp-1.0.ALL.tar.gz"
+    drive_tar = pathlib.Path("/content/drive/MyDrive/netsolp-1.0.ALL.tar.gz")
+    if drive_tar.exists() and not tar_path.exists():
+        shutil.copy(drive_tar, tar_path)
+    if not tar_path.exists() or tar_path.stat().st_size < 1_000_000:
+        print("Downloading NetSolP-1.0 archive (~5.6 GB, one-time)...")
+        subprocess.run(["wget", "-q", "-O", str(tar_path), "https://services.healthtech.dtu.dk/services/NetSolP-1.0/netsolp-1.0.ALL.tar.gz"], check=False)
+    if tar_path.exists() and tar_path.stat().st_size > 1_000_000:
+        extract_tmp = TOOLS_DIR / "netsolp_extract"
+        extract_tmp.mkdir(exist_ok=True)
+        subprocess.run(["tar", "-xzf", str(tar_path), "-C", str(extract_tmp)], check=True)
+        NETSOLP_ONNX_DIR = find_netsolp_onnx_dir()
+print("NetSolP ONNX dir:", NETSOLP_ONNX_DIR)
 
 import urllib.request, tarfile
 
@@ -716,14 +747,15 @@ def parse_all_docking_modes_sdf(out_sdf_path, ser_og, ester_smarts, max_energy_d
 
         attack_dist = round(min_d, 2)
         nac_score = round(1.0 / (1.0 + (2.5 - attack_dist) * 2.0), 3) if attack_dist < 2.5 else round(1.0 / (1.0 + max(0.0, attack_dist - 3.2)), 3)
+        coarse_pass = (2.2 <= attack_dist <= 4.0) and (aff < 0.0)
         evaluated.append({
             "mode": mode_idx, "affinity": aff, "attack_dist": attack_dist,
             "burgi_dunitz_angle": best_ang, "nac_score": nac_score,
-            "is_nac": (2.5 <= attack_dist <= 3.5) and (95.0 <= best_ang <= 115.0) and (aff <= -5.0),
+            "coarse_steric_pass": coarse_pass, "is_nac": coarse_pass,
             "clash": attack_dist < 2.2, "within_window": (aff <= top_aff + max_energy_diff),
         })
 
-    nac_modes = [em for em in evaluated if em["is_nac"] and em["within_window"]]
+    nac_modes = [em for em in evaluated if em["coarse_steric_pass"] and em["within_window"]]
     if nac_modes:
         best = sorted(nac_modes, key=lambda x: (x["attack_dist"], -x["nac_score"]))[0]
     else:
@@ -733,10 +765,11 @@ def parse_all_docking_modes_sdf(out_sdf_path, ser_og, ester_smarts, max_energy_d
     return {
         "affinity": best["affinity"], "attack_dist": best["attack_dist"],
         "burgi_dunitz_angle": best["burgi_dunitz_angle"], "nac_score": best["nac_score"],
-        "is_nac": best["is_nac"], "clash": best["clash"], "best_mode": best["mode"],
+        "coarse_steric_pass": best["coarse_steric_pass"], "is_nac": best["is_nac"],
+        "clash": best["clash"], "best_mode": best["mode"],
     }
 
-def run_smina_job(receptor_path, ser_coord, flexres_str, lig_conf, out_sdf, box_size, exhaustiveness, timeout_s):
+def run_smina_job(receptor_path, ser_coord, flexres_str, lig_conf, out_sdf, box_size, exhaustiveness, timeout_s, fallback_rigid=True):
     ser_og = np.array(ser_coord)
     if out_sdf.exists() and out_sdf.stat().st_size > 0:
         return parse_all_docking_modes_sdf(out_sdf, ser_og, lig_conf["ester_smarts"], 1.5)
@@ -757,22 +790,30 @@ def run_smina_job(receptor_path, ser_coord, flexres_str, lig_conf, out_sdf, box_
         res = subprocess.run(build_cmd(flexres_str, exhaustiveness), capture_output=True, text=True, timeout=timeout_s)
         ran_ok = (res.returncode == 0 and out_sdf.exists() and out_sdf.stat().st_size > 0)
     except subprocess.TimeoutExpired:
-        print(f"  Smina timeout after {timeout_s}s ({out_sdf.name}); falling back to rigid relaxed receptor...")
+        print(f"  Smina timeout after {timeout_s}s ({out_sdf.name})")
         out_sdf.unlink(missing_ok=True)
-    if not ran_ok and flexres_str:
+    if not ran_ok and flexres_str and fallback_rigid:
         out_sdf.unlink(missing_ok=True)
         try:
-            subprocess.run(build_cmd(None, min(exhaustiveness, 4)), capture_output=True, text=True, timeout=240)
+            subprocess.run(build_cmd(None, RIGID_EXHAUSTIVENESS), capture_output=True, text=True, timeout=180)
         except Exception:
             out_sdf.unlink(missing_ok=True)
     return parse_all_docking_modes_sdf(out_sdf, ser_og, lig_conf["ester_smarts"], 1.5)
 
-# Auto-scale exhaustiveness so 6 benchmarks finish cleanly on both 2-vCPU and multi-core instances
-EXH_2HE = 4 if N_CPUS <= 2 else 8
-EXH_3PET = 2 if N_CPUS <= 2 else 4
-FLEX_3PET = False if N_CPUS <= 2 else True
+# Exact Module 3 Smina parity flags (removes rigid-vs-flex cohort bias)
+TWO_STAGE_FLEX = True
+RIGID_EXHAUSTIVENESS = 2
+FLEX_EXHAUSTIVENESS = 4
+FLEX_TIMEOUT_S = 180
+GATE_3PET_ON_2HE = True
+THREEPET_EXHAUSTIVENESS = 2
+FLEX_3PET = False
 
-print(f"Docking {len(df_triads)} benchmarks on {N_CPUS} CPU thread(s) (2HE exh={EXH_2HE}, 3PET exh={EXH_3PET}, FLEX_3PET={FLEX_3PET})...")
+print(
+    f"Docking {len(df_triads)} benchmarks with Module 3 parity flags on {N_CPUS} CPU thread(s) "
+    f"(TWO_STAGE_FLEX={TWO_STAGE_FLEX}, RIGID_EXH={RIGID_EXHAUSTIVENESS}, FLEX_EXH={FLEX_EXHAUSTIVENESS}, "
+    f"GATE_3PET_ON_2HE={GATE_3PET_ON_2HE}, 3PET_EXH={THREEPET_EXHAUSTIVENESS}, FLEX_3PET={FLEX_3PET})..."
+)
 docking_results = []
 t_dock = time.time()
 
@@ -788,29 +829,50 @@ for idx, (_, row) in enumerate(df_triads.iterrows()):
     t_one = time.time()
     entry = {"id": qid}
 
-    # 2-HE(MHET) with flexible His+Trp
-    res_2he = run_smina_job(
-        receptor_path, ser_coord, select_flexres_for_ligand(flexres_raw, "2he_mhet"),
-        ligands_config["2he_mhet"], DOCK_DIR / f"{qid}_2he_mhet_docked.sdf",
-        box_size=18.0, exhaustiveness=EXH_2HE, timeout_s=360
-    )
+    # 2-HE(MHET) two-stage parity docking
+    out_2he_rigid = DOCK_DIR / f"{qid}_2he_mhet_rigid.sdf"
+    out_2he_flex = DOCK_DIR / f"{qid}_2he_mhet_docked.sdf"
+    if TWO_STAGE_FLEX:
+        res_2he = run_smina_job(
+            receptor_path, ser_coord, None,
+            ligands_config["2he_mhet"], out_2he_rigid,
+            box_size=18.0, exhaustiveness=RIGID_EXHAUSTIVENESS, timeout_s=180, fallback_rigid=False
+        )
+        if (res_2he["affinity"] <= -4.5) and (res_2he["attack_dist"] <= 5.0) and (not res_2he["coarse_steric_pass"]):
+            res_flex = run_smina_job(
+                receptor_path, ser_coord, select_flexres_for_ligand(flexres_raw, "2he_mhet"),
+                ligands_config["2he_mhet"], out_2he_flex,
+                box_size=18.0, exhaustiveness=FLEX_EXHAUSTIVENESS, timeout_s=FLEX_TIMEOUT_S, fallback_rigid=False
+            )
+            if res_flex["coarse_steric_pass"] or (res_flex["affinity"] < 0 and res_flex["attack_dist"] < res_2he["attack_dist"]):
+                res_2he = res_flex
+    else:
+        res_2he = run_smina_job(
+            receptor_path, ser_coord, select_flexres_for_ligand(flexres_raw, "2he_mhet"),
+            ligands_config["2he_mhet"], out_2he_flex,
+            box_size=18.0, exhaustiveness=FLEX_EXHAUSTIVENESS, timeout_s=FLEX_TIMEOUT_S, fallback_rigid=True
+        )
     for k, v in res_2he.items():
         entry[f"2he_mhet_{k}"] = v
 
-    # 3PET trimer
-    flex_3pet = select_flexres_for_ligand(flexres_raw, "3pet") if FLEX_3PET else None
-    res_3pet = run_smina_job(
-        receptor_path, ser_coord, flex_3pet,
-        ligands_config["3pet"], DOCK_DIR / f"{qid}_3pet_docked.sdf",
-        box_size=20.0, exhaustiveness=EXH_3PET, timeout_s=480
-    )
+    # 3PET trimer gated parity docking
+    run_3pet = (not GATE_3PET_ON_2HE) or res_2he["coarse_steric_pass"] or (res_2he["affinity"] <= -5.0 and res_2he["attack_dist"] <= 4.5)
+    if run_3pet:
+        flex_3pet = select_flexres_for_ligand(flexres_raw, "3pet") if FLEX_3PET else None
+        res_3pet = run_smina_job(
+            receptor_path, ser_coord, flex_3pet,
+            ligands_config["3pet"], DOCK_DIR / f"{qid}_3pet_docked.sdf",
+            box_size=20.0, exhaustiveness=THREEPET_EXHAUSTIVENESS, timeout_s=240, fallback_rigid=True
+        )
+    else:
+        res_3pet = dict(DEFAULT_DOCK_RES)
     for k, v in res_3pet.items():
         entry[f"3pet_{k}"] = v
 
     docking_results.append(entry)
     print(
         f"  [{idx+1}/{len(df_triads)}] {qid:<26} ({time.time()-t_one:.1f}s) "
-        f"2HE: aff={entry['2he_mhet_affinity']:.2f}, d={entry['2he_mhet_attack_dist']:.2f}A, BD={entry['2he_mhet_burgi_dunitz_angle']:.1f}deg, NAC={entry['2he_mhet_is_nac']} | "
+        f"2HE: aff={entry['2he_mhet_affinity']:.2f}, d={entry['2he_mhet_attack_dist']:.2f}A, pass={entry['2he_mhet_coarse_steric_pass']} | "
         f"3PET: aff={entry['3pet_affinity']:.2f}, d={entry['3pet_attack_dist']:.2f}A"
     )
 
@@ -818,14 +880,14 @@ df_docking = pd.DataFrame(docking_results)
 df_docking.to_csv(OUT_DIR / "benchmark_smina_flexible_docking_results.tsv", sep="\\t", index=False)""")
 
 # ==============================================================================
-# Cell 10: Module 4 - Cleft Hydrophobic SASA, Disulfides, Tm, & Solubility
+# Cell 10: Module 4 - Cleft Hydrophobic SASA, Disulfides, EvoEF2 Stability & NetSolP Solubility
 # ==============================================================================
-add_md("""## 10. Module 4: Interfacial Adsorption, Disulfide Topology, Thermostability & Solubility
-Computes the exact Module 4 biophysical characteristics for all 6 reference benchmarks:
-- **Component 4.1:** 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$ within $8\\text{ \\AA}$ of Ser $O\\gamma$ via FreeSASA / ShrakeRupley) and local cleft net charge.
+add_md("""## 10. Module 4: Interfacial Adsorption, Disulfide Topology, EvoEF2 Stability & NetSolP Solubility
+Computes the exact updated Module 4 biophysical characteristics for all 6 reference benchmarks:
+- **Component 4.1:** 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$ within $8\\text{ \\AA}$ of Ser $O\\gamma$) and local cleft net charge.
 - **Component 4.2:** Disulfide bond count (`SG-SG <= 3.0 A`), C-terminal disulfide, and active-site `DS1`/`DS2` topology.
-- **Component 4.3:** Optional TemStaPro GPU run + 139-pool Ridge-calibrated $\\hat{T}_m$ (or biophysical heuristic fallback), compared directly against known experimental $T_m$.
-- **Component 4.4:** *E. coli* soluble expression proxy (`solubility_score >= 0.45`).""")
+- **Component 4.3:** **EvoEF2** physics folding stability (`RepairStructure` + `ComputeStability` -> `stability_score = -evoef2_per_res`), retiring TemStaPro.
+- **Component 4.4:** **NetSolP-1.0** (`ESM12`, calibrated gate `>= 0.30`) + **CamSol 3D** diagnostic solubility.""")
 add_code("""from Bio import SeqIO
 from Bio.PDB.SASA import ShrakeRupley
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
@@ -833,6 +895,12 @@ from Bio.SeqUtils.ProtParam import ProteinAnalysis
 HYDROPHOBIC_RESIDUES = {"TRP", "PHE", "TYR", "LEU", "ILE", "VAL"}
 HYDROPHOBIC_1LETTER = set("WFYLIV")
 STD_AA = set("ACDEFGHIKLMNPQRSTVWY")
+KD_HYDROPATHY = {
+    "A": 1.8, "R": -4.5, "N": -3.5, "D": -3.5, "C": 2.5,
+    "Q": -3.5, "E": -3.5, "G": -0.4, "H": -3.2, "I": 4.5,
+    "L": 3.8, "K": -3.9, "M": 1.9, "F": 2.8, "P": -1.6,
+    "S": -0.8, "T": -0.7, "W": -0.9, "Y": -1.3, "V": 4.2,
+}
 
 def clean_seq(seq):
     return "".join(c for c in seq.upper().strip() if c in STD_AA)
@@ -954,167 +1022,88 @@ def audit_disulfide_topology(pdb_path, sequence, max_s_s_dist=3.0):
         "has_active_site_disulfide": has_active_ds, "disulfide_pairs": str(pairs),
     }
 
-def fit_pool_tm_calibrator(pool_fasta, metadata_tsv):
-    if pool_fasta is None or metadata_tsv is None or not pool_fasta.exists() or not metadata_tsv.exists():
-        return None
-    import csv
-    seqs = {r.id: str(r.seq) for r in SeqIO.parse(str(pool_fasta), "fasta")}
-    tm_map = {}
-    with open(metadata_tsv, "r", encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\\t"):
-            rid, tm_val, src = row.get("id", ""), row.get("t_m", ""), row.get("source", "")
-            if rid in seqs and tm_val:
-                try:
-                    val = float(tm_val)
-                    if src == "PANDA" or val >= 60.0:
-                        tm_map[rid] = val
-                except ValueError:
-                    pass
-    if len(tm_map) < 20:
-        return None
-    fkeys = ["aliphatic_index", "gravy", "arg_lys_ratio", "charged_frac", "pro_frac", "gly_frac", "aromaticity", "has_cterm_cys_pair", "instability_index"]
-    X = np.array([[extract_sequence_biophysical_features(seqs[rid])[k] for k in fkeys] for rid in tm_map], dtype=float)
-    y = np.array(list(tm_map.values()), dtype=float)
-    mu, sd = X.mean(axis=0), np.where(X.std(axis=0) < 1e-8, 1.0, X.std(axis=0))
-    Xn = (X - mu) / sd
-    y_mean = float(y.mean())
-    w = np.linalg.solve(Xn.T @ Xn + 5.0 * np.eye(Xn.shape[1]), Xn.T @ (y - y_mean))
-    return {"feature_keys": fkeys, "mu": mu, "sd": sd, "w": w, "y_mean": y_mean, "n_samples": len(y)}
+def run_evoef2_stability(pdb_path, seq, evoef2_bin, work_dir):
+    L = max(len(clean_seq(seq)), 1)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    stem = pdb_path.stem.replace("_relaxed", "")
+    clean_pdb = work_dir / f"{stem}.pdb"
+    lines_out = []
+    with open(pdb_path, "r", encoding="utf-8") as fh:
+        for ln in fh:
+            if ln.startswith("ATOM"):
+                elem, aname = ln[76:78].strip(), ln[12:16].strip()
+                if elem == "H" or aname.startswith("H"):
+                    continue
+                lines_out.append(ln)
+    lines_out.append("TER\\nEND\\n")
+    clean_pdb.write_text("".join(lines_out), encoding="utf-8")
+    subprocess.run([str(evoef2_bin.resolve()), "--command=RepairStructure", f"--pdb={clean_pdb.name}"], cwd=str(work_dir.resolve()), capture_output=True, text=True)
+    repaired = work_dir / f"{stem}_Repair.pdb"
+    target = repaired if repaired.exists() else clean_pdb
+    res = subprocess.run([str(evoef2_bin.resolve()), "--command=ComputeStability", f"--pdb={target.name}"], cwd=str(work_dir.resolve()), capture_output=True, text=True)
+    tot = np.nan
+    for ln in reversed(res.stdout.splitlines()):
+        m = re.search(r"Total\\s*=\\s*([-+]?\\d+\\.\\d+)", ln)
+        if m:
+            tot = float(m.group(1))
+            break
+    per_res = round(tot / L, 4) if not np.isnan(tot) else np.nan
+    stab = round(-per_res, 4) if not np.isnan(per_res) else np.nan
+    return {"evoef2_total": round(tot, 2) if not np.isnan(tot) else np.nan, "evoef2_per_res": per_res, "stability_score": stab}
 
-# Optional TemStaPro GPU run on the 6 benchmark FASTA records
-def estimate_tm_from_temstapro_probs(thresh_probs):
-    if len(thresh_probs) < 3:
-        return None
-    temps = sorted(thresh_probs.keys())
-    probs = np.clip(np.array([float(thresh_probs[t]) for t in temps], dtype=float), 0.0, 1.0)
-    s_left = np.minimum.accumulate(probs)
-    s_right = np.maximum.accumulate(probs[::-1])[::-1]
-    s = 0.5 * (s_left + s_right)
-    trap_area = sum(0.5 * (s[i] + s[i + 1]) * (temps[i + 1] - temps[i]) for i in range(len(temps) - 1))
-    tm_est = float(temps[0]) - 5.0 * (1.0 - float(s[0])) + float(trap_area) + 8.0 * float(s[-1])
-    return round(float(np.clip(tm_est, 32.0, 92.0)), 2)
+def compute_camsol_3d_proxy(seq, pdb_path):
+    s = clean_seq(seq)
+    charge_ph7 = {"K": 1.0, "R": 1.0, "H": 0.1, "D": -1.0, "E": -1.0}
+    gatekeepers = {"K", "R", "D", "E", "P"}
+    raw_p = np.array([-0.35 * KD_HYDROPATHY.get(aa, 0.0) + 1.2 * abs(charge_ph7.get(aa, 0.0)) + (0.6 if aa in {"P", "G"} else 0.0) for aa in s], dtype=float)
+    win = np.convolve(raw_p, np.ones(7) / 7.0, mode="same")
+    for idx, aa in enumerate(s):
+        if aa in gatekeepers:
+            win[max(0, idx - 2):min(len(s), idx + 3)] += 0.15
+    seq_score = round(float(np.mean(win)), 4)
+    struct = pdb_parser.get_structure("p", str(pdb_path))
+    sr = ShrakeRupley()
+    sr.compute(struct[0], level="R")
+    res_list = [r for r in list(struct[0].get_chains())[0] if r.id[0] == " "]
+    sasas = np.array([float(getattr(r, "sasa", 30.0)) for r in res_list[:len(win)]], dtype=float)
+    rel_exp = np.clip(sasas / 120.0, 0.05, 1.0)
+    surf_score = round(float(np.sum(win[:len(rel_exp)] * rel_exp) / np.sum(rel_exp)), 4)
+    return {"camsol_seq_proxy": seq_score, "camsol_3d_proxy": surf_score}
 
-def parse_temstapro_mean_tsv(raw_tsv):
-    df_tp = pd.read_csv(raw_tsv, sep="\\t")
-    if df_tp.empty:
-        return {}
-    id_col = next(
-        (c for c in df_tp.columns if str(c).strip().lower() in {"id", "protein_id", "protein id", "header", "name"}),
-        df_tp.columns[0],
+# Run NetSolP-1.0 on the 6 benchmark sequences
+netsolp_map = {}
+netsolp_script = (NETSOLP_DIR / "PredictionServer" / "predict.py").resolve()
+netsolp_csv = OUT_DIR / "benchmark_netsolp_predictions.csv"
+if netsolp_script.exists() and NETSOLP_ONNX_DIR is not None:
+    model_type = "ESM12" if (NETSOLP_ONNX_DIR / "Solubility_ESM12_0_quantized.onnx").exists() else "ESM1b"
+    res_ns = subprocess.run(
+        [
+            sys.executable, str(netsolp_script),
+            "--FASTA_PATH", str(BENCH_FASTA.resolve()),
+            "--OUTPUT_PATH", str(netsolp_csv.resolve()),
+            "--MODELS_PATH", str(NETSOLP_ONNX_DIR.resolve()),
+            "--MODEL_TYPE", model_type,
+            "--PREDICTION_TYPE", "SU",
+        ],
+        cwd=str(netsolp_script.parent.resolve()), capture_output=True, text=True,
     )
-    clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
-
-    def _pick_prob_col(thresh):
-        pat = re.compile(rf"(?<!\\d){thresh}(?!\\d)")
-        cand_cols = [
-            c for c in df_tp.columns
-            if c != id_col
-            and pat.search(str(c))
-            and not any(bad in str(c).lower() for bad in ("label", "clash", "length", "seq"))
-        ]
-        scored = []
-        for c in cand_cols:
-            vals = pd.to_numeric(df_tp[c], errors="coerce")
-            valid = vals.dropna()
-            if valid.empty or not ((valid >= 0.0) & (valid <= 1.0)).all():
-                continue
-            s = str(c).lower().strip()
-            is_raw = ("raw" in s or "prob" in s or "score" in s or s in {str(thresh), f"t{thresh}"})
-            is_bin = ("bin" in s or "pred" in s or "class" in s)
-            is_non_binary = bool(((valid > 0.0) & (valid < 1.0)).any())
-            prio = (0 if is_raw else (2 if is_bin else 1), 0 if is_non_binary else 1, len(s))
-            scored.append((prio, c, vals))
-        if not scored:
-            return None
-        scored.sort(key=lambda item: item[0])
-        return scored[0][2]
-
-    thresh_series = {}
-    for t in (40, 45, 50, 55, 60, 65, 70, 75, 80):
-        ser = _pick_prob_col(t)
-        if ser is not None:
-            thresh_series[t] = ser
-
-    if not thresh_series:
-        return {}
-    print(f"Parsed TemStaPro thresholds: {sorted(thresh_series.keys())} from columns {list(df_tp.columns)}")
-    out = {}
-    for idx in df_tp.index:
-        rid = clean_ids.loc[idx]
-        t_probs = {t: float(ser.loc[idx]) for t, ser in thresh_series.items() if not pd.isna(ser.loc[idx])}
-        if not t_probs:
-            continue
-        p65 = t_probs.get(65)
-        tm_est = estimate_tm_from_temstapro_probs(t_probs)
-        out[rid] = {
-            "temstapro_tm65_prob": round(p65, 4) if p65 is not None else np.nan,
-            "temstapro_tm": tm_est if tm_est is not None else np.nan,
-        }
-    return out
-
-temstapro_preds = {}
-TEMSTAPRO_SCRIPT = WORKSPACE / "TemStaPro" / "temstapro"
-FORCE_TEMSTAPRO_CPU = False
-try:
-    import torch
-    has_gpu = torch.cuda.is_available()
-except ImportError:
-    has_gpu = False
-if TEMSTAPRO_SCRIPT.exists() and (has_gpu or FORCE_TEMSTAPRO_CPU):
-    pt_dir = WORKSPACE / "ProtTrans"
-    emb_dir = WORKSPACE / "temstapro_embeddings"
-    tp_out = WORKSPACE / "temstapro_raw"
-    pt_dir.mkdir(parents=True, exist_ok=True)
-    emb_dir.mkdir(parents=True, exist_ok=True)
-    tp_out.mkdir(parents=True, exist_ok=True)
-    raw_tsv = tp_out / "temstapro_mean_predictions.tsv"
-
-    tp_script_abs = TEMSTAPRO_SCRIPT.resolve()
-    tp_dir_abs = tp_script_abs.parent
-    pt_dir_abs = pt_dir.resolve()
-    emb_dir_abs = emb_dir.resolve()
-    raw_tsv_abs = raw_tsv.resolve()
-    bench_fasta_abs = BENCH_FASTA.resolve()
-
-    try:
-        if not any(pt_dir_abs.iterdir()):
-            print("Downloading ProtT5-XL weights for TemStaPro (one-time)...")
-            dl_tp = subprocess.run(
-                [sys.executable, str(tp_script_abs), "-d", str(pt_dir_abs), "-t", str(tp_dir_abs), "--download-only"],
-                cwd=str(tp_dir_abs), capture_output=True, text=True,
-            )
-            if dl_tp.returncode != 0:
-                print("ProtTrans download warning:", (dl_tp.stderr or dl_tp.stdout)[-600:])
-        print(f"Running TemStaPro ({'GPU' if has_gpu else 'CPU'}) on {BENCH_FASTA.name}...")
-        res_tp = subprocess.run(
-            [
-                sys.executable, str(tp_script_abs),
-                "-f", str(bench_fasta_abs),
-                "-d", str(pt_dir_abs),
-                "-t", str(tp_dir_abs),
-                "-e", str(emb_dir_abs),
-                "--mean-output", str(raw_tsv_abs),
-                "--more-thresholds",
-            ],
-            cwd=str(tp_dir_abs), capture_output=True, text=True,
-        )
-        print("TemStaPro returncode:", res_tp.returncode)
-        if res_tp.returncode == 0 and (not raw_tsv_abs.exists() or raw_tsv_abs.stat().st_size == 0) and res_tp.stdout and "\\t" in res_tp.stdout:
-            raw_tsv_abs.write_text(res_tp.stdout, encoding="utf-8")
-        if res_tp.returncode == 0 and raw_tsv_abs.exists() and raw_tsv_abs.stat().st_size > 0:
-            shutil.copy(raw_tsv_abs, OUT_DIR / "benchmark_temstapro_mean_predictions.tsv")
-            temstapro_preds = parse_temstapro_mean_tsv(raw_tsv_abs)
-            print(f"TemStaPro predicted {len(temstapro_preds)} benchmark sequences.")
-        elif res_tp.returncode != 0:
-            print("TemStaPro warning (falling back to Ridge/heuristic):", (res_tp.stderr or res_tp.stdout)[-600:])
-    except Exception as exc:
-        print(f"TemStaPro skipped ({exc}); using Ridge/heuristic.")
-
-calibrator = fit_pool_tm_calibrator(POOL_FASTA, POOL_META)
-print("Tm Calibrator:", f"139-pool Ridge ({calibrator['n_samples']} samples)" if calibrator else "Biophysical heuristic fallback")
+    if res_ns.returncode == 0 and netsolp_csv.exists():
+        df_ns = pd.read_csv(netsolp_csv)
+        id_c = next((c for c in df_ns.columns if c.lower() in {"sid", "id", "name", "header"}), df_ns.columns[0])
+        sol_c = next((c for c in df_ns.columns if "predicted_solubility" == c.lower() or "sol" in c.lower()), None)
+        use_c = next((c for c in df_ns.columns if "predicted_usability" == c.lower() or "usa" in c.lower()), None)
+        for _, r_ns in df_ns.iterrows():
+            rid = str(r_ns[id_c]).strip().lstrip(">").split()[0]
+            netsolp_map[rid] = {
+                "sol": float(r_ns[sol_c]) if sol_c else np.nan,
+                "use": float(r_ns[use_c]) if use_c else np.nan,
+            }
+    else:
+        print("NetSolP warning:", (res_ns.stderr or res_ns.stdout)[-500:])
 
 triad_lookup = df_triads.set_index("id").to_dict(orient="index")
 plddt_lookup = df_plddt.set_index("id").to_dict(orient="index")
+evo_work = WORKSPACE / "evoef2_work"
 mod4_rows = []
 
 for rec in BENCHMARK_RECORDS:
@@ -1126,64 +1115,41 @@ for rec in BENCHMARK_RECORDS:
     cleft = compute_cleft_interface_proxies(pdb_path, seq, ser_og_coord=ser_coord, cleft_radius=8.0)
     ds = audit_disulfide_topology(pdb_path, seq)
     feats = extract_sequence_biophysical_features(seq)
-    mean_plddt = plddt_lookup.get(qid, {}).get("mean_plddt", 85.0)
+    evo = run_evoef2_stability(pdb_path, seq, EVOEF2_BIN, evo_work)
+    camsol = compute_camsol_3d_proxy(seq, pdb_path)
 
-    if calibrator is not None:
-        x = np.array([feats[k] for k in calibrator["feature_keys"]], dtype=float)
-        base_tm = float(calibrator["y_mean"] + ((x - calibrator["mu"]) / calibrator["sd"]) @ calibrator["w"])
-        tm_src = "pool_ridge_calibrated"
+    stab_score = evo["stability_score"]
+    pred_tm = round(float(np.clip(48.0 + (stab_score - 5.26) * 100.0, 32.0, 95.0)), 2) if not pd.isna(stab_score) else 50.0
+    ns = netsolp_map.get(qid, {})
+    if ns and not pd.isna(ns.get("sol")):
+        sol_score = round(float(ns["sol"]), 4)
+        sol_use = round(float(ns["use"]), 4) if not pd.isna(ns.get("use")) else np.nan
+        sol_src = "netsolp_esm12"
+        sol_pass = sol_score >= 0.30
     else:
-        base_tm = 44.0 + 0.35 * (feats["aliphatic_index"] - 70.0) + 14.0 * (feats["arg_lys_ratio"] - 0.5) + 120.0 * (feats["pro_frac"] - 0.06) + (6.5 if ds["has_cterm_disulfide"] else 0.0)
-        tm_src = "biophysical_heuristic"
-    ds_bonus = (2.5 if (ds["has_cterm_disulfide"] and feats["has_cterm_cys_pair"] == 0.0) else 0.0) + (1.5 if ds["disulfide_count"] >= 2 else 0.0)
-    ridge_tm = float(np.clip(base_tm + ds_bonus, 32.0, 92.0))
-
-    tp_info = temstapro_preds.get(qid, {})
-    tp_tm = tp_info.get("temstapro_tm")
-    tp_prob = tp_info.get("temstapro_tm65_prob")
-    if tp_tm is not None and not pd.isna(tp_tm):
-        pred_tm = round(float(np.clip(float(tp_tm), 32.0, 92.0)), 2)
-        tm_src = "temstapro"
-    elif tp_prob is not None and not pd.isna(tp_prob):
-        p_clip = float(np.clip(float(tp_prob), 0.02, 0.98))
-        implied_tm = 65.0 + 4.5 * math.log(p_clip / (1.0 - p_clip))
-        pred_tm = round(float(np.clip(0.6 * implied_tm + 0.4 * ridge_tm, 32.0, 92.0)), 2)
-        tm_src = f"{tm_src}+temstapro_p65"
-    else:
-        pred_tm = round(ridge_tm, 2)
-
-    if tp_prob is not None and not pd.isna(tp_prob):
-        prob_65 = round(float(np.clip(float(tp_prob), 0.0, 1.0)), 4)
-    else:
-        prob_65 = round(float(1.0 / (1.0 + math.exp(-(pred_tm - 65.0) / 4.5))), 4)
-
-    sol_logit = (
-        0.55 - 1.65 * feats["gravy"] + 2.40 * feats["charged_frac"] - 1.80 * feats["charge_asymmetry"]
-        - 0.018 * max(0.0, feats["instability_index"] - 40.0) - 3.50 * max(0.0, feats["aromaticity"] - 0.12)
-        + 1.20 * (feats["gly_frac"] + feats["pro_frac"] - 0.15) + 0.025 * (mean_plddt - 82.0)
-    )
-    sol_score = round(float(1.0 / (1.0 + math.exp(-sol_logit))), 4)
+        sol_score = camsol["camsol_3d_proxy"]
+        sol_use = np.nan
+        sol_src = "camsol_3d_proxy"
+        sol_pass = sol_score >= 0.45
 
     mod4_rows.append({
         "id": qid, "label": rec["label"], "clade": rec["clade"], "tm_exp": rec["tm_exp"],
-        "length": int(feats["length"]), **cleft, **ds,
-        "predicted_tm": pred_tm, "temstapro_tm65_prob": prob_65, "passed_tm65": pred_tm >= 65.0, "tm_source": tm_src,
-        "solubility_score": sol_score, "passed_solubility_gate": sol_score >= 0.45,
+        "length": int(feats["length"]), **cleft, **ds, **evo, **camsol,
+        "predicted_tm": pred_tm, "passed_tm65": pred_tm >= 65.0, "stability_source": "evoef2",
+        "solubility_score": sol_score, "netsolp_usability": sol_use, "passed_solubility_gate": sol_pass, "solubility_source": sol_src,
         "aliphatic_index": feats["aliphatic_index"], "gravy": feats["gravy"],
         "isoelectric_point": feats["isoelectric_point"], "instability_index": feats["instability_index"],
     })
 
 df_m4 = pd.DataFrame(mod4_rows)
 df_m4.to_csv(OUT_DIR / "benchmark_interfacial_and_stability_features.tsv", sep="\\t", index=False)
-print(df_m4[["id", "cleft_hydrophobic_sasa", "net_charge_cleft", "disulfide_count", "has_cterm_disulfide", "tm_exp", "predicted_tm", "solubility_score"]].to_string(index=False))""")
+print(df_m4[["id", "cleft_hydrophobic_sasa", "disulfide_count", "has_cterm_disulfide", "tm_exp", "stability_score", "predicted_tm", "solubility_score", "camsol_3d_proxy"]].to_string(index=False))""")
 
 # ==============================================================================
 # Cell 11: Module 5 - Stage 1 Gate, Stage 2 Z-Score & Cohort Comparison
 # ==============================================================================
 add_md("""## 11. Module 5: Stage 1 Binary Gate, Stage 2 Z-Score Fitness & Comparison vs. Generated Cohort
-Merges all Module 3 + Module 4 metrics for the 6 benchmark enzymes, applies Stage 1 gates, and computes the exact Module 5 Stage 2 Fitness equation:
-$$\\text{Fitness Score} = 0.25\\,Z(\\text{pLDDT}) + 0.20\\,Z(\\text{TM}_{\\text{ref}}) + 0.20\\,Z(-\\Delta G_{\\text{bind}}) + 0.15\\,Z(\\text{NAC}) + 0.10\\,Z(\\hat{T}_m) + 0.10\\,Z(A_{\\text{cleft\\_hp}})$$
-If your generated designs' `ranked_exp3_candidates.tsv` (or Module 3+4 TSVs) is found, benchmark Z-scores are standardized using the **generated cohort's $\\mu, \\sigma$** for an exact apples-to-apples ranking comparison.""")
+Applies the exact updated Stage-1 gates (`pLDDT >= 80`, `SeqTriad`, `241 <= L <= 306`, `SolubilityGate`, `active_site_complete`, `combined_affinity < 0`) and Stage-2 Z-score projection using `stability_score` (`-EvoEF2/res`).""")
 add_code("""# Merge all Module 3 + Module 4 benchmark data
 df_bench = df_plddt[["id", "sequence", "mean_plddt", "passed_plddt80", "seq_triad_intact"]].merge(
     df_m4, on="id", how="left"
@@ -1197,13 +1163,6 @@ df_bench = df_plddt[["id", "sequence", "mean_plddt", "passed_plddt80", "seq_tria
     df_docking, on="id", how="left"
 )
 
-# Module 5 Stage 1 Binary Gate
-df_bench["gate_plddt80"] = df_bench["mean_plddt"] >= 80.0
-df_bench["gate_seq_triad"] = df_bench["seq_triad_intact"].astype(bool)
-df_bench["gate_length"] = df_bench["length"].between(241, 306)
-df_bench["gate_solubility"] = df_bench["solubility_score"] >= 0.45
-df_bench["passed_stage1_gate"] = df_bench["gate_plddt80"] & df_bench["gate_seq_triad"] & df_bench["gate_length"] & df_bench["gate_solubility"]
-
 # Unified docking metrics (matching triage_panel_utils.py)
 aff_2he = pd.to_numeric(df_bench["2he_mhet_affinity"], errors="coerce").fillna(0.0)
 aff_3pet = pd.to_numeric(df_bench["3pet_affinity"], errors="coerce").fillna(0.0)
@@ -1211,7 +1170,20 @@ df_bench["combined_affinity"] = np.round(np.where((aff_2he < 0.0) & (aff_3pet < 
 df_bench["neg_dg_bind"] = -df_bench["combined_affinity"]
 df_bench["combined_nac_score"] = np.round(0.5 * df_bench["2he_mhet_nac_score"].fillna(0.0) + 0.5 * df_bench["3pet_nac_score"].fillna(0.0), 4)
 df_bench["min_attack_dist"] = np.minimum(df_bench["2he_mhet_attack_dist"].fillna(99.0), df_bench["3pet_attack_dist"].fillna(99.0))
+df_bench["passed_coarse_steric"] = (df_bench["min_attack_dist"] <= 4.0) & (df_bench["combined_affinity"] < 0.0)
 df_bench["any_strict_nac"] = df_bench["2he_mhet_is_nac"].fillna(False).astype(bool) | df_bench["3pet_is_nac"].fillna(False).astype(bool)
+
+# Module 5 Stage 1 Binary Gate (parity with updated triage_panel_utils.py)
+df_bench["gate_plddt80"] = df_bench["mean_plddt"] >= 80.0
+df_bench["gate_seq_triad"] = df_bench["seq_triad_intact"].astype(bool)
+df_bench["gate_length"] = df_bench["length"].between(241, 306)
+df_bench["gate_solubility"] = df_bench["passed_solubility_gate"].astype(bool)
+df_bench["gate_active_site"] = df_bench["active_site_complete"].astype(bool)
+df_bench["gate_docking_valid"] = df_bench["combined_affinity"] < 0.0
+df_bench["passed_stage1_gate"] = (
+    df_bench["gate_plddt80"] & df_bench["gate_seq_triad"] & df_bench["gate_length"]
+    & df_bench["gate_solubility"] & df_bench["gate_active_site"] & df_bench["gate_docking_valid"]
+)
 
 # Load generated cohort if available for apples-to-apples Z-score calibration & summary
 gen_passers = None
@@ -1228,9 +1200,10 @@ elif GEN_DOCKING_TSV and GEN_DOCKING_TSV.exists() and GEN_MOD4_TSV and GEN_MOD4_
     gen_passers = df_gen.copy()
     print(f"Reconstructed generated cohort ({len(gen_passers)} rows) from Module 3 & 4 TSVs.")
 else:
-    print("WARNING: ranked_exp3_candidates.tsv not found! Z-scores below are standardized against the 6 benchmarks only (run Module 4+5 first or sync module_4_5_results to Drive).")
+    print("WARNING: ranked_exp3_candidates.tsv not found! Z-scores below are standardized against the 6 benchmarks only.")
 
-z_cols = ["mean_plddt", "tm_ref", "neg_dg_bind", "combined_nac_score", "predicted_tm", "cleft_hydrophobic_sasa"]
+stab_col = "stability_score" if (gen_passers is None or "stability_score" in gen_passers.columns) else "predicted_tm"
+z_cols = ["mean_plddt", "tm_ref", "neg_dg_bind", "combined_nac_score", stab_col, "cleft_hydrophobic_sasa"]
 z_names = ["z_plddt", "z_tm_ref", "z_neg_dg", "z_nac", "z_tm_hat", "z_cleft_hp"]
 ref_df = gen_passers if (gen_passers is not None and all(c in gen_passers.columns for c in z_cols)) else df_bench
 
@@ -1250,9 +1223,9 @@ df_bench.to_csv(OUT_DIR / "benchmark_master_table.tsv", sep="\\t", index=False)
 
 summary_cols = [
     "id", "label", "passed_stage1_gate", "fitness_score", "mean_plddt", "tm_ref",
-    "2he_mhet_affinity", "2he_mhet_attack_dist", "2he_mhet_burgi_dunitz_angle", "2he_mhet_is_nac",
+    "2he_mhet_affinity", "2he_mhet_attack_dist", "passed_coarse_steric",
     "3pet_affinity", "3pet_attack_dist", "cleft_hydrophobic_sasa", "has_cterm_disulfide",
-    "tm_exp", "predicted_tm", "solubility_score"
+    "tm_exp", "stability_score", "predicted_tm", "solubility_score"
 ]
 print("\\n=== BENCHMARK MASTER TABLE (Modules 3 + 4 + 5) ===")
 print(df_bench[summary_cols].to_string(index=False))
@@ -1260,7 +1233,7 @@ print(df_bench[summary_cols].to_string(index=False))
 if gen_passers is not None:
     print("\\n=== HEAD-TO-HEAD: BENCHMARKS vs GENERATED COHORT ===")
     comp_rows = []
-    for metric in ["mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "combined_nac_score", "cleft_hydrophobic_sasa", "predicted_tm", "solubility_score", "fitness_score"]:
+    for metric in ["mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "combined_nac_score", "cleft_hydrophobic_sasa", "stability_score", "predicted_tm", "solubility_score", "fitness_score"]:
         if metric in gen_passers.columns and metric in df_bench.columns:
             g_vals = pd.to_numeric(gen_passers[metric], errors="coerce").dropna()
             b_vals = pd.to_numeric(df_bench[metric], errors="coerce").dropna()
@@ -1305,23 +1278,20 @@ axes[0, 1].scatter(df_bench["2he_mhet_attack_dist"], df_bench["2he_mhet_burgi_du
 for _, r in df_bench.iterrows():
     if r["2he_mhet_attack_dist"] < 20.0:
         axes[0, 1].annotate(r["label"].split(" ")[0], (r["2he_mhet_attack_dist"], r["2he_mhet_burgi_dunitz_angle"]), fontsize=8, xytext=(4, 4), textcoords="offset points")
-axes[0, 1].axvline(3.5, color="red", linestyle="--")
-axes[0, 1].axhspan(95.0, 115.0, color="orange", alpha=0.12, label="BD Window [95-115 deg]")
+axes[0, 1].axvline(4.0, color="red", linestyle="--", label="Coarse Steric Gate (4.0 A)")
+axes[0, 1].axhspan(95.0, 115.0, color="orange", alpha=0.12, label="MD PRS Target [95-115 deg]")
 axes[0, 1].set_xlabel("2-HE(MHET) Attack Distance (A)")
 axes[0, 1].set_ylabel("Burgi-Dunitz Angle (deg)")
-axes[0, 1].set_title("Near-Attack Conformation Space")
+axes[0, 1].set_title("Coarse Steric Approach Space")
 axes[0, 1].legend(fontsize=8)
 
-# 3. Experimental Tm vs Predicted Tm
-axes[1, 0].scatter(df_bench["tm_exp"], df_bench["predicted_tm"], c=df_bench["solubility_score"], cmap="viridis", s=110, edgecolors="black")
+# 3. Experimental Tm vs EvoEF2 Stability Score
+axes[1, 0].scatter(df_bench["tm_exp"], df_bench["stability_score"], c=df_bench["solubility_score"], cmap="viridis", s=110, edgecolors="black")
 for _, r in df_bench.iterrows():
-    axes[1, 0].annotate(r["label"].split(" ")[0], (r["tm_exp"], r["predicted_tm"]), fontsize=8, xytext=(4, 4), textcoords="offset points")
-lims = [40, 100]
-axes[1, 0].plot(lims, lims, "k--", alpha=0.5, label="Ideal y = x")
+    axes[1, 0].annotate(r["label"].split(" ")[0], (r["tm_exp"], r["stability_score"]), fontsize=8, xytext=(4, 4), textcoords="offset points")
 axes[1, 0].set_xlabel("Experimental Tm (C)")
-axes[1, 0].set_ylabel("Module 4 Predicted Tm (C)")
-axes[1, 0].set_title("Thermostability Predictor Validation on Standards")
-axes[1, 0].legend(fontsize=8)
+axes[1, 0].set_ylabel("EvoEF2 Stability Score (-kcal/mol/res)")
+axes[1, 0].set_title("EvoEF2 Stability vs. Experimental Tm (Standards)")
 
 # 4. Cleft Hydrophobic SASA vs Composite Fitness Score
 if gen_passers is not None and {"cleft_hydrophobic_sasa", "fitness_score"}.issubset(gen_passers.columns):
@@ -1343,8 +1313,18 @@ plt.show()""")
 # Cell 13: Export & Google Drive Sync
 # ==============================================================================
 add_md("## 13. Export Benchmark Archives & Sync to Google Drive")
-add_code("""shutil.make_archive("module_6_benchmarks", "zip", WORKSPACE)
-print("Created module_6_benchmarks.zip")
+add_code("""# Package PDBs, docking SDFs, and outputs cleanly (excluding large downloaded tools/weights)
+STAGE_ZIP = WORKSPACE / "_zip_stage"
+if STAGE_ZIP.exists():
+    shutil.rmtree(STAGE_ZIP)
+STAGE_ZIP.mkdir(exist_ok=True)
+for sub in ("esmfold_pdbs", "relaxed_pdbs", "docking_results_parity", "outputs"):
+    src_sub = WORKSPACE / sub
+    if src_sub.exists():
+        shutil.copytree(src_sub, STAGE_ZIP / sub)
+shutil.make_archive("module_6_benchmarks", "zip", STAGE_ZIP)
+shutil.rmtree(STAGE_ZIP)
+print("Created module_6_benchmarks.zip (excluding tools/)")
 
 if "google.colab" in sys.modules and pathlib.Path("/content/drive/MyDrive").exists():
     drive_out = pathlib.Path("/content/drive/MyDrive/experiment_3/module_6_benchmarks")

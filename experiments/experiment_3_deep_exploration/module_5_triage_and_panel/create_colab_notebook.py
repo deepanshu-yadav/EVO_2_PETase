@@ -96,12 +96,12 @@ add_md("""# Experiment 3 — Modules 4 & 5: Interfacial Proxies, Decoupled Triag
 This standalone notebook combines **Modules 4 & 5** in one place (no external Python module imports required) and runs directly on top of your **Module 3** outputs (`relaxed_pdbs.zip` / `exp3_module_3_gpu_checkpoint.zip` and TSV reports synced to Google Drive or present in `/content/exp3_module_3_workspace`):
 1. **Component 4.1 (Interfacial Adsorption Proxies):** Computes solvent-accessible hydrophobic cleft area ($A_{\\text{cleft\\_hp}}$ for Trp/Phe/Tyr/Leu/Ile/Val within $8\\text{ \\AA}$ of catalytic Ser $O\\gamma$ via FreeSASA / Biopython `ShrakeRupley`) and local electrostatic cleft charge.
 2. **Component 4.2 (Disulfide Topology Audit):** Audits C-terminal cutinase disulfides ($T_m > 70^\\circ\\text{C}$ determinant) and active-site `DS1`/`DS2` pairs.
-3. **Component 4.3 (Thermostability Prediction):** Clones and runs **TemStaPro** (ProtT5-XL GPU embeddings) from GitHub when on GPU and combines it with a Ridge $T_m$ calibrator trained on the 139 experimentally annotated PETase pool enzymes.
-4. **Component 4.4 (*E. coli* Solubility Proxy):** Evaluates soluble expression probability (`solubility_score >= 0.45`).
+3. **Component 4.3 (Structure-Aware Stability):** Compiles and runs **EvoEF2** (`RepairStructure` + `ComputeStability`, `-energy/res`) on all relaxed PDBs, retiring TemStaPro.
+4. **Component 4.4 (*E. coli* Solubility):** Runs **NetSolP-1.0** (`ESM12`, calibrated gate `>= 0.30`) alongside **CamSol 3D** surface-corrected intrinsic solubility diagnostics.
 5. **Module 5 — Stage 1 (Hard Binary Elimination Gate):**
-   $$\\text{Gate} = (\\text{pLDDT} \\ge 80.0) \\land (\\text{SeqTriad}_{\\text{Ser,Asp,His}} = \\text{True}) \\land (241 \\le L \\le 306) \\land (\\text{Solubility} \\ge 0.45)$$
+   $$\\text{Gate} = (\\text{pLDDT} \\ge 80.0) \\land (\\text{SeqTriad}_{\\text{Ser,Asp,His}} = \\text{True}) \\land (241 \\le L \\le 306) \\land (\\text{Solubility}_{\\text{NetSolP}} \\ge 0.30) \\land (\\text{ActiveSiteComplete} = \\text{True}) \\land (\\Delta G_{\\text{bind}} < 0)$$
 6. **Module 5 — Stage 2 (Continuous Z-Score Composite Ranking):**
-   $$\\text{Fitness Score} = 0.25\\,Z(\\text{pLDDT}) + 0.20\\,Z(\\text{TM}_{\\text{ref}}) + 0.20\\,Z(-\\Delta G_{\\text{bind}}) + 0.15\\,Z(\\text{NAC}) + 0.10\\,Z(\\hat{T}_m) + 0.10\\,Z(A_{\\text{cleft\\_hp}})$$
+   $$\\text{Fitness Score} = 0.25\\,Z(\\text{pLDDT}) + 0.20\\,Z(\\text{TM}_{\\text{ref}}) + 0.20\\,Z(-\\Delta G_{\\text{bind}}) + 0.15\\,Z(\\text{NAC}_{\\text{dist}}) + 0.10\\,Z(\\text{Stability}_{\\text{EvoEF2}}) + 0.10\\,Z(A_{\\text{cleft\\_hp}})$$
 7. **Controlled 48-Target Wet-Lab Panel (Panels A–F):**
    - **Panel A (12):** Thermostable Structural Leads ($\\hat{T}_m \\ge 70^\\circ\\text{C}$, intact triad, $d_{\\text{attack}} \\le 3.5\\text{ \\AA}$ priority)
    - **Panel B (12):** Deep Sequence Novelty (farthest-point clustering, $50\\%\\text{–}65\\%$ pool identity priority)
@@ -135,22 +135,51 @@ except Exception:
     print("CPU runtime active.")
 print("Workspace:", WORKSPACE.resolve())""")
 
-add_md("## 2. Install Dependencies & Clone TemStaPro (Biopython, FreeSASA, TemStaPro / ProtT5, Plotting)")
-add_code("""%pip install -q biopython pandas numpy scipy matplotlib seaborn freesasa sentencepiece transformers
+add_md("## 2. Install Dependencies & Build EvoEF2 + NetSolP-1.0 (Biopython, FreeSASA, EvoEF2, NetSolP-1.0, Plotting)")
+add_code("""%pip install -q biopython pandas numpy scipy matplotlib seaborn freesasa fair-esm onnxruntime
 
-# TemStaPro is distributed via GitHub (not PyPI)
-TEMSTAPRO_DIR = WORKSPACE / "TemStaPro"
-if not (TEMSTAPRO_DIR / "temstapro").exists():
-    res_clone = subprocess.run(
-        ["git", "clone", "--depth", "1", "https://github.com/ievapudz/TemStaPro.git", str(TEMSTAPRO_DIR)],
-        capture_output=True, text=True,
-    )
-    if res_clone.returncode == 0:
-        print(f"Cloned TemStaPro into {TEMSTAPRO_DIR}")
-    else:
-        print("TemStaPro clone skipped/failed (will use 139-pool Ridge-calibrated Tm estimator):", res_clone.stderr.strip())
-else:
-    print(f"TemStaPro already present at {TEMSTAPRO_DIR}")
+TOOLS_DIR = WORKSPACE / "tools"
+TOOLS_DIR.mkdir(exist_ok=True)
+
+# 1. EvoEF2 (open-source physics stability energy)
+EVOEF2_DIR = TOOLS_DIR / "EvoEF2"
+EVOEF2_BIN = EVOEF2_DIR / "EvoEF2"
+if not EVOEF2_BIN.exists():
+    if not EVOEF2_DIR.exists():
+        subprocess.run(["git", "clone", "-q", "https://github.com/tommyhuangthu/EvoEF2.git", str(EVOEF2_DIR)], check=True)
+    subprocess.run("g++ -O3 -o EvoEF2 src/*.cpp", shell=True, cwd=str(EVOEF2_DIR), check=True)
+print("EvoEF2 binary ready:", EVOEF2_BIN.exists())
+
+# 2. NetSolP-1.0 (ESM12 ONNX solubility & usability)
+NETSOLP_DIR = TOOLS_DIR / "NetSolP-1.0"
+if not NETSOLP_DIR.exists():
+    subprocess.run(["git", "clone", "-q", "https://github.com/tvinet/NetSolP-1.0.git", str(NETSOLP_DIR)], check=True)
+
+def find_netsolp_onnx_dir():
+    for search_base in (TOOLS_DIR, pathlib.Path("/content/exp3_module_6_pilot_workspace/tools"), pathlib.Path("/content")):
+        if not search_base.exists():
+            continue
+        for fname in ("Solubility_ESM12_0_quantized.onnx", "Solubility_ESM1b_0_quantized.onnx"):
+            hits = list(search_base.rglob(fname))
+            if hits:
+                return hits[0].parent
+    return None
+
+NETSOLP_ONNX_DIR = find_netsolp_onnx_dir()
+if NETSOLP_ONNX_DIR is None:
+    tar_path = TOOLS_DIR / "netsolp-1.0.ALL.tar.gz"
+    drive_tar = pathlib.Path("/content/drive/MyDrive/netsolp-1.0.ALL.tar.gz")
+    if drive_tar.exists() and not tar_path.exists():
+        shutil.copy(drive_tar, tar_path)
+    if not tar_path.exists() or tar_path.stat().st_size < 1_000_000:
+        print("Downloading NetSolP-1.0 archive (~5.6 GB, one-time)...")
+        subprocess.run(["wget", "-q", "-O", str(tar_path), "https://services.healthtech.dtu.dk/services/NetSolP-1.0/netsolp-1.0.ALL.tar.gz"], check=False)
+    if tar_path.exists() and tar_path.stat().st_size > 1_000_000:
+        extract_tmp = TOOLS_DIR / "netsolp_extract"
+        extract_tmp.mkdir(exist_ok=True)
+        subprocess.run(["tar", "-xzf", str(tar_path), "-C", str(extract_tmp)], check=True)
+        NETSOLP_ONNX_DIR = find_netsolp_onnx_dir()
+print("NetSolP ONNX dir:", NETSOLP_ONNX_DIR)
 
 import numpy as np
 import pandas as pd
@@ -245,160 +274,35 @@ for label, p in [
     print(f"  {label:<14}: {p if p else 'MISSING (will use fallback if optional)'}")
 print(f"  Relaxed PDBs  : {len(list(RELAX_DIR.glob('*.pdb')))} files")""")
 
-add_md("""## 4. Module 4 — Optional TemStaPro GPU Thermostability Run
-Runs TemStaPro (ProtT5-XL embeddings) on GPU if available to obtain $P(T_m \\ge 65^\\circ\\text{C})$ predictions; seamlessly falls back to the 139-enzyme PETase pool Ridge calibrator if GPU or TemStaPro is unavailable.""")
-add_code("""import re
+add_md("""## 4. Module 4 — NetSolP-1.0 Batch Solubility Inference
+Runs **NetSolP-1.0 (`ESM12`, `--PREDICTION_TYPE SU`)** across all candidate FASTA sequences so Module 4 scores *E. coli* solubility (`solubility_score`) and purification usability (`netsolp_usability`) with the calibrated `>= 0.30` gate.""")
+add_code("""NETSOLP_CSV = WORKSPACE / "netsolp_predictions.csv"
+netsolp_script = (NETSOLP_DIR / "PredictionServer" / "predict.py").resolve()
 
-try:
-    import torch
-    has_gpu = torch.cuda.is_available()
-except ImportError:
-    has_gpu = False
-
-TEMSTAPRO_TSV = WORKSPACE / "temstapro_results.tsv"
-TEMSTAPRO_SCRIPT = TEMSTAPRO_DIR / "temstapro"
-FORCE_TEMSTAPRO_CPU = False  # Set True if you intentionally want ProtT5 inference on CPU
-
-def estimate_tm_from_temstapro_probs(thresh_probs: dict):
-    if len(thresh_probs) < 3:
-        return None
-    temps = sorted(thresh_probs.keys())
-    probs = np.clip(np.array([float(thresh_probs[t]) for t in temps], dtype=float), 0.0, 1.0)
-    s_left = np.minimum.accumulate(probs)
-    s_right = np.maximum.accumulate(probs[::-1])[::-1]
-    s = 0.5 * (s_left + s_right)
-    trap_area = sum(0.5 * (s[i] + s[i + 1]) * (temps[i + 1] - temps[i]) for i in range(len(temps) - 1))
-    tm_est = float(temps[0]) - 5.0 * (1.0 - float(s[0])) + float(trap_area) + 8.0 * float(s[-1])
-    return round(float(np.clip(tm_est, 32.0, 92.0)), 2)
-
-def parse_temstapro_mean_tsv(raw_tsv: pathlib.Path) -> pd.DataFrame:
-    df_tp = pd.read_csv(raw_tsv, sep="\\t")
-    if df_tp.empty:
-        return pd.DataFrame(columns=["id", "temstapro_tm65_prob", "temstapro_tm"])
-    id_col = next(
-        (c for c in df_tp.columns if str(c).strip().lower() in {"id", "protein_id", "protein id", "header", "name"}),
-        df_tp.columns[0],
+if NETSOLP_CSV.exists() and NETSOLP_CSV.stat().st_size > 0:
+    print(f"Using cached NetSolP predictions: {NETSOLP_CSV}")
+elif FASTA_PATH and netsolp_script.exists() and NETSOLP_ONNX_DIR is not None:
+    model_type = "ESM12" if (NETSOLP_ONNX_DIR / "Solubility_ESM12_0_quantized.onnx").exists() else "ESM1b"
+    print(f"Running NetSolP-1.0 ({model_type}) on {FASTA_PATH.name}...")
+    res_ns = subprocess.run(
+        [
+            sys.executable, str(netsolp_script),
+            "--FASTA_PATH", str(FASTA_PATH.resolve()),
+            "--OUTPUT_PATH", str(NETSOLP_CSV.resolve()),
+            "--MODELS_PATH", str(NETSOLP_ONNX_DIR.resolve()),
+            "--MODEL_TYPE", model_type,
+            "--PREDICTION_TYPE", "SU",
+        ],
+        cwd=str(netsolp_script.parent.resolve()),
+        capture_output=True, text=True,
     )
-    clean_ids = df_tp[id_col].astype(str).str.strip().str.lstrip(">").str.split().str[0]
-
-    def _pick_prob_col(thresh: int):
-        pat = re.compile(rf"(?<!\\d){thresh}(?!\\d)")
-        cand_cols = [
-            c for c in df_tp.columns
-            if c != id_col
-            and pat.search(str(c))
-            and not any(bad in str(c).lower() for bad in ("label", "clash", "length", "seq"))
-        ]
-        scored = []
-        for c in cand_cols:
-            vals = pd.to_numeric(df_tp[c], errors="coerce")
-            valid = vals.dropna()
-            if valid.empty or not ((valid >= 0.0) & (valid <= 1.0)).all():
-                continue
-            s = str(c).lower().strip()
-            is_raw = ("raw" in s or "prob" in s or "score" in s or s in {str(thresh), f"t{thresh}"})
-            is_bin = ("bin" in s or "pred" in s or "class" in s)
-            is_non_binary = bool(((valid > 0.0) & (valid < 1.0)).any())
-            prio = (0 if is_raw else (2 if is_bin else 1), 0 if is_non_binary else 1, len(s))
-            scored.append((prio, c, vals))
-        if not scored:
-            return None
-        scored.sort(key=lambda item: item[0])
-        return scored[0][2]
-
-    thresh_series = {}
-    for t in (40, 45, 50, 55, 60, 65, 70, 75, 80):
-        ser = _pick_prob_col(t)
-        if ser is not None:
-            thresh_series[t] = ser
-
-    if not thresh_series:
-        return pd.DataFrame(columns=["id", "temstapro_tm65_prob", "temstapro_tm"])
-
-    print(f"Parsed TemStaPro thresholds: {sorted(thresh_series.keys())} from columns {list(df_tp.columns)}")
-    rows = []
-    for idx in df_tp.index:
-        rid = clean_ids.loc[idx]
-        t_probs = {t: float(ser.loc[idx]) for t, ser in thresh_series.items() if not pd.isna(ser.loc[idx])}
-        if not t_probs:
-            continue
-        p65 = t_probs.get(65)
-        tm_est = estimate_tm_from_temstapro_probs(t_probs)
-        rows.append({
-            "id": rid,
-            "temstapro_tm65_prob": round(p65, 4) if p65 is not None else np.nan,
-            "temstapro_tm": tm_est if tm_est is not None else np.nan,
-        })
-    return pd.DataFrame(rows)
-
-cached_ok = False
-if TEMSTAPRO_TSV.exists() and TEMSTAPRO_TSV.stat().st_size > 0:
-    df_cached_tp = pd.read_csv(TEMSTAPRO_TSV, sep="\\t")
-    if not df_cached_tp.empty and {"id", "temstapro_tm65_prob", "temstapro_tm"}.issubset(df_cached_tp.columns):
-        cached_ok = True
-        print(f"Using cached TemStaPro predictions ({len(df_cached_tp)} rows): {TEMSTAPRO_TSV}")
-
-if not cached_ok and TEMSTAPRO_SCRIPT.exists() and FASTA_PATH and (has_gpu or FORCE_TEMSTAPRO_CPU):
-    pt_dir = WORKSPACE / "ProtTrans"
-    emb_dir = WORKSPACE / "temstapro_embeddings"
-    tp_out = WORKSPACE / "temstapro_raw"
-    pt_dir.mkdir(parents=True, exist_ok=True)
-    emb_dir.mkdir(parents=True, exist_ok=True)
-    tp_out.mkdir(parents=True, exist_ok=True)
-    raw_tsv = tp_out / "temstapro_mean_predictions.tsv"
-
-    tp_dir_abs = TEMSTAPRO_DIR.resolve()
-    tp_script_abs = TEMSTAPRO_SCRIPT.resolve()
-    pt_dir_abs = pt_dir.resolve()
-    emb_dir_abs = emb_dir.resolve()
-    raw_tsv_abs = raw_tsv.resolve()
-    fasta_abs = FASTA_PATH.resolve()
-
-    try:
-        if not any(pt_dir_abs.iterdir()):
-            print("Downloading ProtT5-XL weights for TemStaPro (one-time)...")
-            dl = subprocess.run(
-                [sys.executable, str(tp_script_abs), "-d", str(pt_dir_abs), "-t", str(tp_dir_abs), "--download-only"],
-                cwd=str(tp_dir_abs), capture_output=True, text=True,
-            )
-            if dl.returncode != 0:
-                print("ProtTrans download warning:", (dl.stderr or dl.stdout)[-800:])
-
-        print(f"Running TemStaPro ({'GPU' if has_gpu else 'CPU'}) on {FASTA_PATH.name}...")
-        res = subprocess.run(
-            [
-                sys.executable, str(tp_script_abs),
-                "-f", str(fasta_abs),
-                "-d", str(pt_dir_abs),
-                "-t", str(tp_dir_abs),
-                "-e", str(emb_dir_abs),
-                "--mean-output", str(raw_tsv_abs),
-                "--more-thresholds",
-            ],
-            cwd=str(tp_dir_abs), capture_output=True, text=True,
-        )
-        print("TemStaPro returncode:", res.returncode)
-        if res.returncode != 0:
-            print("TemStaPro stderr (tail):", (res.stderr or res.stdout)[-1000:])
-        elif (not raw_tsv_abs.exists() or raw_tsv_abs.stat().st_size == 0) and res.stdout and "\\t" in res.stdout:
-            raw_tsv_abs.write_text(res.stdout, encoding="utf-8")
-
-        if raw_tsv_abs.exists() and raw_tsv_abs.stat().st_size > 0:
-            shutil.copy(raw_tsv_abs, OUT_DIR / "temstapro_mean_predictions.tsv")
-            parsed_tp = parse_temstapro_mean_tsv(raw_tsv_abs)
-            if not parsed_tp.empty:
-                parsed_tp.to_csv(TEMSTAPRO_TSV, sep="\\t", index=False)
-                shutil.copy(TEMSTAPRO_TSV, OUT_DIR / "temstapro_results.tsv")
-                print(f"Saved {len(parsed_tp)} TemStaPro predictions to {TEMSTAPRO_TSV} (mean Tm={parsed_tp['temstapro_tm'].mean():.1f} C)")
-            else:
-                print("TemStaPro TSV had no parseable threshold columns; falling back to 139-pool Ridge Tm estimator.")
-        else:
-            print("TemStaPro did not emit mean TSV; falling back to 139-pool Ridge Tm estimator.")
-    except Exception as exc:
-        print(f"TemStaPro execution skipped ({exc}); falling back to 139-pool Ridge Tm estimator.")
-elif not cached_ok:
-    reason = "no GPU runtime" if not has_gpu else ("FASTA missing" if not FASTA_PATH else "TemStaPro repo not found")
-    print(f"Using 139-pool Ridge-calibrated Tm estimator ({reason}).")""")
+    if res_ns.returncode != 0:
+        print("NetSolP warning:", (res_ns.stderr or res_ns.stdout)[-600:])
+    elif NETSOLP_CSV.exists():
+        shutil.copy(NETSOLP_CSV, OUT_DIR / "netsolp_predictions.csv")
+        print(f"Saved NetSolP predictions to {NETSOLP_CSV}")
+else:
+    print("NetSolP weights unavailable; Module 4 will fall back to biophysical/CamSol proxies.")""")
 
 add_md("""## 5. Module 4 Implementation (Biophysical Proxies, Disulfides, $\\hat{T}_m$ & Solubility)
 Inlined directly from `biophysical_proxies_utils.py` and `mod_04_biophysical_proxies.py` so this notebook runs standalone.""")
@@ -408,7 +312,7 @@ add_md("""## 6. Module 5 Implementation (Stage 1 Gate, Stage 2 Z-Score Ranking &
 Inlined directly from `triage_panel_utils.py` and `mod_05_decoupled_triage.py` so this notebook runs standalone.""")
 add_code(mod5_utils_src + "\n\n\n" + mod5_runner_src)
 
-add_md("## 7. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, $\\hat{T}_m$, & Solubility")
+add_md("## 7. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, EvoEF2 Stability & NetSolP Solubility")
 add_code("""df_m4 = run_module_4(
     fasta_path=FASTA_PATH,
     reranked_tsv=RERANK_TSV,
@@ -420,7 +324,8 @@ add_code("""df_m4 = run_module_4(
     plddt_tsv=PLDDT_TSV,
     triad_tsv=TRIAD_TSV,
     disulfide_tsv=DISULFIDE_TSV,
-    external_tm_tsv=TEMSTAPRO_TSV if TEMSTAPRO_TSV.exists() else None,
+    external_sol_tsv=NETSOLP_CSV if NETSOLP_CSV.exists() else None,
+    evoef2_bin=EVOEF2_BIN if EVOEF2_BIN.exists() else None,
 )
 df_m4.head(5)""")
 
@@ -443,7 +348,7 @@ df_ranked = pd.read_csv(OUT_DIR / "ranked_exp3_candidates.tsv", sep="\\t")
 df_panel = pd.read_csv(OUT_DIR / "wetlab_panel_exp3_48targets.tsv", sep="\\t")
 print("\\n48-Target Wet-Lab Panel Breakdown:")
 print(df_panel["panel"].value_counts())
-df_panel[df_panel["panel"] == "A_thermostable_lead"][["id", "fitness_score", "mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "predicted_tm", "solubility_score"]]""")
+df_panel[df_panel["panel"] == "A_thermostable_lead"][["id", "fitness_score", "mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "stability_score", "solubility_score"]]""")
 
 add_md("## 9. Visualization: Stage 1 Elimination, Z-Score Pareto Space & 48-Target Panel")
 add_code("""df_audit = pd.read_csv(OUT_DIR / "triage_elimination_audit.tsv", sep="\\t")
@@ -458,10 +363,10 @@ funnel_counts = [
     len(df_audit),
     int(df_audit["gate_plddt80"].sum()),
     int((df_audit["gate_plddt80"] & df_audit["gate_seq_triad"]).sum()),
-    int((df_audit["gate_plddt80"] & df_audit["gate_seq_triad"] & df_audit["gate_length"]).sum()),
+    int((df_audit["gate_plddt80"] & df_audit["gate_seq_triad"] & df_audit["gate_length"] & df_audit["gate_solubility"]).sum()),
     int(df_audit["passed_stage1_gate"].sum()),
 ]
-funnel_labels = ["Input Novel", "pLDDT >= 80", "+ Seq Triad", "+ Len 241-306", "+ Sol >= 0.45"]
+funnel_labels = ["Input Novel", "pLDDT >= 80", "+ Seq Triad", "+ Len & Sol", "+ ActiveSite & Docked"]
 axes[0, 0].bar(funnel_labels, funnel_counts, color=["#4c72b0", "#55a868", "#8172b3", "#ccb974", "#2ca02c"])
 axes[0, 0].set_title("Stage 1: Hard Binary Elimination Funnel")
 axes[0, 0].set_ylabel("Candidate Count")
@@ -470,7 +375,7 @@ axes[0, 0].tick_params(axis="x", rotation=20)
 # 2. Fitness Score vs Novelty (Max PID) highlighting Panel Arms
 axes[0, 1].scatter(passers["max_pid"], passers["fitness_score"], c="lightgray", alpha=0.6, label="Gate-Passers")
 arm_colors = {
-    "A_thermostable_lead": ("crimson", "Panel A: Thermo Leads (12)"),
+    "A_thermostable_lead": ("crimson", "Panel A: Leads (12)"),
     "B_deep_novelty": ("royalblue", "Panel B: Deep Novelty (12)"),
     "C_ispetase_groove_rescue": ("darkorange", "Panel C: Groove Rescues (8)"),
     "D_random_control": ("seagreen", "Panel D: Random Control (6)"),
@@ -484,18 +389,18 @@ axes[0, 1].set_xlabel("Max % Identity to Natural Pool")
 axes[0, 1].set_ylabel("Composite Z-Score Fitness")
 axes[0, 1].legend(fontsize=8)
 
-# 3. Predicted Tm vs E. coli Solubility
-sc = axes[1, 0].scatter(df_ranked["solubility_score"], df_ranked["predicted_tm"], c=df_ranked["mean_plddt"], cmap="viridis", alpha=0.8)
+# 3. EvoEF2 Stability Score vs NetSolP Solubility
+sc = axes[1, 0].scatter(df_ranked["solubility_score"], df_ranked["stability_score"], c=df_ranked["mean_plddt"], cmap="viridis", alpha=0.8)
 plt.colorbar(sc, ax=axes[1, 0], label="ESMFold pLDDT")
-axes[1, 0].axvline(0.45, color="red", linestyle="--", label="Solubility Gate (0.45)")
-axes[1, 0].axhline(65.0, color="orange", linestyle="--", label="Thermostable Target (65 C)")
-axes[1, 0].set_title("Predicted Tm vs. E. coli Solubility Proxy")
-axes[1, 0].set_xlabel("Solubility Score")
-axes[1, 0].set_ylabel("Predicted Tm (C)")
+axes[1, 0].axvline(0.30, color="red", linestyle="--", label="NetSolP Gate (0.30)")
+axes[1, 0].axhline(5.45, color="orange", linestyle="--", label="EvoEF2 Thermo Benchmark (~5.45)")
+axes[1, 0].set_title("EvoEF2 Stability Score vs. NetSolP Solubility")
+axes[1, 0].set_xlabel("NetSolP Solubility Score")
+axes[1, 0].set_ylabel("EvoEF2 Stability Score (-kcal/mol/res)")
 axes[1, 0].legend()
 
 # 4. Cleft Hydrophobic SASA vs Binding Affinity
-axes[1, 1].scatter(passers["cleft_hydrophobic_sasa"], passers["combined_affinity"], c=passers["predicted_tm"], cmap="plasma", alpha=0.85)
+axes[1, 1].scatter(passers["cleft_hydrophobic_sasa"], passers["combined_affinity"], c=passers["stability_score"], cmap="plasma", alpha=0.85)
 axes[1, 1].axhline(-5.0, color="red", linestyle="--", label="Affinity Cutoff (-5.0 kcal/mol)")
 axes[1, 1].set_title("Cleft Hydrophobic SASA vs. Binding Affinity")
 axes[1, 1].set_xlabel("Cleft Hydrophobic SASA (A^2)")

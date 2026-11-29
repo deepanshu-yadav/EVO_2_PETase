@@ -129,8 +129,9 @@ def run_module_5(
 
     audit_cols = [
         c for c in [
-            "id", "length", "mean_plddt", "solubility_score",
+            "id", "length", "mean_plddt", "solubility_score", "active_site_complete", "combined_affinity",
             "gate_plddt80", "gate_seq_triad", "gate_length", "gate_solubility",
+            "gate_active_site", "gate_docking_valid",
             "passed_stage1_gate", "stage1_drop_reasons"
         ] if c in df_gated.columns
     ]

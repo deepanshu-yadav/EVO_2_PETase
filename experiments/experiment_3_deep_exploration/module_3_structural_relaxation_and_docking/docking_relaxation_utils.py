@@ -474,11 +474,10 @@ def parse_all_smina_modes(
         else:
             nac_score = round(1.0 / (1.0 + max(0.0, attack_dist - 3.2)), 3)
 
-        is_nac = (
-            (2.5 <= attack_dist <= 3.5) and
-            (95.0 <= best_angle <= 115.0) and
-            (aff <= -5.0)
-        )
+        # Smina serves as a coarse steric/binding filter (d_attack <= 4.0 A, no clash, aff < 0);
+        # true Burgi-Dunitz (100-110 deg) PRS geometry is resolved in explicit-solvent OpenMM MD.
+        coarse_steric_pass = (2.2 <= attack_dist <= 4.0) and (aff < 0.0)
+        is_nac = coarse_steric_pass
 
         within_window = (aff <= top_affinity + max_energy_diff)
 
@@ -488,17 +487,17 @@ def parse_all_smina_modes(
             "attack_dist": attack_dist,
             "burgi_dunitz_angle": best_angle,
             "nac_score": nac_score,
+            "coarse_steric_pass": coarse_steric_pass,
             "is_nac": is_nac,
             "clash_artifact": clash,
             "within_window": within_window,
         })
 
-    # Pick the best pose: prefer NAC-compliant within energy window, else mode 1
-    nac_modes = [em for em in evaluated_modes if em["is_nac"] and em["within_window"]]
+    # Pick the best pose: prefer coarse steric-compliant within energy window, else lowest attack distance
+    nac_modes = [em for em in evaluated_modes if em["coarse_steric_pass"] and em["within_window"]]
     if nac_modes:
         best_entry = sorted(nac_modes, key=lambda x: (x["attack_dist"], -x["nac_score"]))[0]
     else:
-        # If no mode forms strict NAC, pick lowest attack distance within window
         window_modes = [em for em in evaluated_modes if em["within_window"]]
         if window_modes:
             best_entry = sorted(window_modes, key=lambda x: x["attack_dist"])[0]
@@ -510,11 +509,23 @@ def parse_all_smina_modes(
         "attack_dist": best_entry["attack_dist"],
         "burgi_dunitz_angle": best_entry["burgi_dunitz_angle"],
         "nac_score": best_entry["nac_score"],
+        "coarse_steric_pass": best_entry["coarse_steric_pass"],
         "is_nac": best_entry["is_nac"],
         "clash_artifact": best_entry["clash_artifact"],
         "best_mode": best_entry["mode"],
         "top_mode_affinity": top_affinity,
     }
+
+
+SMINA_PARITY_CONFIG = {
+    "two_stage_flex": True,
+    "rigid_exhaustiveness": 2,
+    "flex_exhaustiveness": 4,
+    "gate_3pet_on_2he": True,
+    "threepet_exhaustiveness": 2,
+    "flex_3pet": False,
+    "coarse_attack_cutoff": 4.0,
+}
 
 
 def prepare_receptor_pdbqt(receptor_pdb: pathlib.Path, out_pdbqt: Optional[pathlib.Path] = None) -> pathlib.Path:
@@ -694,7 +705,8 @@ def parse_all_docking_modes_sdf(
         else:
             nac_score = round(1.0 / (1.0 + max(0.0, attack_dist - 3.2)), 3)
 
-        is_nac = (2.5 <= attack_dist <= 3.5) and (95.0 <= best_ang <= 115.0) and (aff <= -5.0)
+        coarse_steric_pass = (2.2 <= attack_dist <= 4.0) and (aff < 0.0)
+        is_nac = coarse_steric_pass
         within_window = (aff <= top_aff + max_energy_diff)
 
         evaluated.append({
@@ -703,12 +715,13 @@ def parse_all_docking_modes_sdf(
             "attack_dist": attack_dist,
             "burgi_dunitz_angle": best_ang,
             "nac_score": nac_score,
+            "coarse_steric_pass": coarse_steric_pass,
             "is_nac": is_nac,
             "clash": clash,
             "within_window": within_window
         })
 
-    nac_modes = [em for em in evaluated if em["is_nac"] and em["within_window"]]
+    nac_modes = [em for em in evaluated if em["coarse_steric_pass"] and em["within_window"]]
     if nac_modes:
         best = sorted(nac_modes, key=lambda x: (x["attack_dist"], -x["nac_score"]))[0]
     else:
@@ -720,6 +733,7 @@ def parse_all_docking_modes_sdf(
         "attack_dist": best["attack_dist"],
         "burgi_dunitz_angle": best["burgi_dunitz_angle"],
         "nac_score": best["nac_score"],
+        "coarse_steric_pass": best["coarse_steric_pass"],
         "is_nac": best["is_nac"],
         "clash": best["clash"],
         "best_mode": best["mode"]
