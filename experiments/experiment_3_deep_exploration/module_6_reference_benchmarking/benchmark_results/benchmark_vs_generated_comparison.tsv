@@ -5,6 +5,6 @@ combined_affinity	-4.821	-5.284	-4.958	-5.95
 min_attack_dist	4.027	3.46	8.211	3.208
 combined_nac_score	0.626	0.778	0.473	0.868
 cleft_hydrophobic_sasa	334.042	367.52	384.72	478.185
-predicted_tm	52.482	59.64	58.713	68.635
+predicted_tm	46.723	57.78	44.688	58.356
 solubility_score	0.822	0.845	0.817	0.862
-fitness_score	0.563	0.996	-0.0	0.753
+fitness_score	0.701	1.108	0.0	0.76

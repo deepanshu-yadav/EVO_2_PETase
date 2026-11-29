@@ -1,0 +1,7 @@
+id	relaxation_success	backbone_rmsd	status
+001_IsPETase	True	0.0	cached
+001_IsPETase_FastPETase	True	0.0	cached
+003_LCC	True	0.0	cached
+003_LCC_ICCG	True	0.0	cached
+004_PHL7	True	0.0	cached
+002_TfCut2	True	0.0	cached
