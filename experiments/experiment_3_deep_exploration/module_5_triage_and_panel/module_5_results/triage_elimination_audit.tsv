@@ -1,141 +1,141 @@
-id	length	mean_plddt	solubility_score	gate_plddt80	gate_seq_triad	gate_length	gate_solubility	passed_stage1_gate	stage1_drop_reasons
-petase_n016_T0.8_seq_37	276	92.89	0.8032	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_20	284	93.24	0.8505	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_37	254	94.83	0.8393	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_19	270	92.94	0.8188	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_34	279	96.03	0.8515	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_17	267	92.75	0.8067	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_36	266	92.51	0.8242	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_35	278	92.93	0.8382	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_34	265	91.42	0.8145	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_18	267	88.8	0.8387	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_39	259	92.98	0.8414	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_15	298	90.61	0.7526	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_18	262	91.65	0.8072	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_38	260	93.55	0.8539	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_1	261	92.08	0.8615	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_2	272	93.17	0.8409	True	True	True	True	True	PASSED
-petase_n008_T1.0_seq_31	279	93.27	0.8313	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_9	270	94.11	0.8461	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_20	281	91.88	0.8206	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_21	262	90.91	0.836	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_40	259	92.24	0.8173	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_19	269	92.25	0.783	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_19	269	91.58	0.8549	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_4	262	89.97	0.8505	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_30	256	88.92	0.8044	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_19	253	91.76	0.7874	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_2	262	90.93	0.8142	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_36	263	92.74	0.848	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_2	259	90.25	0.8094	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_8	257	92.89	0.8488	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_6	261	91.43	0.8286	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_25	260	89.42	0.8546	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_5	262	91.91	0.7936	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_4	252	89.27	0.804	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_32	260	92.87	0.8544	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_18	274	93.34	0.7937	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_3	258	90.5	0.8169	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_26	262	87.26	0.8169	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_31	262	91.29	0.8181	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_1	266	89.44	0.8119	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_21	260	90.8	0.8349	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_26	278	85.99	0.7938	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_18	265	93.22	0.8098	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_4	265	92.02	0.7787	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_34	263	92.62	0.8217	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_38	261	93.54	0.8393	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_29	264	92.79	0.8277	True	True	True	True	True	PASSED
-petase_n008_T1.0_seq_29	262	91.94	0.8236	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_3	278	90.81	0.8541	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_1	256	87.76	0.7472	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_27	277	86.57	0.8069	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_21	269	89.39	0.8032	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_4	262	93.13	0.837	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_22	272	90.67	0.8061	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_2	243	87.38	0.8066	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_21	286	83.78	0.8129	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_25	260	95.85	0.8322	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_9	287	82.39	0.7267	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_18	296	89.56	0.8191	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_28	246	86.35	0.7738	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_15	247	89.95	0.85	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_26	242	83.1	0.8406	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_35	263	90.73	0.8035	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_26	256	93.22	0.8352	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_38	261	93.78	0.8555	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_8	260	92.4	0.8273	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_25	261	92.22	0.8253	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_38	261	93.07	0.843	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_14	263	88.86	0.7972	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_18	295	88.84	0.7295	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_22	259	90.66	0.7885	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_8	262	93.13	0.8732	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_25	262	93.18	0.8357	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_1	262	91.62	0.8405	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_13	276	91.39	0.8165	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_31	253	89.78	0.8385	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_23	260	90.7	0.8516	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_23	257	92.2	0.8355	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_32	264	89.81	0.7624	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_10	279	82.84	0.7701	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_40	260	90.68	0.8143	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_14	260	90.95	0.8391	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_39	267	90.35	0.7661	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_10	261	93.31	0.8246	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_7	264	93.21	0.7973	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_33	257	92.08	0.8152	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_25	261	91.95	0.8038	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_35	273	83.73	0.8245	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_7	262	88.36	0.8614	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_15	258	91.79	0.8271	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_28	244	80.0	0.6921	True	True	True	True	True	PASSED
-petase_n008_T1.0_seq_25	272	91.87	0.8194	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_38	270	89.77	0.7858	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_36	255	93.24	0.8243	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_7	262	93.19	0.817	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_12	277	89.68	0.8207	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_40	260	93.03	0.874	True	True	True	True	True	PASSED
-petase_n032_T1.0_seq_22	263	90.34	0.7903	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_25	261	92.14	0.8249	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_6	264	91.06	0.823	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_6	254	83.51	0.8022	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_1	280	89.86	0.7917	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_4	278	90.01	0.7859	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_34	257	92.26	0.7947	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_29	264	92.2	0.8245	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_12	259	93.78	0.7489	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_5	261	91.16	0.8496	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_24	258	90.96	0.8189	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_6	257	93.5	0.8752	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_7	261	91.27	0.8434	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_13	263	89.98	0.778	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_3	265	92.88	0.8272	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_11	260	91.9	0.8325	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_38	282	40.87	0.64	False	True	True	True	False	plddt<80
-petase_n016_T0.8_seq_38	264	93.0	0.8297	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_14	259	86.78	0.8696	True	False	True	True	False	seq_triad_missing
-petase_n064_T1.0_seq_11	272	84.2	0.8076	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_20	254	90.7	0.8046	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_10	261	94.46	0.8164	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_9	261	93.05	0.7815	True	False	True	True	False	seq_triad_missing
-petase_n064_T0.8_seq_23	261	92.11	0.7982	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_12	265	92.65	0.8205	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_8	258	93.51	0.778	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_34	260	93.14	0.8215	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_33	253	91.19	0.825	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_28	254	92.2	0.8094	True	True	True	True	True	PASSED
-petase_n064_T1.0_seq_27	257	92.26	0.7548	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_37	259	91.95	0.8238	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_28	257	85.76	0.7488	True	False	True	True	False	seq_triad_missing
-petase_n064_T1.0_seq_29	260	91.42	0.8412	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_11	270	91.28	0.8147	True	True	True	True	True	PASSED
-petase_n016_T1.0_seq_24	260	91.59	0.8189	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_40	247	91.62	0.7777	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_37	267	91.55	0.7915	True	True	True	True	True	PASSED
-petase_n064_T0.8_seq_17	255	89.93	0.8285	True	True	True	True	True	PASSED
-petase_n032_T0.8_seq_10	281	86.55	0.8377	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_31	272	91.26	0.8346	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_21	261	91.6	0.8314	True	True	True	True	True	PASSED
-petase_n008_T0.8_seq_18	258	87.48	0.8196	True	True	True	True	True	PASSED
-petase_n016_T0.8_seq_36	271	88.18	0.7755	True	False	True	True	False	seq_triad_missing
+id	length	mean_plddt	solubility_score	active_site_complete	combined_affinity	gate_plddt80	gate_seq_triad	gate_length	gate_solubility	gate_active_site	gate_docking_valid	passed_stage1_gate	stage1_drop_reasons
+petase_n016_T0.8_seq_37	276	92.89	0.5267	True	-5.511	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_20	284	93.24	0.6528	True	-5.249	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_37	254	94.83	0.594	False	0.0	True	True	True	True	False	False	False	active_site_incomplete;undocked_or_nonbinding
+petase_n032_T0.8_seq_19	270	92.94	0.5512	True	-5.223	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_34	279	96.03	0.5787	True	-5.322	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_17	267	92.75	0.4783	True	-5.633	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_36	266	92.51	0.4656	True	-4.915	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_35	278	92.93	0.5826	True	-6.129	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_34	265	91.42	0.521	True	-6.212	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_18	267	88.8	0.4913	True	-5.496	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_39	259	92.98	0.477	True	-5.628	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_15	298	90.61	0.4582	True	-5.665	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_18	262	91.65	0.5611	True	-5.414	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_38	260	93.55	0.5884	True	-5.269	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_1	261	92.08	0.5735	True	-4.61	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_2	272	93.17	0.5369	True	-5.23	True	True	True	True	True	True	True	PASSED
+petase_n008_T1.0_seq_31	279	93.27	0.6036	True	-5.629	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_9	270	94.11	0.5909	True	-5.26	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_20	281	91.88	0.647	True	-4.989	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_21	262	90.91	0.5462	True	-5.329	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_40	259	92.24	0.5469	True	-5.203	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_19	269	92.25	0.471	True	-4.53	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_19	269	91.58	0.4538	True	-4.659	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_4	262	89.97	0.5701	True	-5.232	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_30	256	88.92	0.4538	False	0.0	True	True	True	True	False	False	False	active_site_incomplete;undocked_or_nonbinding
+petase_n016_T0.8_seq_19	253	91.76	0.4629	True	-5.347	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_2	262	90.93	0.5712	True	-4.61	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_36	263	92.74	0.5579	True	-5.375	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_2	259	90.25	0.5596	True	-5.481	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_8	257	92.89	0.5161	True	-4.949	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_6	261	91.43	0.5295	True	-5.488	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_25	260	89.42	0.5894	True	-4.927	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_5	262	91.91	0.4712	True	-5.271	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_4	252	89.27	0.594	True	-5.389	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_32	260	92.87	0.4663	True	-4.873	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_18	274	93.34	0.5793	True	-5.609	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_3	258	90.5	0.4895	True	-5.673	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_26	262	87.26	0.4956	True	-5.26	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_31	262	91.29	0.4618	True	-5.023	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_1	266	89.44	0.4928	True	-4.328	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_21	260	90.8	0.4384	True	-4.989	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_26	278	85.99	0.5917	True	-4.409	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_18	265	93.22	0.4863	True	-5.616	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_4	265	92.02	0.4621	True	-5.145	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_34	263	92.62	0.4939	True	-5.198	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_38	261	93.54	0.5446	True	-5.452	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_29	264	92.79	0.622	True	-5.653	True	True	True	True	True	True	True	PASSED
+petase_n008_T1.0_seq_29	262	91.94	0.5303	True	-4.991	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_3	278	90.81	0.4814	True	-5.426	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_1	256	87.76	0.4696	True	-4.94	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_27	277	86.57	0.5507	True	-4.659	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_21	269	89.39	0.4994	True	-5.521	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_4	262	93.13	0.4464	True	-5.171	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_22	272	90.67	0.6112	True	-4.558	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_2	243	87.38	0.4706	False	0.0	True	True	True	True	False	False	False	active_site_incomplete;undocked_or_nonbinding
+petase_n016_T1.0_seq_21	286	83.78	0.5224	True	-4.59	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_25	260	95.85	0.5015	True	-4.874	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_9	287	82.39	0.4195	False	0.0	True	True	True	True	False	False	False	active_site_incomplete;undocked_or_nonbinding
+petase_n064_T1.0_seq_18	296	89.56	0.5919	True	-4.813	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_28	246	86.35	0.498	True	-5.472	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_15	247	89.95	0.5294	True	-5.021	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_26	242	83.1	0.5326	False	0.0	True	True	True	True	False	False	False	active_site_incomplete;undocked_or_nonbinding
+petase_n032_T1.0_seq_35	263	90.73	0.4686	True	-5.516	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_26	256	93.22	0.5336	True	-5.052	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_38	261	93.78	0.5025	True	-6.042	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_8	260	92.4	0.4393	True	-5.574	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_25	261	92.22	0.4271	True	-5.115	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_38	261	93.07	0.5294	True	-5.32	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_14	263	88.86	0.4377	True	-4.891	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_18	295	88.84	0.4936	True	-4.589	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_22	259	90.66	0.5531	True	-4.882	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_8	262	93.13	0.4517	True	-4.905	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_25	262	93.18	0.5153	True	-4.654	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_1	262	91.62	0.5408	True	-5.736	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_13	276	91.39	0.5082	True	-5.359	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_31	253	89.78	0.4955	True	-4.841	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_23	260	90.7	0.6882	True	-5.368	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_23	257	92.2	0.4871	True	-4.484	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_32	264	89.81	0.4498	True	-5.411	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_10	279	82.84	0.4118	True	-5.433	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_40	260	90.68	0.5872	True	-4.972	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_14	260	90.95	0.5414	True	-5.584	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_39	267	90.35	0.529	True	-4.968	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_10	261	93.31	0.4547	True	-4.999	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_7	264	93.21	0.563	True	-6.174	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_33	257	92.08	0.4946	True	-5.159	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_25	261	91.95	0.5484	True	-5.425	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_35	273	83.73	0.5017	True	-5.133	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_7	262	88.36	0.4709	True	-5.442	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_15	258	91.79	0.5249	True	-5.569	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_28	244	80.0	0.4466	True	-4.483	True	True	True	True	True	True	True	PASSED
+petase_n008_T1.0_seq_25	272	91.87	0.5558	True	-4.708	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_38	270	89.77	0.536	True	-5.64	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_36	255	93.24	0.5329	True	-4.984	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_7	262	93.19	0.5546	True	-5.62	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_12	277	89.68	0.53	True	-4.841	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_40	260	93.03	0.5876	True	-5.383	True	True	True	True	True	True	True	PASSED
+petase_n032_T1.0_seq_22	263	90.34	0.4943	True	-4.768	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_25	261	92.14	0.4262	True	-4.514	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_6	264	91.06	0.5013	True	-4.952	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_6	254	83.51	0.6614	False	0.0	True	True	True	True	False	False	False	active_site_incomplete;undocked_or_nonbinding
+petase_n016_T1.0_seq_1	280	89.86	0.5923	True	-5.043	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_4	278	90.01	0.5429	True	-4.85	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_34	257	92.26	0.4776	True	-5.124	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_29	264	92.2	0.6318	True	-5.535	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_12	259	93.78	0.526	True	-4.504	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_5	261	91.16	0.5213	True	-5.281	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_24	258	90.96	0.5603	True	-4.984	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_6	257	93.5	0.5114	True	-5.366	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_7	261	91.27	0.4328	True	-5.314	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_13	263	89.98	0.4934	True	-5.487	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_3	265	92.88	0.5062	True	-6.076	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_11	260	91.9	0.4832	True	-5.111	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_38	282	40.87	0.5315		0.0	False	True	True	True	False	False	False	plddt<80;active_site_incomplete;undocked_or_nonbinding
+petase_n016_T0.8_seq_38	264	93.0	0.4832	True	-4.785	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_14	259	86.78	0.441	False	0.0	True	False	True	True	False	False	False	seq_triad_missing;active_site_incomplete;undocked_or_nonbinding
+petase_n064_T1.0_seq_11	272	84.2	0.4562	True	-5.929	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_20	254	90.7	0.4462	True	-4.551	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_10	261	94.46	0.4663	True	-4.974	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_9	261	93.05	0.4304	False	0.0	True	False	True	True	False	False	False	seq_triad_missing;active_site_incomplete;undocked_or_nonbinding
+petase_n064_T0.8_seq_23	261	92.11	0.5533	False	-5.15	True	True	True	True	False	True	False	active_site_incomplete
+petase_n064_T0.8_seq_12	265	92.65	0.4649	True	-5.155	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_8	258	93.51	0.5706	True	-4.954	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_34	260	93.14	0.5712	False	-4.629	True	True	True	True	False	True	False	active_site_incomplete
+petase_n064_T1.0_seq_33	253	91.19	0.4885	True	-4.855	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_28	254	92.2	0.4494	True	-5.393	True	True	True	True	True	True	True	PASSED
+petase_n064_T1.0_seq_27	257	92.26	0.4937	True	-5.464	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_37	259	91.95	0.514	True	-5.617	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_28	257	85.76	0.588	False	0.0	True	False	True	True	False	False	False	seq_triad_missing;active_site_incomplete;undocked_or_nonbinding
+petase_n064_T1.0_seq_29	260	91.42	0.5038	True	-5.263	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_11	270	91.28	0.4395	True	-5.395	True	True	True	True	True	True	True	PASSED
+petase_n016_T1.0_seq_24	260	91.59	0.6246	True	-5.101	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_40	247	91.62	0.4888	True	-5.867	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_37	267	91.55	0.4185	True	-5.516	True	True	True	True	True	True	True	PASSED
+petase_n064_T0.8_seq_17	255	89.93	0.4523	True	-4.724	True	True	True	True	True	True	True	PASSED
+petase_n032_T0.8_seq_10	281	86.55	0.4766	True	-5.034	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_31	272	91.26	0.5194	True	-5.322	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_21	261	91.6	0.4425	True	-4.805	True	True	True	True	True	True	True	PASSED
+petase_n008_T0.8_seq_18	258	87.48	0.468	True	-5.185	True	True	True	True	True	True	True	PASSED
+petase_n016_T0.8_seq_36	271	88.18	0.5477	False	0.0	True	False	True	True	False	False	False	seq_triad_missing;active_site_incomplete;undocked_or_nonbinding
