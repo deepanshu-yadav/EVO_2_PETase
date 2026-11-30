@@ -121,7 +121,12 @@ if not NETSOLP_DIR.exists():
     subprocess.run(["git", "clone", "-q", "https://github.com/tvinet/NetSolP-1.0.git", str(NETSOLP_DIR)], check=True)
 
 def find_netsolp_onnx_dir():
-    for search_base in (TOOLS_DIR, pathlib.Path("/content/exp3_module_6_pilot_workspace/tools"), pathlib.Path("/content")):
+    for search_base in (
+        TOOLS_DIR,
+        pathlib.Path("/content/drive/MyDrive/netsolp_models"),
+        pathlib.Path("/content/exp3_module_6_pilot_workspace/tools"),
+        pathlib.Path("/content"),
+    ):
         if not search_base.exists():
             continue
         for fname in ("Solubility_ESM12_0_quantized.onnx", "Solubility_ESM1b_0_quantized.onnx"):
@@ -137,13 +142,21 @@ if NETSOLP_ONNX_DIR is None:
     if drive_tar.exists() and not tar_path.exists():
         shutil.copy(drive_tar, tar_path)
     if not tar_path.exists() or tar_path.stat().st_size < 1_000_000:
-        print("Downloading NetSolP-1.0 archive (~5.6 GB, one-time)...")
-        subprocess.run(["wget", "-q", "-O", str(tar_path), "https://services.healthtech.dtu.dk/services/NetSolP-1.0/netsolp-1.0.ALL.tar.gz"], check=False)
+        print("Downloading NetSolP-1.0 archive (~5.6 GB, one-time) with live progress...")
+        subprocess.run(
+            ["curl", "-L", "-C", "-", "--progress-bar", "-o", str(tar_path), "https://services.healthtech.dtu.dk/services/NetSolP-1.0/netsolp-1.0.ALL.tar.gz"],
+            check=False,
+        )
     if tar_path.exists() and tar_path.stat().st_size > 1_000_000:
         extract_tmp = TOOLS_DIR / "netsolp_extract"
         extract_tmp.mkdir(exist_ok=True)
         subprocess.run(["tar", "-xzf", str(tar_path), "-C", str(extract_tmp)], check=True)
         NETSOLP_ONNX_DIR = find_netsolp_onnx_dir()
+        if NETSOLP_ONNX_DIR is not None and pathlib.Path("/content/drive/MyDrive").exists():
+            drive_cache = pathlib.Path("/content/drive/MyDrive/netsolp_models")
+            if not drive_cache.exists():
+                shutil.copytree(NETSOLP_ONNX_DIR, drive_cache)
+                print(f"Cached NetSolP ONNX models to Drive: {drive_cache}")
 print("NetSolP ONNX dir:", NETSOLP_ONNX_DIR)
 
 import urllib.request, tarfile
