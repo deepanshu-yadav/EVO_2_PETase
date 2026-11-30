@@ -214,27 +214,106 @@ add_code("""SEARCH_ROOTS = [
     pathlib.Path("outputs"),
     pathlib.Path("../outputs"),
     pathlib.Path("../../outputs"),
+    pathlib.Path("../module_3_structural_relaxation_and_docking/module_3_results"),
+    pathlib.Path("experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/module_3_results"),
+    pathlib.Path("experiments/experiment_3_deep_exploration/outputs"),
+    pathlib.Path("data"),
     pathlib.Path("../../data"),
     pathlib.Path("../../../data"),
-    pathlib.Path("/content"),
     pathlib.Path("/content/exp3_module_3_workspace"),
+    pathlib.Path("/content/evo_2_try/experiments/experiment_3_deep_exploration"),
+    pathlib.Path("/content/evo_2_try/data"),
+    pathlib.Path("/content/drive/MyDrive/evo_2_exp_3_mod_3"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/generated_proteins"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/module_2_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/module_3_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3"),
+    pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try"),
 ]
 
-def find_file(filename):
+def _is_excluded_exp_path(path_obj: pathlib.Path) -> bool:
+    parts_lower = [part.lower() for part in path_obj.parts]
+    return any("exp_2" in p or "experiment_2" in p for p in parts_lower)
+
+def _iter_candidates(pattern: str):
+    seen = set()
+    # Direct flat uploads under /content (without recursively crawling /content/drive)
+    if "*" not in pattern:
+        flat_content = pathlib.Path("/content") / pattern
+        if flat_content.exists() and not _is_excluded_exp_path(flat_content):
+            rp = str(flat_content.resolve())
+            seen.add(rp)
+            yield flat_content
     for root in SEARCH_ROOTS:
         if not root.exists():
             continue
-        direct = root / filename
-        if direct.exists():
-            return direct
-        hits = list(root.glob(f"**/{filename}"))
-        if hits:
-            return hits[0]
+        if "*" not in pattern:
+            direct = root / pattern
+            if direct.exists() and not _is_excluded_exp_path(direct):
+                rp = str(direct.resolve())
+                if rp not in seen:
+                    seen.add(rp)
+                    yield direct
+        for hit in sorted(root.glob(f"**/{pattern}")):
+            if _is_excluded_exp_path(hit):
+                continue
+            rp = str(hit.resolve())
+            if rp not in seen:
+                seen.add(rp)
+                yield hit
+
+def find_file(filename):
+    for hit in _iter_candidates(filename):
+        return hit
+    return None
+
+def _extract_table_ids(path_obj: pathlib.Path, is_m8: bool = False):
+    ids = set()
+    id_col = 0
+    try:
+        with open(path_obj, "r", encoding="utf-8", errors="ignore") as fh:
+            for idx, line in enumerate(fh):
+                line = line.strip()
+                if not line:
+                    continue
+                parts = line.split("\\t")
+                if idx == 0 and not is_m8:
+                    cols = [c.strip() for c in parts]
+                    if "id" in cols:
+                        id_col = cols.index("id")
+                    continue
+                val = parts[id_col].strip() if id_col < len(parts) else parts[0].strip()
+                if is_m8:
+                    for suf in ("_relaxed.pdb", ".pdb"):
+                        if val.endswith(suf):
+                            val = val[:-len(suf)]
+                            break
+                if val:
+                    ids.add(val)
+    except Exception:
+        return set()
+    return ids
+
+def find_matching_table(filename: str, candidate_ids: set, is_m8: bool = False):
+    best_path = None
+    best_overlap = 0
+    skipped = []
+    for hit in _iter_candidates(filename):
+        if not candidate_ids:
+            return hit
+        overlap = len(candidate_ids & _extract_table_ids(hit, is_m8=is_m8))
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best_path = hit
+        elif overlap == 0:
+            skipped.append(str(hit))
+    if best_path is not None:
+        if skipped:
+            print(f"  [Info] Skipped {len(skipped)} mismatched {filename} file(s) with 0 Exp-3 ID overlap (e.g. {skipped[0]}).")
+        return best_path
+    if skipped:
+        print(f"  [Warning] Found {filename} only with 0 Exp-3 ID overlap ({skipped[0]}); ignoring mismatched file.")
     return None
 
 # Extract relaxed PDBs (and any missing Module 3 TSVs from checkpoint zip if needed)
@@ -270,15 +349,16 @@ if M3_EXTRACT_DIR.exists() and M3_EXTRACT_DIR not in SEARCH_ROOTS:
     SEARCH_ROOTS.insert(1, M3_EXTRACT_DIR)
 
 FASTA_PATH = find_file("designs_exp3_screened_novel.faa") or find_file("designs_exp3*.faa")
-GRID_TSV = find_file("generated_continuations_grid.tsv") or find_file("generated_continuations*.tsv")
-RERANK_TSV = find_file("contrastive_reranked_designs.tsv") or find_file("contrastive*.tsv")
+CANDIDATE_IDS = {rec.id for rec in SeqIO.parse(FASTA_PATH, "fasta")} if FASTA_PATH else set()
+GRID_TSV = find_matching_table("generated_continuations_grid.tsv", CANDIDATE_IDS) or find_file("generated_continuations*.tsv")
+RERANK_TSV = find_matching_table("contrastive_reranked_designs.tsv", CANDIDATE_IDS) or find_file("contrastive*.tsv")
 POOL_FASTA = find_file("petase_pool.fasta")
 POOL_META = find_file("metadata_pool_annotated.tsv")
-PLDDT_TSV = find_file("esmfold_plddt_summary.tsv")
-TRIAD_TSV = find_file("catalytic_triad_geometry_report.tsv")
-FOLDSEEK_M8 = find_file("foldseek_vs_references.m8")
-DOCKING_TSV = find_file("smina_flexible_docking_results.tsv")
-DISULFIDE_TSV = find_file("disulfide_topology_report.tsv")
+PLDDT_TSV = find_matching_table("esmfold_plddt_summary.tsv", CANDIDATE_IDS)
+TRIAD_TSV = find_matching_table("catalytic_triad_geometry_report.tsv", CANDIDATE_IDS)
+FOLDSEEK_M8 = find_matching_table("foldseek_vs_references.m8", CANDIDATE_IDS, is_m8=True)
+DOCKING_TSV = find_matching_table("smina_flexible_docking_results.tsv", CANDIDATE_IDS)
+DISULFIDE_TSV = find_matching_table("disulfide_topology_report.tsv", CANDIDATE_IDS)
 
 for label, p in [
     ("FASTA", FASTA_PATH), ("Grid TSV", GRID_TSV), ("Reranked TSV", RERANK_TSV),

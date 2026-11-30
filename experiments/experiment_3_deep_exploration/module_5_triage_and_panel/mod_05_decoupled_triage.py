@@ -94,8 +94,21 @@ def run_module_5(
     df = df.merge(df_m4.drop(columns=drop_dup_m4), on="id", how="left")
 
     # Merge Module 3 pLDDT, active-site geometry, Foldseek TM, and Smina docking
+    candidate_ids = set(df["id"].astype(str))
+
+    def _assert_id_overlap(other_ids, label: str, src_path: pathlib.Path) -> None:
+        other_set = {str(x) for x in other_ids}
+        if other_set and len(candidate_ids & other_set) == 0:
+            sample = sorted(other_set)[:3]
+            raise ValueError(
+                f"{label} ({src_path}) has 0 overlapping IDs with FASTA candidates "
+                f"(sample file IDs: {sample}). Check that Experiment 3 files—not Experiment 2—were loaded."
+            )
+
     if plddt_tsv and plddt_tsv.exists():
         df_p = pd.read_csv(plddt_tsv, sep="\t")
+        if "id" in df_p.columns:
+            _assert_id_overlap(df_p["id"], "pLDDT TSV", plddt_tsv)
         p_cols = [c for c in ["id", "mean_plddt", "passed_plddt80"] if c in df_p.columns]
         df = df.merge(df_p[p_cols], on="id", how="left")
     if "mean_plddt" not in df.columns:
@@ -103,6 +116,8 @@ def run_module_5(
 
     if triad_tsv and triad_tsv.exists():
         df_t = pd.read_csv(triad_tsv, sep="\t")
+        if "id" in df_t.columns:
+            _assert_id_overlap(df_t["id"], "Triad TSV", triad_tsv)
         t_cols = [
             c for c in [
                 "id", "seq_triad_intact", "triad_intact", "d_ser_his", "d_his_asp",
@@ -113,10 +128,13 @@ def run_module_5(
 
     df_fs = parse_foldseek_m8(foldseek_m8)
     if not df_fs.empty:
+        _assert_id_overlap(df_fs["id"], "Foldseek M8", foldseek_m8)
         df = df.merge(df_fs, on="id", how="left")
 
     if docking_tsv and docking_tsv.exists():
         df_dk = pd.read_csv(docking_tsv, sep="\t")
+        if "id" in df_dk.columns:
+            _assert_id_overlap(df_dk["id"], "Docking TSV", docking_tsv)
         df = df.merge(df_dk, on="id", how="left")
 
     # Stage 1: Hard Binary Elimination
@@ -124,8 +142,24 @@ def run_module_5(
     n_pass = int(df_gated["passed_stage1_gate"].sum())
     n_fail = len(df_gated) - n_pass
     print(f"\n[Stage 1] Hard Binary Plausibility Elimination:")
-    print(f"  Passed all 4 binary gates: {n_pass} / {len(df_gated)}")
+    print(f"  Passed all 6 binary gates: {n_pass} / {len(df_gated)}")
     print(f"  Eliminated prior to Z-score ranking: {n_fail}")
+    gate_cols = [
+        ("gate_plddt80", "pLDDT >= 80"),
+        ("gate_seq_triad", "Seq triad intact"),
+        ("gate_length", "Length 241-306 aa"),
+        ("gate_solubility", "Solubility gate"),
+        ("gate_active_site", "3D active site complete"),
+        ("gate_docking_valid", "Combined affinity < 0"),
+    ]
+    for col, desc in gate_cols:
+        if col in df_gated.columns:
+            print(f"    - {desc:<24}: {int(df_gated[col].sum())} / {len(df_gated)}")
+    if n_fail > 0 and "stage1_drop_reasons" in df_gated.columns:
+        top_drops = df_gated.loc[~df_gated["passed_stage1_gate"], "stage1_drop_reasons"].value_counts().head(5)
+        print("  Top Stage-1 drop reasons:")
+        for reason, cnt in top_drops.items():
+            print(f"    - {reason}: {cnt}")
 
     audit_cols = [
         c for c in [

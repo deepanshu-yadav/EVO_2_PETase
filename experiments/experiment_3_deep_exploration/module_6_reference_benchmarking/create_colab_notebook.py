@@ -284,26 +284,37 @@ SEARCH_ROOTS = [
     pathlib.Path("outputs"),
     pathlib.Path("../outputs"),
     pathlib.Path("../../outputs"),
+    pathlib.Path("../module_3_structural_relaxation_and_docking/module_3_results"),
+    pathlib.Path("experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/module_3_results"),
+    pathlib.Path("experiments/experiment_3_deep_exploration/outputs"),
     pathlib.Path("data"),
     pathlib.Path("../../data"),
     pathlib.Path("../../../data"),
     pathlib.Path("/content/exp3_module_3_workspace"),
     pathlib.Path("/content/exp3_module_4_5_workspace/outputs"),
+    pathlib.Path("/content/evo_2_try/experiments/experiment_3_deep_exploration"),
+    pathlib.Path("/content/evo_2_try/data"),
+    pathlib.Path("/content/drive/MyDrive/evo_2_exp_3_mod_3"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/module_4_5_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3/module_3_results"),
     pathlib.Path("/content/drive/MyDrive/experiment_3"),
     pathlib.Path("/content/drive/MyDrive/evo2_petase"),
+    pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration"),
     pathlib.Path("/content/drive/MyDrive/evo_2_try"),
 ]
+
+def _is_excluded_exp_path(path_obj: pathlib.Path) -> bool:
+    parts_lower = [part.lower() for part in path_obj.parts]
+    return any("exp_2" in p or "experiment_2" in p for p in parts_lower)
 
 def find_optional_file(filename):
     for root in SEARCH_ROOTS:
         if not root.exists():
             continue
         direct = root / filename
-        if direct.exists():
+        if direct.exists() and not _is_excluded_exp_path(direct):
             return direct
-        hits = list(root.glob(f"**/{filename}"))
+        hits = [h for h in sorted(root.glob(f"**/{filename}")) if not _is_excluded_exp_path(h)]
         if hits:
             return hits[0]
     return None

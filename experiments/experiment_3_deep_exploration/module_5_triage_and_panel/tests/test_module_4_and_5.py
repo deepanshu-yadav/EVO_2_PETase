@@ -329,6 +329,48 @@ class TestModules4And5(unittest.TestCase):
         camsol = compute_camsol_3d_proxy(bms["004_PHL7"])
         self.assertIn("camsol_seq_proxy", camsol)
 
+    def test_06_mismatched_experiment_tsv_raises_clear_error(self):
+        """Passing a mismatched-ID TSV (e.g. Exp 2 triad report) raises an explicit ValueError."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = pathlib.Path(tmp)
+            mod4_tsv = tmp_dir / "mod4.tsv"
+            with open(self.fasta_path, "r", encoding="utf-8") as fh:
+                seqs = list(SeqIO.parse(fh, "fasta"))
+            pd.DataFrame([
+                {
+                    "id": rec.id,
+                    "length": len(rec.seq),
+                    "cleft_hydrophobic_sasa": 350.0,
+                    "cleft_hp_res_count": 4,
+                    "net_charge_cleft": 1.0,
+                    "disulfide_count": 2,
+                    "has_cterm_disulfide": True,
+                    "stability_score": 5.1,
+                    "predicted_tm": 68.0,
+                    "solubility_score": 0.52,
+                    "passed_solubility_gate": True,
+                }
+                for rec in seqs
+            ]).to_csv(mod4_tsv, sep="\t", index=False)
+
+            bad_triad = tmp_dir / "bad_exp2_triad.tsv"
+            pd.DataFrame([
+                {"id": "petase_64_seq_34", "active_site_complete": True},
+                {"id": "petase_64_seq_35", "active_site_complete": True},
+            ]).to_csv(bad_triad, sep="\t", index=False)
+
+            with self.assertRaises(ValueError) as ctx:
+                run_module_5(
+                    fasta_path=self.fasta_path,
+                    reranked_tsv=self.reranked_tsv,
+                    grid_tsv=self.grid_tsv,
+                    mod4_features_tsv=mod4_tsv,
+                    pool_fasta=self.pool_fasta,
+                    out_dir=tmp_dir,
+                    triad_tsv=bad_triad,
+                )
+            self.assertIn("0 overlapping IDs", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
