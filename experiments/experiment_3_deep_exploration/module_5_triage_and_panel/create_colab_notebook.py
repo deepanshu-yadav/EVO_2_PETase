@@ -96,16 +96,16 @@ add_md("""# Experiment 3 — Modules 4 & 5: Interfacial Proxies, Decoupled Triag
 This standalone notebook combines **Modules 4 & 5** in one place (no external Python module imports required) and runs directly on top of your **Module 3** outputs (`relaxed_pdbs.zip` / `exp3_module_3_gpu_checkpoint.zip` and TSV reports synced to Google Drive or present in `/content/exp3_module_3_workspace`):
 1. **Component 4.1 (Interfacial Adsorption Proxies):** Computes solvent-accessible hydrophobic cleft area ($A_{\\text{cleft\\_hp}}$ for Trp/Phe/Tyr/Leu/Ile/Val within $8\\text{ \\AA}$ of catalytic Ser $O\\gamma$ via FreeSASA / Biopython `ShrakeRupley`) and local electrostatic cleft charge.
 2. **Component 4.2 (Disulfide Topology Audit):** Audits C-terminal cutinase disulfides ($T_m > 70^\\circ\\text{C}$ determinant) and active-site `DS1`/`DS2` pairs.
-3. **Component 4.3 (Structure-Aware Stability):** Compiles and runs **EvoEF2** (`RepairStructure` + `ComputeStability`, `-energy/res`) on all relaxed PDBs, retiring TemStaPro.
-4. **Component 4.4 (*E. coli* Solubility):** Runs **NetSolP-1.0** (`ESM12`, calibrated gate `>= 0.30`) alongside **CamSol 3D** surface-corrected intrinsic solubility diagnostics.
+3. **Component 4.3 (Structure-Aware Stability):** Compiles and runs **EvoEF2** (`RepairStructure` + `ComputeStability`, raw `-energy/res` in $\\text{kcal/mol/res}$) on all relaxed PDBs, retiring TemStaPro and avoiding unvalidated linear $T_m$ conversions. Note: EvoEF2 captures local enthalpic packing (revealing a mesophilic stability ceiling across the generated cohort) but is blind to covalent disulfide unfolded-state entropic stabilization (e.g., `LCC-ICCG` `D238C/S283C`).
+4. **Component 4.4 (*E. coli* Solubility):** Runs **NetSolP-1.0** (`ESM12`, non-selective developability sanity check `>= 0.30` calibrated below `LCC-ICCG = 0.3575`) alongside **CamSol 3D** surface-corrected intrinsic solubility diagnostics.
 5. **Module 5 — Stage 1 (Hard Binary Elimination Gate):**
-   $$\\text{Gate} = (\\text{pLDDT} \\ge 80.0) \\land (\\text{SeqTriad}_{\\text{Ser,Asp,His}} = \\text{True}) \\land (241 \\le L \\le 306) \\land (\\text{Solubility}_{\\text{NetSolP}} \\ge 0.30) \\land (\\text{ActiveSiteComplete} = \\text{True}) \\land (\\Delta G_{\\text{bind}} < 0)$$
+   $$\\text{Gate} = (\\text{pLDDT} \\ge 80.0) \\land (\\text{SeqTriad}_{\\text{Ser,Asp,His}} = \\text{True}) \\land (241 \\le L \\le 306) \\land (\\text{NetSolP} \\ge 0.30 \\text{ sanity check}) \\land (\\text{ActiveSiteComplete} = \\text{True}) \\land (\\Delta G_{\\text{bind}} < 0)$$
 6. **Module 5 — Stage 2 (Continuous Z-Score Composite Ranking):**
    $$\\text{Fitness Score} = 0.25\\,Z(\\text{pLDDT}) + 0.20\\,Z(\\text{TM}_{\\text{ref}}) + 0.20\\,Z(-\\Delta G_{\\text{bind}}) + 0.15\\,Z(\\text{NAC}_{\\text{dist}}) + 0.10\\,Z(\\text{Stability}_{\\text{EvoEF2}}) + 0.10\\,Z(A_{\\text{cleft\\_hp}})$$
 7. **Controlled 48-Target Wet-Lab Panel (Panels A–F):**
-   - **Panel A (12):** Thermostable Structural Leads ($\\hat{T}_m \\ge 70^\\circ\\text{C}$, intact triad, $d_{\\text{attack}} \\le 3.5\\text{ \\AA}$ priority)
+   - **Panel A (12):** Top Structural & Functional Leads (`EvoEF2 >= PHL7` priority, else top Z-score + $d_{\\text{attack}} \\le 4.0\\text{ \\AA}$; mesophilic-to-moderate stability baseline)
    - **Panel B (12):** Deep Sequence Novelty (farthest-point clustering, $50\\%\\text{–}65\\%$ pool identity priority)
-   - **Panel C (8):** *Is*PETase Groove Rescues (`Trp159` groove + thermophilic core packing)
+   - **Panel C (8):** *Is*PETase Groove Rescues (`Trp159` groove + highest EvoEF2 packing)
    - **Panel D (6):** Random Gate-Passers (in silico null control)
    - **Panel E (4):** Catalytic $\\text{Ser} \\to \\text{Ala}$ Knockouts of top 4 Panel A leads
    - **Panel F (6):** Natural & Engineered Reference Standards (`LCC`, `ICCG`, `PHL7`, `TfCut2`, *Is*PETase, `Fast-PETase`)""")
@@ -367,7 +367,37 @@ for label, p in [
     ("Disulfide TSV", DISULFIDE_TSV),
 ]:
     print(f"  {label:<14}: {p if p else 'MISSING (will use fallback if optional)'}")
-print(f"  Relaxed PDBs  : {len(list(RELAX_DIR.glob('*.pdb')))} files")""")
+print(f"  Relaxed PDBs  : {len(list(RELAX_DIR.glob('*.pdb')))} files")
+
+# Auto-generate foldseek_vs_references.m8 if missing from Drive/Module 3 sync and relaxed PDBs are present
+if FOLDSEEK_M8 is None and list(RELAX_DIR.glob("*.pdb")):
+    import urllib.request, tarfile
+    print("\\nfoldseek_vs_references.m8 not found — running Foldseek vs 6EQE & 4EB0 on relaxed PDBs so Z(TM_ref) is non-zero...")
+    fs_bin = TOOLS_DIR / "foldseek" / "bin" / "foldseek"
+    if not fs_bin.exists():
+        fs_tgz = TOOLS_DIR / "foldseek.tar.gz"
+        urllib.request.urlretrieve("https://mmseqs.com/foldseek/foldseek-linux-avx2.tar.gz", fs_tgz)
+        with tarfile.open(fs_tgz, "r:gz") as tar:
+            tar.extractall(TOOLS_DIR)
+        os.chmod(fs_bin, 0o755)
+    refs_dir = WORKSPACE / "refs_pdb"
+    refs_dir.mkdir(exist_ok=True)
+    for pid in ("6EQE", "4EB0"):
+        rp = refs_dir / f"{pid}.pdb"
+        if not rp.exists():
+            urllib.request.urlretrieve(f"https://files.rcsb.org/download/{pid}.pdb", rp)
+    fs_out = OUT_DIR / "foldseek_vs_references.m8"
+    fs_tmp = WORKSPACE / "tmp_foldseek"
+    fs_tmp.mkdir(exist_ok=True)
+    fields = "query,target,fident,alnlen,mismatch,gapopen,qstart,qend,tstart,tend,evalue,bits,alntmscore,rmsd,lddt"
+    subprocess.run(
+        [str(fs_bin), "easy-search", str(RELAX_DIR), str(refs_dir), str(fs_out), str(fs_tmp),
+         "--format-output", fields, "-e", "1.0", "--alignment-type", "1"],
+        check=True,
+    )
+    if fs_out.exists() and fs_out.stat().st_size > 0:
+        FOLDSEEK_M8 = fs_out
+        print(f"Generated Foldseek M8: {FOLDSEEK_M8}")""")
 
 add_md("""## 4. Module 4 — NetSolP-1.0 Batch Solubility Inference
 Runs **NetSolP-1.0 (`ESM12`, `--PREDICTION_TYPE SU`)** across all candidate FASTA sequences so Module 4 scores *E. coli* solubility (`solubility_score`) and purification usability (`netsolp_usability`) with the calibrated `>= 0.30` gate.""")
@@ -407,7 +437,7 @@ add_md("""## 6. Module 5 Implementation (Stage 1 Gate, Stage 2 Z-Score Ranking &
 Inlined directly from `triage_panel_utils.py` and `mod_05_decoupled_triage.py` so this notebook runs standalone.""")
 add_code(mod5_utils_src + "\n\n\n" + mod5_runner_src)
 
-add_md("## 7. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, EvoEF2 Stability & NetSolP Solubility")
+add_md("## 7. Run Module 4: 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$), Disulfides, EvoEF2 Stability & NetSolP Sanity Check")
 add_code("""df_m4 = run_module_4(
     fasta_path=FASTA_PATH,
     reranked_tsv=RERANK_TSV,
@@ -437,13 +467,17 @@ add_code("""summary_m5 = run_module_5(
     foldseek_m8=FOLDSEEK_M8,
     docking_tsv=DOCKING_TSV,
     seed=42,
+    require_foldseek=bool(list(RELAX_DIR.glob("*.pdb"))),
 )
 
 df_ranked = pd.read_csv(OUT_DIR / "ranked_exp3_candidates.tsv", sep="\\t")
 df_panel = pd.read_csv(OUT_DIR / "wetlab_panel_exp3_48targets.tsv", sep="\\t")
+passers_chk = df_ranked[df_ranked["passed_stage1_gate"]]
+if FOLDSEEK_M8 is not None:
+    assert passers_chk["tm_ref"].std(ddof=0) > 1e-12, "tm_ref has zero variance despite Foldseek M8!"
 print("\\n48-Target Wet-Lab Panel Breakdown:")
 print(df_panel["panel"].value_counts())
-df_panel[df_panel["panel"] == "A_thermostable_lead"][["id", "fitness_score", "mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "stability_score", "solubility_score"]]""")
+df_panel[df_panel["panel"] == "A_structural_lead"][["id", "fitness_score", "mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "stability_score", "solubility_score"]]""")
 
 add_md("## 9. Visualization: Stage 1 Elimination, Z-Score Pareto Space & 48-Target Panel")
 add_code("""df_audit = pd.read_csv(OUT_DIR / "triage_elimination_audit.tsv", sep="\\t")
@@ -470,7 +504,7 @@ axes[0, 0].tick_params(axis="x", rotation=20)
 # 2. Fitness Score vs Novelty (Max PID) highlighting Panel Arms
 axes[0, 1].scatter(passers["max_pid"], passers["fitness_score"], c="lightgray", alpha=0.6, label="Gate-Passers")
 arm_colors = {
-    "A_thermostable_lead": ("crimson", "Panel A: Leads (12)"),
+    "A_structural_lead": ("crimson", "Panel A: Structural Leads (12)"),
     "B_deep_novelty": ("royalblue", "Panel B: Deep Novelty (12)"),
     "C_ispetase_groove_rescue": ("darkorange", "Panel C: Groove Rescues (8)"),
     "D_random_control": ("seagreen", "Panel D: Random Control (6)"),
@@ -487,12 +521,13 @@ axes[0, 1].legend(fontsize=8)
 # 3. EvoEF2 Stability Score vs NetSolP Solubility
 sc = axes[1, 0].scatter(df_ranked["solubility_score"], df_ranked["stability_score"], c=df_ranked["mean_plddt"], cmap="viridis", alpha=0.8)
 plt.colorbar(sc, ax=axes[1, 0], label="ESMFold pLDDT")
-axes[1, 0].axvline(0.30, color="red", linestyle="--", label="NetSolP Gate (0.30)")
-axes[1, 0].axhline(5.45, color="orange", linestyle="--", label="EvoEF2 Thermo Benchmark (~5.45)")
+axes[1, 0].axvline(0.30, color="red", linestyle="--", label="NetSolP Sanity Check Floor (0.30)")
+axes[1, 0].axhline(5.3735, color="orange", linestyle="--", label="PHL7 WT Thermo Boundary (5.374)")
+axes[1, 0].axhline(5.3100, color="steelblue", linestyle=":", label="Fast-PETase Meso Baseline (5.310)")
 axes[1, 0].set_title("EvoEF2 Stability Score vs. NetSolP Solubility")
 axes[1, 0].set_xlabel("NetSolP Solubility Score")
 axes[1, 0].set_ylabel("EvoEF2 Stability Score (-kcal/mol/res)")
-axes[1, 0].legend()
+axes[1, 0].legend(fontsize=8)
 
 # 4. Cleft Hydrophobic SASA vs Binding Affinity
 axes[1, 1].scatter(passers["cleft_hydrophobic_sasa"], passers["combined_affinity"], c=passers["stability_score"], cmap="plasma", alpha=0.85)

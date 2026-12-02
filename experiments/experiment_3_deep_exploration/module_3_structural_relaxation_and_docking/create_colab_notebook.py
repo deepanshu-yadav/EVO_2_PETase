@@ -1059,7 +1059,7 @@ if 'google.colab' in sys.modules:
     drive_out = pathlib.Path("/content/drive/MyDrive/evo_2_try/experiments/experiment_3_deep_exploration/outputs/module_3_results")
     drive_out.mkdir(parents=True, exist_ok=True)
     
-    for f in WORKSPACE.glob("*.tsv"):
+    for f in list(WORKSPACE.glob("*.tsv")) + list(WORKSPACE.glob("*.m8")):
         shutil.copy(f, drive_out / f.name)
     for z in pathlib.Path(".").glob("*.zip"):
         shutil.copy(z, drive_out / z.name)

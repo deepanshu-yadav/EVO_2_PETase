@@ -52,8 +52,8 @@ This standalone notebook runs the **6 canonical PETase / cutinase reference benc
 
 - **Combined Pipeline Stages:**
   - **Module 3:** Tier 1 Sequence Gate → ESMFold v1 3D Folding & pLDDT → OpenMM (`AMBER14SB` + `OBC2`) Backbone-Constrained Relaxation → Foldseek Alignment vs `6EQE` & `4EB0` → 3D Active-Site Geometry Audit → Flexible Smina Docking (`--flexres`) with `2-HE(MHET)` & `3PET` & Multi-Mode NAC / Bürgi-Dunitz Angle.
-  - **Module 4:** Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$ via FreeSASA / ShrakeRupley), Cleft Net Charge, Disulfide Topology Audit (`DS1`/`DS2` & C-terminal disulfide), Thermostability ($\\hat{T}_m$ via TemStaPro / 139-pool Ridge Calibrator + vs. experimental $T_m$), and *E. coli* Solubility Proxy.
-  - **Module 5:** Stage 1 Hard Binary Gate → Stage 2 Z-Score Composite Fitness (projected onto your generated cohort's $\\mu, \\sigma$ when available) → Head-to-Head Comparison Plots & Export.""")
+  - **Module 4:** Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$ via FreeSASA / ShrakeRupley), Cleft Net Charge, Disulfide Topology Audit (`DS1`/`DS2` & C-terminal disulfide), **EvoEF2** all-atom folding stability (`stability_score = -evoef2_per_res` in kcal/mol/res, reported directly without unvalidated linear $T_m$ conversion), and *E. coli* developability sanity check (**NetSolP-1.0** `>= 0.30` + **CamSol 3D**).
+  - **Module 5:** Stage 1 Hard Binary Gate → Stage 2 Z-Score Composite Fitness (projected onto your generated cohort's $\\mu, \\sigma$ when available) → Head-to-Head Comparison Plots, Goodhart's Law / Docking Diagnostics & Export.""")
 
 # ==============================================================================
 # Cell 1: Hardware, Drive & Workspace Setup
@@ -910,8 +910,8 @@ add_md("""## 10. Module 4: Interfacial Adsorption, Disulfide Topology, EvoEF2 St
 Computes the exact updated Module 4 biophysical characteristics for all 6 reference benchmarks:
 - **Component 4.1:** 3D Cleft Hydrophobic SASA ($A_{\\text{cleft\\_hp}}$ within $8\\text{ \\AA}$ of Ser $O\\gamma$) and local cleft net charge.
 - **Component 4.2:** Disulfide bond count (`SG-SG <= 3.0 A`), C-terminal disulfide, and active-site `DS1`/`DS2` topology.
-- **Component 4.3:** **EvoEF2** physics folding stability (`RepairStructure` + `ComputeStability` -> `stability_score = -evoef2_per_res`), retiring TemStaPro.
-- **Component 4.4:** **NetSolP-1.0** (`ESM12`, calibrated gate `>= 0.30`) + **CamSol 3D** diagnostic solubility.""")
+- **Component 4.3:** **EvoEF2** physics folding stability (`RepairStructure` + `ComputeStability` -> `stability_score = -evoef2_per_res` in kcal/mol/res), retiring TemStaPro and avoiding unvalidated linear $T_m$ conversions.
+- **Component 4.4:** **NetSolP-1.0** (`ESM12`, non-selective developability sanity check `>= 0.30`) + **CamSol 3D** diagnostic solubility.""")
 add_code("""from Bio import SeqIO
 from Bio.PDB.SASA import ShrakeRupley
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
@@ -1143,7 +1143,6 @@ for rec in BENCHMARK_RECORDS:
     camsol = compute_camsol_3d_proxy(seq, pdb_path)
 
     stab_score = evo["stability_score"]
-    pred_tm = round(float(np.clip(48.0 + (stab_score - 5.26) * 100.0, 32.0, 95.0)), 2) if not pd.isna(stab_score) else 50.0
     ns = netsolp_map.get(qid, {})
     if ns and not pd.isna(ns.get("sol")):
         sol_score = round(float(ns["sol"]), 4)
@@ -1159,7 +1158,7 @@ for rec in BENCHMARK_RECORDS:
     mod4_rows.append({
         "id": qid, "label": rec["label"], "clade": rec["clade"], "tm_exp": rec["tm_exp"],
         "length": int(feats["length"]), **cleft, **ds, **evo, **camsol,
-        "predicted_tm": pred_tm, "passed_tm65": pred_tm >= 65.0, "stability_source": "evoef2",
+        "predicted_tm": np.nan, "passed_tm65": bool(stab_score >= 5.3735) if not pd.isna(stab_score) else False, "stability_source": "evoef2",
         "solubility_score": sol_score, "netsolp_usability": sol_use, "passed_solubility_gate": sol_pass, "solubility_source": sol_src,
         "aliphatic_index": feats["aliphatic_index"], "gravy": feats["gravy"],
         "isoelectric_point": feats["isoelectric_point"], "instability_index": feats["instability_index"],
@@ -1167,7 +1166,7 @@ for rec in BENCHMARK_RECORDS:
 
 df_m4 = pd.DataFrame(mod4_rows)
 df_m4.to_csv(OUT_DIR / "benchmark_interfacial_and_stability_features.tsv", sep="\\t", index=False)
-print(df_m4[["id", "cleft_hydrophobic_sasa", "disulfide_count", "has_cterm_disulfide", "tm_exp", "stability_score", "predicted_tm", "solubility_score", "camsol_3d_proxy"]].to_string(index=False))""")
+print(df_m4[["id", "cleft_hydrophobic_sasa", "disulfide_count", "has_cterm_disulfide", "tm_exp", "evoef2_total", "stability_score", "solubility_score", "camsol_3d_proxy"]].to_string(index=False))""")
 
 # ==============================================================================
 # Cell 11: Module 5 - Stage 1 Gate, Stage 2 Z-Score & Cohort Comparison
@@ -1231,6 +1230,9 @@ z_cols = ["mean_plddt", "tm_ref", "neg_dg_bind", "combined_nac_score", stab_col,
 z_names = ["z_plddt", "z_tm_ref", "z_neg_dg", "z_nac", "z_tm_hat", "z_cleft_hp"]
 ref_df = gen_passers if (gen_passers is not None and all(c in gen_passers.columns for c in z_cols)) else df_bench
 
+if pd.to_numeric(ref_df["tm_ref"], errors="coerce").std(ddof=0) < 1e-12:
+    print("CRITICAL WARNING: reference cohort tm_ref has zero variance (missing foldseek_vs_references.m8 in Module 5) -> 0.20 * Z(TM_ref) is zeroed out!")
+
 for src_c, z_c in zip(z_cols, z_names):
     vals_ref = pd.to_numeric(ref_df[src_c], errors="coerce")
     mu, sd = vals_ref.mean(), vals_ref.std(ddof=0)
@@ -1249,7 +1251,7 @@ summary_cols = [
     "id", "label", "passed_stage1_gate", "fitness_score", "mean_plddt", "tm_ref",
     "2he_mhet_affinity", "2he_mhet_attack_dist", "passed_coarse_steric",
     "3pet_affinity", "3pet_attack_dist", "cleft_hydrophobic_sasa", "has_cterm_disulfide",
-    "tm_exp", "stability_score", "predicted_tm", "solubility_score"
+    "tm_exp", "evoef2_total", "stability_score", "solubility_score"
 ]
 print("\\n=== BENCHMARK MASTER TABLE (Modules 3 + 4 + 5) ===")
 print(df_bench[summary_cols].to_string(index=False))
@@ -1257,7 +1259,7 @@ print(df_bench[summary_cols].to_string(index=False))
 if gen_passers is not None:
     print("\\n=== HEAD-TO-HEAD: BENCHMARKS vs GENERATED COHORT ===")
     comp_rows = []
-    for metric in ["mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "combined_nac_score", "cleft_hydrophobic_sasa", "stability_score", "predicted_tm", "solubility_score", "fitness_score"]:
+    for metric in ["mean_plddt", "tm_ref", "combined_affinity", "min_attack_dist", "combined_nac_score", "cleft_hydrophobic_sasa", "stability_score", "solubility_score", "fitness_score"]:
         if metric in gen_passers.columns and metric in df_bench.columns:
             g_vals = pd.to_numeric(gen_passers[metric], errors="coerce").dropna()
             b_vals = pd.to_numeric(df_bench[metric], errors="coerce").dropna()
@@ -1270,7 +1272,12 @@ if gen_passers is not None:
             })
     df_comp = pd.DataFrame(comp_rows)
     df_comp.to_csv(OUT_DIR / "benchmark_vs_generated_comparison.tsv", sep="\\t", index=False)
-    print(df_comp.to_string(index=False))""")
+    print(df_comp.to_string(index=False))
+    print("\\n=== METHODOLOGICAL INTERPRETATION & GOODHART'S LAW DIAGNOSTIC ===")
+    print("1. Mesophilic ceiling: Generated cohort EvoEF2 stability sits in the mesophilic regime (compare vs Fast-PETase=5.310, PHL7=5.374, LCC=5.566).")
+    print("2. Disulfide blindness: EvoEF2 scores LCC-ICCG (5.544, Tm=94C) below WT LCC (5.566, Tm=71C) because empirical force fields miss D238C/S283C unfolded-state entropy.")
+    print("3. Docking/SASA Goodhart caveat: Z-score weights Smina affinity (0.20), NAC dist (0.15), and cleft SASA (0.10), where LCC-ICCG, IsPETase, and Fast-PETase score poorly under fast Smina parity.")
+    print("4. NetSolP-1.0 (>=0.30): Non-selective developability sanity check (100% match/exceed LCC-ICCG=0.3575 baseline).")""")
 
 # ==============================================================================
 # Cell 12: Visualization

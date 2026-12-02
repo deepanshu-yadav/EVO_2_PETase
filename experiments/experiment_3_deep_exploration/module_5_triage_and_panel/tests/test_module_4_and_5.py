@@ -265,10 +265,12 @@ class TestModules4And5(unittest.TestCase):
                 docking_tsv=dock_p,
                 seed=42,
             )
+            self.assertTrue(summary_m5["tm_ref_from_foldseek"])
+            self.assertGreater(summary_m5["tm_ref_std"], 0.0)
             self.assertEqual(summary_m5["total_candidates"], 140)
             self.assertEqual(summary_m5["panel_total"], 48)
             self.assertEqual(summary_m5["panel_arm_counts"], {
-                "A_thermostable_lead": 12,
+                "A_structural_lead": 12,
                 "B_deep_novelty": 12,
                 "C_ispetase_groove_rescue": 8,
                 "D_random_control": 6,
@@ -279,7 +281,7 @@ class TestModules4And5(unittest.TestCase):
             panel_df = pd.read_csv(tmp_dir / "wetlab_panel_exp3_48targets.tsv", sep="\t")
             # Zero duplicate IDs in Arms A-D, and zero incomplete/undocked targets
             ad_df = panel_df[panel_df["panel"].isin([
-                "A_thermostable_lead", "B_deep_novelty", "C_ispetase_groove_rescue", "D_random_control"
+                "A_structural_lead", "B_deep_novelty", "C_ispetase_groove_rescue", "D_random_control"
             ])]
             ad_ids = ad_df["id"].tolist()
             self.assertEqual(len(ad_ids), 38)
@@ -289,8 +291,8 @@ class TestModules4And5(unittest.TestCase):
 
             # Panel E knockouts differ from corresponding Panel A parents by exactly 1 S->A substitution
             pa_seqs = dict(zip(
-                panel_df[panel_df["panel"] == "A_thermostable_lead"]["id"],
-                panel_df[panel_df["panel"] == "A_thermostable_lead"]["sequence"],
+                panel_df[panel_df["panel"] == "A_structural_lead"]["id"],
+                panel_df[panel_df["panel"] == "A_structural_lead"]["sequence"],
             ))
             for _, ko_row in panel_df[panel_df["panel"] == "E_catalytic_ko_S_to_A"].iterrows():
                 parent_id = ko_row["id"].split("_KO_")[0]
@@ -313,7 +315,8 @@ class TestModules4And5(unittest.TestCase):
         )
         self.assertEqual(tm_iccg["stability_source"], "external_evoef2")
         self.assertAlmostEqual(tm_iccg["stability_score"], 5.5437, places=4)
-        self.assertGreater(tm_iccg["predicted_tm"], 70.0)
+        self.assertTrue(pd.isna(tm_iccg["predicted_tm"]))
+        self.assertTrue(tm_iccg["passed_tm65"])
 
         # NetSolP-1.0 gate >= 0.30 passes 003_LCC_ICCG (0.3575) while rejecting genuinely insoluble (0.25)
         sol_iccg = predict_ecoli_solubility(
@@ -370,6 +373,42 @@ class TestModules4And5(unittest.TestCase):
                     triad_tsv=bad_triad,
                 )
             self.assertIn("0 overlapping IDs", str(ctx.exception))
+
+    def test_07_require_foldseek_raises_when_missing(self):
+        """require_foldseek=True raises FileNotFoundError instead of falling back to tm_ref=0.85."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = pathlib.Path(tmp)
+            mod4_tsv = tmp_dir / "mod4.tsv"
+            with open(self.fasta_path, "r", encoding="utf-8") as fh:
+                seqs = list(SeqIO.parse(fh, "fasta"))
+            pd.DataFrame([
+                {
+                    "id": rec.id,
+                    "length": len(rec.seq),
+                    "cleft_hydrophobic_sasa": 350.0,
+                    "cleft_hp_res_count": 4,
+                    "net_charge_cleft": 1.0,
+                    "disulfide_count": 2,
+                    "has_cterm_disulfide": True,
+                    "stability_score": 5.1,
+                    "predicted_tm": float("nan"),
+                    "solubility_score": 0.52,
+                    "passed_solubility_gate": True,
+                }
+                for rec in seqs
+            ]).to_csv(mod4_tsv, sep="\t", index=False)
+
+            with self.assertRaises(FileNotFoundError):
+                run_module_5(
+                    fasta_path=self.fasta_path,
+                    reranked_tsv=self.reranked_tsv,
+                    grid_tsv=self.grid_tsv,
+                    mod4_features_tsv=mod4_tsv,
+                    pool_fasta=self.pool_fasta,
+                    out_dir=tmp_dir,
+                    foldseek_m8=None,
+                    require_foldseek=True,
+                )
 
 
 if __name__ == "__main__":

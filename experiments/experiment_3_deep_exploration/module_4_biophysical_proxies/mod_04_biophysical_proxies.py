@@ -219,13 +219,14 @@ def run_module_4(
     out_tsv = out_dir / "interfacial_and_stability_features.tsv"
     df_out.to_csv(out_tsv, sep="\t", index=False)
 
+    mean_pred_tm = round(float(df_out["predicted_tm"].mean()), 2) if df_out["predicted_tm"].notna().any() else None
     summary = {
         "total_evaluated": len(df_out),
         "passed_tm65_count": int(df_out["passed_tm65"].sum()),
         "passed_solubility_gate_count": int(df_out["passed_solubility_gate"].sum()),
         "cterm_disulfide_count": int(df_out["has_cterm_disulfide"].sum()),
         "mean_stability_score": round(float(df_out["stability_score"].mean()), 4),
-        "mean_predicted_tm": round(float(df_out["predicted_tm"].mean()), 2),
+        "mean_predicted_tm": mean_pred_tm,
         "mean_solubility_score": round(float(df_out["solubility_score"].mean()), 4),
         "mean_cleft_hydrophobic_sasa": round(float(df_out["cleft_hydrophobic_sasa"].mean()), 2),
         "sasa_methods": df_out["cleft_sasa_method"].value_counts().to_dict(),
@@ -239,8 +240,9 @@ def run_module_4(
     print(f"\nModule 4 Summary ({len(df_out)} designs):")
     print(f"  Mean Cleft Hydrophobic SASA (A_cleft_hp): {summary['mean_cleft_hydrophobic_sasa']:.1f} A^2")
     print(f"  Intact C-Terminal Disulfide:              {summary['cterm_disulfide_count']} / {len(df_out)}")
-    print(f"  Mean Stability Score (-EvoEF2/res):       {summary['mean_stability_score']:.4f} (pred Tm mean {summary['mean_predicted_tm']:.1f} C)")
-    print(f"  Soluble Expression Gate Passed:           {summary['passed_solubility_gate_count']} / {len(df_out)} (mean {summary['mean_solubility_score']:.3f})")
+    tm_note = f" (Ridge fallback Tm mean {mean_pred_tm:.1f} C)" if mean_pred_tm is not None else " kcal/mol/res"
+    print(f"  Mean Stability Score (-EvoEF2/res):       {summary['mean_stability_score']:.4f}{tm_note}")
+    print(f"  NetSolP Developability Check (>= 0.30):   {summary['passed_solubility_gate_count']} / {len(df_out)} (mean {summary['mean_solubility_score']:.3f})")
     print(f"  Saved: {out_tsv}")
     return df_out
 

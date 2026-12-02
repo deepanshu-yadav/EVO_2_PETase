@@ -3,19 +3,21 @@
 
 Implements:
 1. Stage 1 (Hard Binary Plausibility Gate):
-     (pLDDT >= 80.0) & (SeqTriad_Ser_Asp_His == True) & (241 <= L <= 306) & (Solubility >= 0.45)
+     (pLDDT >= 80.0) & (SeqTriad_Ser_Asp_His == True) & (241 <= L <= 306) & (NetSolP >= 0.30 sanity check)
+     & (active_site_complete == True) & (combined_affinity < 0)
 2. Stage 2 (Continuous Z-Score Composite Ranking across Gate-Passers):
-     Fitness = 0.25*Z(pLDDT) + 0.20*Z(TM_ref) + 0.20*Z(-dG_bind) + 0.15*Z(NAC) + 0.10*Z(Tm_hat) + 0.10*Z(A_cleft_hp)
+     Fitness = 0.25*Z(pLDDT) + 0.20*Z(TM_ref) + 0.20*Z(-dG_bind) + 0.15*Z(NAC) + 0.10*Z(Stability_EvoEF2) + 0.10*Z(A_cleft_hp)
 3. Controlled 48-Target Wet-Lab Panel (Panels A-F):
-     - Panel A (12): Thermostable Structural Leads (Tm >= 70 C, intact triad, d_attack <= 3.5 A priority)
+     - Panel A (12): Top Structural & Functional Leads (EvoEF2 >= PHL7 priority, else top fitness + d_attack <= 4.0 A)
      - Panel B (12): Deep Sequence Novelty (farthest-point clustering, 50%-65% identity priority)
-     - Panel C (8):  IsPETase Groove Rescues (Trp159 groove + thermophilic core packing)
+     - Panel C (8):  IsPETase Groove Rescues (Trp159 groove + highest EvoEF2 packing)
      - Panel D (6):  Random Gate-Passers (in silico null control)
      - Panel E (4):  Catalytic Ser -> Ala Knockouts of top 4 Panel A leads
      - Panel F (6):  Natural & Engineered Reference Standards (LCC, ICCG, PHL7, TfCut2, IsPETase, Fast-PETase)
 """
 import pathlib
 import re
+import warnings
 from typing import Dict, List, Optional, Tuple, Any
 
 import numpy as np
@@ -306,9 +308,25 @@ def compute_zscore_fitness(df_gated: pd.DataFrame) -> pd.DataFrame:
         | _as_bool_series(out.get("3pet_is_nac", pd.Series(False, index=out.index)))
     )
 
-    if "tm_ref" not in out.columns:
+    if "tm_ref" not in out.columns or pd.to_numeric(out["tm_ref"], errors="coerce").dropna().empty:
+        warnings.warn(
+            "tm_ref missing from input dataframe; falling back to constant 0.85 which zeroes out 0.20 * Z(TM_ref)!",
+            RuntimeWarning,
+            stacklevel=2,
+        )
         out["tm_ref"] = 0.85
-    out["tm_ref"] = pd.to_numeric(out["tm_ref"], errors="coerce").fillna(out["tm_ref"].median() if out["tm_ref"].notna().any() else 0.85)
+    else:
+        out["tm_ref"] = pd.to_numeric(out["tm_ref"], errors="coerce")
+        if out.loc[pass_mask, "tm_ref"].notna().any():
+            out["tm_ref"] = out["tm_ref"].fillna(out.loc[pass_mask, "tm_ref"].median())
+        else:
+            out["tm_ref"] = out["tm_ref"].fillna(out["tm_ref"].median() if out["tm_ref"].notna().any() else 0.85)
+        if pass_mask.sum() > 1 and float(out.loc[pass_mask, "tm_ref"].std(ddof=0)) < 1e-12:
+            warnings.warn(
+                "tm_ref has zero variance across Stage-1 passers; 0.20 * Z(TM_ref) will evaluate to 0.0!",
+                RuntimeWarning,
+                stacklevel=2,
+            )
 
     for z_col in ["z_plddt", "z_tm_ref", "z_neg_dg", "z_nac", "z_tm_hat", "z_cleft_hp", "fitness_score"]:
         out[z_col] = np.nan
@@ -409,13 +427,13 @@ def assemble_wetlab_panel_48(
     taken_ids = set()
     panel_rows: List[Dict[str, Any]] = []
 
-    # --- Panel A (12): Thermostable Structural Leads (Coarse d_attack <= 4.0 A + EvoEF2 stability) ---
+    # --- Panel A (12): Top Structural & Functional Leads (PHL7 EvoEF2 benchmark priority, else top fitness + d<=4.0 A) ---
     stab_vals = pd.to_numeric(passers["stability_score"], errors="coerce")
     has_evoef2 = stab_vals.notna().any()
-    high_stab = (stab_vals >= 5.45) if has_evoef2 else (passers["predicted_tm"] >= 65.0)
+    high_stab = (stab_vals >= 5.3735) if has_evoef2 else (passers["predicted_tm"] >= 65.0)
     pa_tiers = [
-        (passers["triad_intact"] & high_stab & (passers["min_attack_dist"] <= 3.5), "High stability + triad + d<=3.5A"),
-        (passers["triad_intact"] & high_stab & (passers["min_attack_dist"] <= 4.0), "High stability + triad + coarse d<=4.0A"),
+        (passers["triad_intact"] & high_stab & (passers["min_attack_dist"] <= 3.5), "High EvoEF2 (>=PHL7) + triad + d<=3.5A"),
+        (passers["triad_intact"] & high_stab & (passers["min_attack_dist"] <= 4.0), "High EvoEF2 (>=PHL7) + triad + coarse d<=4.0A"),
         (passers["triad_intact"] & (passers["min_attack_dist"] <= 4.0), "Top fitness + coarse d<=4.0A"),
         (pd.Series(True, index=passers.index), "Top fitness Stage-1 passer fallback"),
     ]
@@ -428,7 +446,7 @@ def assemble_wetlab_panel_48(
             if len(panel_a_rows) >= 12:
                 break
             taken_ids.add(r["id"])
-            entry = _to_panel_entry("A_thermostable_lead", r, note=note)
+            entry = _to_panel_entry("A_structural_lead", r, note=note)
             panel_a_rows.append(entry)
     panel_rows.extend(panel_a_rows)
 
@@ -464,13 +482,15 @@ def assemble_wetlab_panel_48(
         note = "FPS novelty (50-65% PID)" if in_band else f"FPS novelty (closest available PID={r['max_pid']:.1f}%)"
         panel_rows.append(_to_panel_entry("B_deep_novelty", r, note=note))
 
-    # --- Panel C (8): IsPETase Groove Rescues (Trp159 groove + thermophilic core packing) ---
+    # --- Panel C (8): IsPETase Groove Rescues (Trp159 groove + highest EvoEF2 packing) ---
     rem_c = passers[~passers["id"].isin(taken_ids)].copy()
+    rem_c_stab = pd.to_numeric(rem_c["stability_score"], errors="coerce")
+    c_high_stab = (rem_c_stab >= 5.31) if rem_c_stab.notna().any() else (rem_c["predicted_tm"] >= 65.0)
     pc_tiers = [
-        (rem_c["has_groove_w159"] & rem_c["triad_intact"] & (rem_c["predicted_tm"] >= 65.0), "Trp159 groove + Tm>=65C"),
+        (rem_c["has_groove_w159"] & rem_c["triad_intact"] & c_high_stab, "Trp159 groove + EvoEF2>=Fast-PETase"),
         (rem_c["has_groove_w159"] & rem_c["triad_intact"], "Trp159 groove + triad"),
         (rem_c["has_groove_w159"], "Trp159 groove"),
-        (rem_c["triad_intact"], "Thermophilic core packing fallback"),
+        (rem_c["triad_intact"], "Core packing fallback"),
     ]
     panel_c_count = 0
     for cond, note in pc_tiers:

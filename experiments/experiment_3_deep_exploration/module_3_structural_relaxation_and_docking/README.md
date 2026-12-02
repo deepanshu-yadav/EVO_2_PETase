@@ -35,6 +35,7 @@ module_3_structural_relaxation_and_docking/
     ├── relaxation_results.tsv                            # OpenMM AMBER14SB backbone RMSD report (n = 139)
     ├── catalytic_triad_geometry_report.tsv               # 3D triad, oxyanion hole & groove audit (n = 139)
     ├── disulfide_topology_report.tsv                     # Cysteine pair & C-terminal disulfide audit (n = 139)
+    ├── foldseek_vs_references.m8                         # Foldseek TM-score alignment vs 6EQE & 4EB0 (n = 139; synced to Drive)
     ├── smina_flexible_docking_results.tsv                # 2-HE(MHET) & gated 3PET docking metrics (n = 129)
     └── module_3_biophysical_summary.png                  # Multi-panel biophysical summary figure
 ```

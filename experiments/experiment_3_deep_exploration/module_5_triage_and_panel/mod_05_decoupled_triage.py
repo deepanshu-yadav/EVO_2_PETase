@@ -50,6 +50,7 @@ def run_module_5(
     foldseek_m8: Optional[pathlib.Path] = None,
     docking_tsv: Optional[pathlib.Path] = None,
     seed: int = 42,
+    require_foldseek: bool = False,
 ) -> dict:
     """Execute Module 5 decoupled triage and 48-target panel assembly."""
     if fasta_path is None or not fasta_path.exists():
@@ -130,6 +131,14 @@ def run_module_5(
     if not df_fs.empty:
         _assert_id_overlap(df_fs["id"], "Foldseek M8", foldseek_m8)
         df = df.merge(df_fs, on="id", how="left")
+    else:
+        msg = (
+            f"Foldseek M8 ({foldseek_m8}) was not provided or is empty; "
+            "tm_ref will default to 0.850 (std=0.0), zeroing out 0.20 * Z(TM_ref)!"
+        )
+        if require_foldseek:
+            raise FileNotFoundError(msg)
+        print(f"  [WARNING] {msg}")
 
     if docking_tsv and docking_tsv.exists():
         df_dk = pd.read_csv(docking_tsv, sep="\t")
@@ -148,7 +157,7 @@ def run_module_5(
         ("gate_plddt80", "pLDDT >= 80"),
         ("gate_seq_triad", "Seq triad intact"),
         ("gate_length", "Length 241-306 aa"),
-        ("gate_solubility", "Solubility gate"),
+        ("gate_solubility", "Solubility sanity check"),
         ("gate_active_site", "3D active site complete"),
         ("gate_docking_valid", "Combined affinity < 0"),
     ]
@@ -184,7 +193,7 @@ def run_module_5(
             f"  #{int(r['rank']):>2} {r['id']:<26} "
             f"Fitness={r['fitness_score']:+.3f} | pLDDT={r['mean_plddt']:.1f} | "
             f"TM={r['tm_ref']:.3f} | Aff={r['combined_affinity']:.2f} | "
-            f"Tm_hat={r['predicted_tm']:.1f}C | Sol={r['solubility_score']:.3f}"
+            f"EvoEF2={r['stability_score']:.4f} | Sol={r['solubility_score']:.3f}"
         )
 
     # Controlled 48-Target Wet-Lab Panel (Panels A-F)
@@ -202,10 +211,14 @@ def run_module_5(
     for arm, cnt in arm_counts.items():
         print(f"  {arm:<28}: {cnt}")
 
+    pass_tm = pd.to_numeric(df_ranked.loc[df_ranked["passed_stage1_gate"], "tm_ref"], errors="coerce")
+    tm_ref_std = round(float(pass_tm.std(ddof=0)), 6) if not pass_tm.dropna().empty else 0.0
     summary = {
         "total_candidates": len(df_ranked),
         "stage1_passed": n_pass,
         "stage1_eliminated": n_fail,
+        "tm_ref_from_foldseek": not df_fs.empty,
+        "tm_ref_std": tm_ref_std,
         "panel_total": len(df_panel),
         "panel_arm_counts": arm_counts,
         "top5_ids": top_preview["id"].head(5).tolist(),
@@ -233,6 +246,7 @@ def main():
     parser.add_argument("--docking_tsv", type=pathlib.Path, default=None)
     parser.add_argument("--out_dir", type=pathlib.Path, default=EXP3_DIR / "outputs")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--require_foldseek", action="store_true", help="Raise if foldseek_vs_references.m8 is missing/empty")
     args = parser.parse_args()
 
     run_module_5(
@@ -247,6 +261,7 @@ def main():
         foldseek_m8=args.foldseek_m8,
         docking_tsv=args.docking_tsv,
         seed=args.seed,
+        require_foldseek=args.require_foldseek,
     )
 
 

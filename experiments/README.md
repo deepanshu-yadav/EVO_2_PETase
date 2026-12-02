@@ -43,7 +43,7 @@ flowchart TD
         V5 --> M12["Modules 1–2: Stratified 70%-Cluster Prompts<br/>Temperature Sweeps & Contrastive ΔLL (140 Designs)"]
         M12 --> M3["Module 3: ESMFold (139/140 pLDDT>=80) → OpenMM (0.1162 Å)<br/>Pocket Audit (129/139) → Flexible Smina 2-HE & 3PET"]
         M3 --> M45["Modules 4–5: Cleft SASA, Disulfides, EvoEF2 & NetSolP-1.0<br/>6-Gate Stage-1 (127/140) → Z-Score → 48-Target Panel"]
-        M45 --> M6["Module 6: Head-to-Head vs 6 Reference PETases<br/>(Generated Top-10 Fitness 0.766 > Benchmark Best 0.733)"]
+        M45 --> M6["Module 6: Head-to-Head vs 6 Reference PETases<br/>(Mesophilic Ceiling & Smina Goodhart Diagnostics)"]
     end
 ```
 
@@ -89,9 +89,9 @@ flowchart TD
 - **Focus:** Eliminating rigid-docking rotamer clashes, taxonomic/thermal skew, score compression, and proxy saturation via a 6-module biophysical pipeline across `140` novel Evo 2 designs and `6` gold-standard PETase references.
 - **Key Updated Outcomes (Modules 3, 4+5 & 6):**
   - **Module 3:** `139 / 140` (`99.3%`) folded with `pLDDT >= 80.0` (mean `90.537`), `139 / 139` minimized cleanly via OpenMM AMBER14SB (`0.1162 Å` mean backbone RMSD), `129 / 139` complete pockets entered flexible Smina docking (`2-HE(MHET)` mean `-5.149 kcal/mol`; `70` gated to `3PET` mean `-5.459 kcal/mol`).
-  - **Module 4 (EvoEF2 + NetSolP-1.0 + CamSol 3D):** Replaced TemStaPro and heuristic solubility with **EvoEF2** (`stability_score` mean `5.037`, range `4.258–5.618`; calibrated `predicted_tm` mean `37.51°C`, max `83.79°C`), **NetSolP-1.0 (`ESM12`)** (`140 / 140 >= 0.30` calibrated gate, mean `0.516`, usability `0.411`), **CamSol 3D** (mean `0.705`), `cleft_hydrophobic_sasa` (mean `378.89 Å²`), and `130 / 140` C-terminal disulfides.
-  - **Module 5 (6-Gate Triage & 48-Target Panel):** `127 / 140` (`90.7%`) passed all 6 binary gates (`active_site_complete` and `combined_affinity < 0` strictly enforced); top design **`petase_n064_T0.8_seq_38`** achieved `fitness_score = +1.0426`, and the top 5 designs (`+1.0426` to `+0.7423`) all exceed the best Module 6 reference (`003_LCC`, `+0.7333`). Assembled `wetlab_panel_exp3_48targets.tsv` / `.faa` (`12` A + `12` B + `8` C + `6` D + `4` E + `6` F).
-  - **Module 6 (Gold-Standard Benchmarking):** Evaluated `003_LCC`, `002_TfCut2`, `004_PHL7`, `001_IsPETase_FastPETase`, `003_LCC_ICCG`, and `001_IsPETase` through the identical Modules 3–5 pipeline. Generated top-10 mean fitness (`0.766`) beats both benchmark mean (`0.304`) and benchmark best (`0.733`), as well as binding affinity (`-5.950` vs `-5.487`), attack distance (`3.208` vs `3.340 Å`), cleft hydrophobic SASA (`478.19` vs `367.52 Å²`), and NetSolP solubility (`0.627` vs `0.504`).
+  - **Module 4 (EvoEF2 + NetSolP-1.0 + CamSol 3D):** Replaced TemStaPro and heuristic solubility with raw **EvoEF2** `-energy/res` (`stability_score` mean `5.037 kcal/mol/res`, top-10 mean `5.322`, right around `Fast-PETase = 5.310` and below `WT LCC = 5.566`—an honest mesophilic stability ceiling; unvalidated linear `predicted_tm` removed, and `EvoEF2` notes disulfide entropic blindness on `LCC-ICCG`), **NetSolP-1.0 (`ESM12`)** (`140 / 140 >= 0.30` developability sanity check matching/exceeding `LCC-ICCG = 0.3575`, mean `0.516`), **CamSol 3D** (mean `0.705`), `cleft_hydrophobic_sasa` (mean `378.89 Å²`), and `130 / 140` C-terminal disulfides.
+  - **Module 5 (6-Gate Triage & 48-Target Panel):** `127 / 140` (`90.7%`) passed all 6 binary gates (`active_site_complete` and `combined_affinity < 0` strictly enforced); top internal heuristic Z-score **`petase_n064_T0.8_seq_38`** reached `+1.0426` (*caveat:* in the pre-rerun TSVs, `tm_ref = 0.850` defaulted due to missing `foldseek_vs_references.m8`, zeroing `0.20 * Z(TM_ref)`; patched Colab notebooks now require/generate `.m8` and rename Panel A to `A_structural_lead`). Assembled `wetlab_panel_exp3_48targets.tsv` / `.faa` (`12` A + `12` B + `8` C + `6` D + `4` E + `6` F).
+  - **Module 6 (Gold-Standard Benchmarking):** Evaluated `003_LCC`, `002_TfCut2`, `004_PHL7`, `001_IsPETase_FastPETase`, `003_LCC_ICCG`, and `001_IsPETase` through the identical Modules 3–5 pipeline. Exposes Goodhart's Law on Smina/cleft-SASA Z-scoring (`003_LCC_ICCG` ranks `5th / 6` at `+0.0205` and `IsPETase`/`Fast-PETase` fail the `2-HE` coarse steric gate), confirming Z-scores are internal triage heuristics rather than benchmarks of catalytic superiority.
 
 ---
 
@@ -102,7 +102,7 @@ flowchart TD
 | **Input Sequences** | 3 databases (PANDA, PAZy, PlasticDB) | 139 non-redundant mature PETases | 71 novel de novo designs | 140 stratified-sweep designs + 6 ref standards |
 | **Primary Method** | Homology gating & CodonTransformer | Evo 2 (7B) in-context autoregression | ESMFold + Foldseek + Alignment Audit + Native Smina | OpenMM + Flexible Dual-Ligand Smina + EvoEF2 + NetSolP-1.0 + 6-Gate Z-Score |
 | **Output Library** | `petase_pool.fasta` & `petase_codons.json` | 71 novel designs (`designs_71_novel.faa`) | Ranked Table (70 docked PDBQTs) & v2 Panel | 127 Stage-1 Passers, 48-Target Panel (`wetlab_panel_exp3_48targets.tsv`) & Module 6 Benchmark |
-| **Key Metric** | Identity $\le 90\%$, Coverage $\ge 70\%$ | Yield vs context depth ($0\% \rightarrow 65\%$) | 66 Intact Triads (94.3%), Mean $\Delta G = -6.19\text{ kcal/mol}$ | 139/140 Folded, Top-10 Fitness `0.766` > Benchmark Best `0.733` (`003_LCC`) |
+| **Key Metric** | Identity $\le 90\%$, Coverage $\ge 70\%$ | Yield vs context depth ($0\% \rightarrow 65\%$) | 66 Intact Triads (94.3%), Mean $\Delta G = -6.19\text{ kcal/mol}$ | 139/140 Folded, 127 Stage-1 Passers, Mesophilic EvoEF2 Ceiling (`5.037`) & 48-Target Panel |
 | **Status** | Completed | Completed | Completed & Validated | Completed & Benchmarked |
 
 ---

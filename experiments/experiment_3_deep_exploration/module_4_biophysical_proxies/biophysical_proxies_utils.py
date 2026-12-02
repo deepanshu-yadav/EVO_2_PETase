@@ -597,22 +597,33 @@ def predict_thermostability(
         # Calibrated fallback scaled into typical EvoEF2 (-energy/res) range (~5.1 - 5.7) when EvoEF2 is unavailable
         stab_score = round(5.15 + 0.011 * (ridge_tm - 45.0), 4)
 
-    # Keep predicted_tm populated linearly from EvoEF2 when available (anchored to 6-benchmark fit: ~5.26 -> 48C, ~5.56 -> 78C)
+    # Do NOT convert EvoEF2 (-energy/res) into an ad-hoc linear predicted_tm (°C):
+    # empirical all-atom force fields score local enthalpic packing (and miss covalent disulfide
+    # unfolded-state entropic stabilization, e.g. LCC-ICCG vs WT LCC), so report raw stability_score
+    # (-energy/res in kcal/mol/res) directly rather than an unvalidated 2-point °C fit.
     if source in {"evoef2", "external_evoef2"}:
-        final_tm = float(np.clip(48.0 + (stab_score - 5.26) * 100.0, 32.0, 95.0))
-    else:
-        final_tm = ridge_tm
+        return {
+            "evoef2_total": round(evo_tot, 2) if not math.isnan(evo_tot) else np.nan,
+            "evoef2_per_res": round(evo_per_res, 4) if not math.isnan(evo_per_res) else np.nan,
+            "stability_score": round(stab_score, 4),
+            "stability_source": source,
+            "predicted_tm": np.nan,
+            "temstapro_tm65_prob": np.nan,
+            # PHL7 WT EvoEF2 boundary (~5.3735 kcal/mol/res) separates thermophilic cutinases from mesophiles
+            "passed_tm65": bool(stab_score >= 5.3735),
+            "tm_source": source,
+        }
 
-    prob_65 = float(1.0 / (1.0 + math.exp(-(final_tm - 65.0) / 4.5)))
+    prob_65 = float(1.0 / (1.0 + math.exp(-(ridge_tm - 65.0) / 4.5)))
 
     return {
-        "evoef2_total": round(evo_tot, 2) if not math.isnan(evo_tot) else np.nan,
-        "evoef2_per_res": round(evo_per_res, 4) if not math.isnan(evo_per_res) else np.nan,
+        "evoef2_total": np.nan,
+        "evoef2_per_res": np.nan,
         "stability_score": round(stab_score, 4),
         "stability_source": source,
-        "predicted_tm": round(final_tm, 2),
+        "predicted_tm": round(ridge_tm, 2),
         "temstapro_tm65_prob": round(prob_65, 4),
-        "passed_tm65": final_tm >= 65.0,
+        "passed_tm65": ridge_tm >= 65.0,
         "tm_source": source,
     }
 
@@ -669,11 +680,11 @@ def predict_ecoli_solubility(
     external_usability: Optional[float] = None,
     pdb_path: Optional[pathlib.Path] = None,
 ) -> Dict[str, Any]:
-    """Predict E. coli soluble expression score using NetSolP-1.0 (gate >= 0.30) + CamSol 3D diagnostic.
+    """Predict E. coli soluble expression score using NetSolP-1.0 (>= 0.30 sanity check) + CamSol 3D diagnostic.
 
-    When NetSolP predictions are supplied via external_solubility, uses the 6-benchmark-calibrated
-    gate >= 0.30 (since LCC-ICCG = 0.3575 and LCC = 0.3993). Falls back to biophysical proxy (>= 0.45)
-    only when NetSolP is not provided.
+    When NetSolP predictions are supplied via external_solubility, applies a non-selective developability
+    sanity-check floor >= 0.30 (calibrated below LCC-ICCG = 0.3575; 100% of generated designs meet/exceed
+    this baseline). Falls back to biophysical proxy (>= 0.45) only when NetSolP is not provided.
     """
     camsol = compute_camsol_3d_proxy(sequence, pdb_path=pdb_path)
 
