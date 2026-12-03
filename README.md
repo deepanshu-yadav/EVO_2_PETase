@@ -83,7 +83,7 @@ flowchart TD
         N --> O["Modules 1–2: Thermally Stratified 70%-Cluster Prompts<br/>Temperature Sweeps & Contrastive ΔLL Reranking (140 Designs)"]
         O --> P["Module 3: ESMFold (139/140 pLDDT>=80) → OpenMM Relaxation (0.1162 Å)<br/>3D Pocket Audit (129/139) → Flexible Smina 2-HE(MHET) & 3PET Docking"]
         P --> Q["Modules 4–5: Cleft SASA, Disulfides, EvoEF2 & NetSolP-1.0<br/>6-Gate Stage-1 (127/140) → Z-Score Ranking → 48-Target Wet-Lab Panel"]
-        Q --> R["Module 6: Head-to-Head Benchmarking vs 6 Reference PETases<br/>(Mesophilic EvoEF2 Ceiling & Goodhart Diagnostics)"]
+        Q --> R["Module 6: Head-to-Head Benchmarking vs 6 Reference PETases<br/>(Benchmark Best 1.279 > Gen Top-10 0.849; Mesophilic Ceiling)"]
     end
 ```
 
@@ -97,38 +97,38 @@ Experiment 3 upgrades the pipeline with **OpenMM AMBER14SB local relaxation**, *
 - **Physical Side-Chain Relaxation Without Fold Drift:** `139 / 140` (`99.3%`) folded above `pLDDT >= 80.0` (mean `90.537`, max `96.030`), and `139 / 139` (`100%`) relaxed cleanly with OpenMM at `0.1162 Å` mean backbone RMSD (`0.095–0.163 Å`), eliminating rigid-rotamer clashes while preserving backbone topology.
 - **Pocket-Completeness Separation & Strict 6-Gate Stage-1 Triage:** Module 3 audits the 3D active site (`catalytic_triad_geometry_report.tsv`: `134` 3D triads intact, `129` complete pockets) before Smina docking, and Module 5 strictly enforces all **6 binary gates** (`pLDDT >= 80`, `seq_triad`, `241 <= L <= 306`, `NetSolP >= 0.30` developability sanity check, `active_site_complete`, `combined_affinity < 0`), retaining **`127 / 140` (`90.7%`)** clean passers (`13` dropped, including `petase_n032_T0.8_seq_37` for missing `Trp159`/`Trp185` and `2` borderline `His–Asp` shifts at `3.25 Å` / `3.36 Å`).
 - **Benchmark-Calibrated NAC & Dual-Ligand Interpretation:** Across `129` docked designs, `22 / 129` reached `d_attack <= 3.5 Å` on `2-HE(MHET)` (mean affinity `-5.149 kcal/mol`) and `24 / 70` gated runs reached `d_attack <= 3.5 Å` on `3PET` (mean affinity `-5.459 kcal/mol`, best `-7.081`). In Module 6, **`4 / 6` reference benchmarks pass the coarse steric approach gate (`2.2 <= d_attack <= 4.0 Å`) while `0 / 6` satisfy the simultaneous Bürgi-Dunitz angle window `[95°, 115°]`**—confirming why `passed_coarse_steric` (`100 / 127` generated passers), `min_attack_dist`, and `combined_nac_score` are the operative approach metrics.
-- **EvoEF2 Stability (Raw `-energy/res`), Mesophilic Ceiling & NetSolP-1.0 Sanity Check (Modules 4 & 5):** Raw `EvoEF2` evaluates `139 / 140` relaxed structures cleanly separating thermophilic cutinases (`003_LCC = 5.5663`, `003_LCC_ICCG = 5.5437`, `002_TfCut2 = 5.4663`, `004_PHL7 = 5.3735` kcal/mol/res) from mesophilic scaffolds (`Fast-PETase = 5.3100`, `IsPETase = 5.2629`)—replacing TemStaPro without an unvalidated linear `predicted_tm` conversion. The generated cohort averages `5.037` (top-10 mean `5.322`, `#1` design `5.3458 < PHL7`), showing **Evo 2 ICL alone hits a predominantly mesophilic stability ceiling** (and noting `EvoEF2` is blind to covalent disulfide unfolded-state entropy in `LCC-ICCG`). `NetSolP-1.0 (ESM12)` serves as a non-selective **developability sanity check** (`140 / 140` match or exceed `LCC-ICCG = 0.3575`; mean `0.516`, usability `0.411`; companion `camsol_3d_proxy` mean `0.705`). The final `48`-target panel (`wetlab_panel_exp3_48targets.tsv`) spans **Panel A (`A_structural_lead`)** top-fitness coarse-steric leads (`12`, `fitness` `+0.5595` to `+1.0426`), **Panel B** deep novelty `55.2%–64.3%` PID (`12`), **Panel C** *Is*PETase `Trp159` groove rescues (`8`), **Panel D** random gate-passer controls (`6`), **Panel E** `Ser -> Ala` knockouts of the top 4 Panel A leads (`4`), and **Panel F** reference benchmarks (`6`). *(Note: current uploaded Module 5/6 TSVs reflect `tm_ref = 0.850` constant fallback and await Colab re-run with `foldseek_vs_references.m8`.)*
+- **EvoEF2 Stability, Foldseek `tm_ref` & NetSolP-1.0 Sanity Check (Modules 4 & 5):** Raw `EvoEF2` evaluates `139 / 140` relaxed structures cleanly separating thermophilic cutinases (`003_LCC = 5.5663`, `003_LCC_ICCG = 5.5437`, `002_TfCut2 = 5.4663`, `004_PHL7 = 5.3735` kcal/mol/res) from mesophilic scaffolds (`Fast-PETase = 5.3100`, `IsPETase = 5.2629`)—without an unvalidated linear `predicted_tm` conversion. The generated cohort averages `5.037` (top-10 by fitness `5.076`; top-10 by stability `5.322`; `#1` design `5.3458 < PHL7`), showing **Evo 2 ICL alone hits a predominantly mesophilic stability ceiling** (and noting `EvoEF2` is blind to covalent disulfide unfolded-state entropy in `LCC-ICCG`). Restoring `foldseek_vs_references.m8` gives passer `tm_ref = 0.9633 ± 0.0119` (`0.8838–0.9831`), so top benchmark **`003_LCC` (`+1.2792`) outscores all 127 generated designs** (`#1` `petase_n064_T0.8_seq_38 = +1.2041`). `NetSolP-1.0 (ESM12)` serves as a non-selective **developability sanity check** (`140 / 140` match or exceed `LCC-ICCG = 0.3575`; mean `0.516`, usability `0.411`; companion `camsol_3d_proxy` mean `0.705`). The `48`-target panel (`wetlab_panel_exp3_48targets.tsv`) spans **Panel A (`A_structural_lead`)** top-fitness coarse-steric leads (`12`, `fitness` `+0.6056` to `+1.2041`, mean `+0.8090`), **Panel B** deep novelty `55.2%–64.3%` PID (`12`), **Panel C** *Is*PETase `Trp159` groove rescues (`8`), **Panel D** random gate-passer controls (`6`), **Panel E** `Ser -> Ala` knockouts of the top 4 Panel A leads (`4`), and **Panel F** reference benchmarks (`6`).
 
-### Top 10 Ranked Experiment 3 Candidates (Modules 3–5, Pre-Rerun Heuristic Table)
+### Top 10 Ranked Experiment 3 Candidates (Modules 3–5, With Foldseek `tm_ref`)
 
-| Rank | Candidate ID | Context $n$ / $T$ | ESMFold pLDDT | Max %ID | Ser–His / His–Asp ($\text{\AA}$) | Min Attack Dist ($\text{\AA}$) | Combined $\Delta G$ (kcal/mol) | EvoEF2 `stability_score` (kcal/mol/res) | NetSolP Solubility | Fitness Score |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **`petase_n064_T0.8_seq_38`** | 64 / 0.8 | 93.78 | 79.8% | 2.92 / 2.95 | 3.66 | -6.042 | **5.3458** | 0.5025 | **+1.0426** |
-| **2** | **`petase_n064_T1.0_seq_3`**  | 64 / 1.0 | 92.88 | 73.8% | 2.87 / 3.03 | **3.13** | -6.076 | 5.2003 | 0.5062 | **+1.0401** |
-| **3** | **`petase_n008_T0.8_seq_40`** | 8 / 0.8  | 91.62 | 68.7% | 2.94 / 3.05 | **3.13** | -5.867 | 5.1500 | 0.4888 | **+0.7542** |
-| **4** | **`petase_n016_T0.8_seq_34`** | 16 / 0.8 | 91.42 | 73.7% | 2.99 / 3.01 | 3.67 | **-6.212** | 5.0202 | 0.5210 | **+0.7425** |
-| **5** | **`petase_n016_T1.0_seq_35`** | 16 / 1.0 | 92.93 | 71.0% | 2.87 / 2.98 | 3.43 | -6.129 | 4.7602 | 0.5826 | **+0.7423** |
-| **6** | **`petase_n008_T0.8_seq_34`** | 8 / 0.8  | **96.03** | 82.1% | 2.99 / 2.87 | 3.57 | -5.322 | 4.7928 | 0.5787 | +0.7016 |
-| **7** | **`petase_n064_T0.8_seq_7`**  | 64 / 0.8 | 93.21 | **64.5%** | 2.92 / 2.97 | 3.43 | **-6.174** | 4.9791 | 0.5630 | +0.6921 |
-| **8** | **`petase_n008_T1.0_seq_31`** | 8 / 1.0  | 93.27 | 69.6% | 3.03 / 2.97 | **3.24** | -5.629 | 4.8337 | **0.6036** | +0.6898 |
-| **9** | **`petase_n032_T1.0_seq_29`** | 32 / 1.0 | 92.79 | **60.8%** | 2.83 / 2.88 | **3.26** | -5.653 | 5.1142 | **0.6220** | +0.6659 |
-| **10**| **`petase_n032_T1.0_seq_18`** | 32 / 1.0 | 93.34 | **60.7%** | 2.99 / 2.91 | 3.41 | -5.609 | 4.7564 | 0.5793 | +0.5852 |
+| Rank | Candidate ID | Context $n$ / $T$ | ESMFold pLDDT | Foldseek `tm_ref` | Max %ID | Ser–His / His–Asp ($\text{\AA}$) | Min Attack Dist ($\text{\AA}$) | Combined $\Delta G$ (kcal/mol) | EvoEF2 `stability_score` (kcal/mol/res) | NetSolP Solubility | Fitness Score |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **`petase_n064_T0.8_seq_38`** | 64 / 0.8 | 93.78 | 0.9722 | 79.8% | 2.92 / 2.95 | 3.66 | -6.042 | 5.3458 | 0.5029 | **+1.2041** |
+| **2** | **`petase_n064_T1.0_seq_3`**  | 64 / 1.0 | 92.88 | 0.9673 | 73.8% | 2.87 / 3.03 | **3.13** | -6.076 | 5.2003 | 0.5062 | **+1.1196** |
+| **3** | **`petase_n016_T0.8_seq_34`** | 16 / 0.8 | 91.42 | 0.9755 | 73.7% | 2.99 / 3.01 | 3.67 | **-6.212** | 5.0202 | 0.5199 | **+0.9574** |
+| **4** | **`petase_n008_T0.8_seq_34`** | 8 / 0.8  | **96.03** | 0.9731 | 82.1% | 2.99 / 2.87 | 3.57 | -5.322 | 4.7928 | 0.5811 | +0.8785 |
+| **5** | **`petase_n064_T1.0_seq_7`**  | 64 / 1.0 | 93.19 | **0.9831** | 70.4% | 3.00 / 2.85 | 3.68 | -5.620 | 5.1768 | 0.5588 | +0.8177 |
+| **6** | **`petase_n008_T1.0_seq_31`** | 8 / 1.0  | 93.27 | 0.9680 | 69.6% | 3.03 / 2.97 | **3.24** | -5.629 | 4.8337 | 0.6030 | +0.7818 |
+| **7** | **`petase_n032_T1.0_seq_18`** | 32 / 1.0 | 93.34 | 0.9700 | **60.7%** | 2.99 / 2.91 | 3.41 | -5.609 | 4.7564 | 0.5818 | +0.7056 |
+| **8** | **`petase_n032_T1.0_seq_29`** | 32 / 1.0 | 92.79 | 0.9655 | **60.8%** | 2.83 / 2.88 | **3.26** | -5.653 | 5.1142 | **0.6253** | +0.7014 |
+| **9** | **`petase_n032_T0.8_seq_4`**  | 32 / 0.8 | 93.13 | 0.9711 | 65.2% | 2.95 / 2.99 | 3.53 | -5.171 | **5.3707** | 0.4442 | +0.6761 |
+| **10**| **`petase_n008_T0.8_seq_40`** | 8 / 0.8  | 91.62 | 0.9562 | 68.7% | 2.94 / 3.05 | **3.13** | -5.867 | 5.1500 | 0.4912 | +0.6471 |
 
 ### Module 6 Head-to-Head Benchmark vs. Generated Cohort (`benchmark_vs_generated_comparison.tsv`)
 
 | Metric | Benchmark Mean (6 Standards) | Benchmark Best | Generated Mean (127 Passers) | Generated Top-10 Mean |
 | :--- | :---: | :---: | :---: | :---: |
 | **`mean_plddt`** | 94.458 | 95.530 | 91.143 | 94.211 |
-| **`tm_ref`** | 0.990 | 0.997 | 0.850 *(silent fallback; pending Colab re-run)* | 0.850 *(silent fallback)* |
+| **`tm_ref`** | 0.990 | 0.997 | 0.963 | 0.978 |
 | **`combined_affinity` (kcal/mol)** | -4.937 | -5.487 | -5.193 | -5.950 |
 | **`min_attack_dist` ($\text{\AA}$)** | 4.470 | 3.340 | 3.997 | 3.208 |
 | **`combined_nac_score`** | 0.505 | 0.807 | 0.493 | 0.868 |
-| **`cleft_hydrophobic_sasa` ($\text{\AA}^2$)** | 334.042 | 367.520 | 385.433 | 478.185 |
+| **`cleft_hydrophobic_sasa` ($\text{\AA}^2$)** | 334.042 | 367.520 | 387.276 | 478.185 |
 | **`stability_score` (`-EvoEF2/res`, kcal/mol/res)** | 5.420 | **5.566** | 5.037 | 5.322 |
-| **`solubility_score` (NetSolP-1.0)** | 0.442 | 0.504 | 0.515 | 0.627 |
-| **`fitness_score` (Internal Z-score)** | 0.304 | 0.733 (`003_LCC`) | 0.000 | 0.766 |
+| **`solubility_score` (NetSolP-1.0)** | 0.442 | 0.504 | 0.515 | 0.628 |
+| **`fitness_score` (Internal Z-score)** | 0.734 | **1.279 (`003_LCC`)** | 0.000 | 0.849 |
 
-> **Goodhart's Law Caveat:** Because the composite Z-score rewards Smina affinity (`0.20`), NAC distance (`0.15`), and cleft SASA (`0.10`), engineered benchmark `003_LCC_ICCG` ($T_m = 94^\circ\text{C}$) ranks `5th / 6` (`+0.0205`) due to a poor Smina `3PET` pose and small cleft SASA (`269.46 Å²`), while `IsPETase` and `Fast-PETase` fail the `2-HE` coarse steric gate (`> 4.0 Å`). The composite Z-score is strictly an internal candidate-ranking heuristic, not proof of superior catalytic turnover.
+> **Goodhart's Law Caveat:** Because the composite Z-score rewards Smina affinity (`0.20`), NAC distance (`0.15`), and cleft SASA (`0.10`), engineered benchmark `003_LCC_ICCG` ($T_m = 94^\circ\text{C}$) still ranks `5th / 6` benchmarks (`+0.4889`) due to a poor Smina `3PET` pose (`d = 5.09 Å`, `aff = -4.097`) and small cleft SASA (`269.46 Å²`), while `IsPETase` (`+0.0690`) and `Fast-PETase` (`+0.6362`) fail the `2-HE` coarse steric gate (`> 4.0 Å`). The composite Z-score is strictly an internal candidate-ranking heuristic, not proof of superior catalytic turnover.
 
 ---
 
