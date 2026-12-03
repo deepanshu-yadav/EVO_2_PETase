@@ -1,11 +1,10 @@
 metric	bench_mean	bench_best	gen_mean	gen_top10_mean
 mean_plddt	94.458	95.53	91.143	94.211
-tm_ref	0.99	0.997	0.85	0.85
+tm_ref	0.99	0.997	0.963	0.978
 combined_affinity	-4.937	-5.487	-5.193	-5.95
 min_attack_dist	4.47	3.34	3.997	3.208
 combined_nac_score	0.505	0.807	0.493	0.868
-cleft_hydrophobic_sasa	334.042	367.52	385.433	478.185
+cleft_hydrophobic_sasa	334.042	367.52	387.276	478.185
 stability_score	5.42	5.566	5.037	5.322
-predicted_tm	64.045	78.63	37.389	54.191
-solubility_score	0.442	0.504	0.515	0.627
-fitness_score	0.304	0.733	-0.0	0.766
+solubility_score	0.442	0.504	0.515	0.628
+fitness_score	0.734	1.279	-0.0	0.849
