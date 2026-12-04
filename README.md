@@ -5,7 +5,7 @@
 [![Structural Search: Foldseek](https://img.shields.io/badge/Aligner-Foldseek-orange.svg)](https://github.com/steineggerlab/foldseek)
 [![Host: E. coli](https://img.shields.io/badge/Expression_Host-E._coli_general-brightgreen.svg)](https://github.com/cswaney/codon-transformer)
 
-This repository contains the end-to-end computational discovery, generative design, and atomic-resolution structural validation suite for engineering **novel de novo plastic-degrading enzymes (PET hydrolases / PETases)** using the long-context nucleotide autoregressive foundation model **Evo 2 (7B)**.
+This repository contains the end-to-end computational discovery, generative design, all-atom physics auditing, and benchmark-calibrated validation suite for engineering **novel de novo plastic-degrading enzymes (PET hydrolases / PETases)** using the long-context nucleotide autoregressive foundation model **Evo 2 (7B)**.
 
 ---
 
@@ -15,8 +15,9 @@ Every phase of the project is documented in modular, reproducible experiment rep
 
 - 🗂️ **[Experiments Suite Overview (`experiments/README.md`)](experiments/README.md):** Architectural roadmap connecting data curation, nucleotide generative design, and multi-tiered biophysical validation.
 - 🔬 **[Experiment 1: In-Context Learning & Initial Discovery (`experiments/experiment1_initial_tests/README.md`)](experiments/experiment1_initial_tests/README.md):** DNA prompt engineering, context depth scaling ($n \in \{2, 4, 8, 16, 32, 64\}$), Evo 2 autoregression, 4-stage screening funnel, and curation of **71 novel de novo designs**.
-- 🧬 **[Experiment 2: Structural Validation & Active-Site Architecture (`experiments/experiment_2_folding/README.md`)](experiments/experiment_2_folding/README.md):** ESMFold tertiary folding ($\text{pLDDT} \ge 80.0$), Foldseek topological superposition against IsPETase (`6EQE`) and LCC (`4EB0`), pairwise alignment-based active site auditing, native-frame 2-HE(MHET) Smina docking, and construction of a **controlled wet-lab testing panel**.
-- 🚀 **[Experiment 3: Combined Results & Technical Report (`experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb`)](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb):** Aggregated report across **Module 3** ([README](experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/README.md)), **Modules 4 & 5** (cleft SASA, disulfides, **EvoEF2** stability, **NetSolP-1.0** & **CamSol 3D** solubility, 6-gate triage, and 48-target panel), and **Module 6** ([README](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/README.md)) gold-standard benchmarking. See also [`experiment_3_modular_plan.md`](experiments/experiment_3_deep_exploration/experiment_3_modular_plan.md).
+- 🧬 **[Experiment 2: Structural Validation & Active-Site Architecture (`experiments/experiment_2_folding/README.md`)](experiments/experiment_2_folding/README.md)** ([v2 Audit Report](experiments/experiment_2_folding/Evo%202%20PETase%20Discovery%20Results%20Interpretation%20and%20Pipeline%20v2%20%281%29.md)): Historical v2 rigid-docking baseline on the Experiment 1 pool. *Linked here for archival completeness only—its results are omitted from this main README as Experiment 3 supersedes it with OpenMM relaxation, dual-ligand flexible docking, all-atom EvoEF2 physics auditing, and benchmark-calibrated triage.*
+- 🚀 **[Experiment 3: Combined Results & Technical Report (`experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb`)](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb):** Primary flagship results across **Module 3** ([README](experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/README.md)), **Modules 4 & 5** (cleft SASA, disulfides, **EvoEF2** stability, **NetSolP-1.0** & **CamSol 3D** solubility, 6-gate triage, and Foldseek `tm_ref` Z-score ranking), and **Module 6** ([README](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/README.md)) gold-standard benchmarking. See also [`experiment_3_modular_plan.md`](experiments/experiment_3_deep_exploration/experiment_3_modular_plan.md).
+- 🧪 **[Experiment 3 Wet-Lab Panel Report (`experiments/experiment_3_deep_exploration/WETLAB_REPORT.md`)](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md):** Benchmark-calibrated **48-target wet-lab validation panel** ([`wetlab_panel_exp3_48targets.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) | [FASTA](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)), pipeline audit resolutions, EvoEF2 mesophilic stability ceiling analysis, screening proxy caveats, and Panels A–F experimental design.
 
 ---
 
@@ -43,7 +44,7 @@ Traditional protein engineering relies on directed evolution (slow, labor-intens
 Here, we employ **In-Context Learning (ICL) directly on bacterial DNA coding sequences**:
 - Using **Evo 2 (7B)**, a single-nucleotide autoregressive transformer trained on 9.3 trillion tokens of biological genomes.
 - By prompting the model with multiple natural PETase coding sequences separated by poly-G spacer sequences (`GGGGGGGG`), the model implicitly learns the structural, functional, and codon constraints of the enzyme family.
-- The model autoregressively completes a novel coding sequence that is translated, folded, and validated in silico.
+- The model autoregressively completes a novel coding sequence that is translated, folded, relaxed, and validated in silico.
 - **Zero fine-tuning, zero structural backbone conditioning, and zero inverse folding passes.**
 
 ```
@@ -64,42 +65,54 @@ flowchart TD
         D --> E["DNA Codon Cache<br/>(petase_codons.json)"]
     end
 
-    subgraph Exp1 ["Phase 3: Experiment 1 Discovery"]
+    subgraph Exp1 ["Experiment 1: Initial ICL Discovery"]
         E --> F["Evo 2 (7B) Autoregressive ICL<br/>Context Sizes: n ∈ {2, 4, 8, 16, 32, 64}"]
-        F --> G["4-Stage Screening Funnel<br/>1. CDS Extraction (140)<br/>2. Length 241-306 aa & No Stops (87)<br/>3. MMseqs2 Coherence E < 0.01 (87)<br/>4. Novelty Cutoff < 85% Identity (71)"]
-        G --> H["71 Novel De Novo Designs<br/>(designs_71_novel.faa)"]
+        F --> G["71 Novel De Novo Designs<br/>(Historical Exp 2 Baseline Linked Separately)"]
     end
 
-    subgraph Exp2 ["Phase 4: Experiment 2 Structural Validation & Gating"]
-        H --> I["Tier 1: Catalytic Motif Check<br/>Strict G[HWYFQ]S.G & Triad Presence"]
-        I --> J["Tier 2: ESMFold High-Throughput 3D Folding<br/>pLDDT >= 80.0 Gate (70 / 71 Passed, 98.6%)"]
-        J --> K["Tier 3: Foldseek Topological Superposition<br/>vs IsPETase (6EQE) & LCC (4EB0)<br/>Mean TM = 0.95, Mean RMSD = 1.4 Å"]
-        K --> L["Tier 4: Alignment-Based Active Site Audit<br/>66 Intact Catalytic Triads (94.3%)<br/>Captured Native Ser OG Coordinates"]
-        L --> M["Tier 5: 2-HE(MHET) Native-Frame Smina Docking<br/>SMARTS C_ester Detection & 0 Clash Artifacts<br/>Mean ΔG = -6.19 kcal/mol, Min Attack = 3.42 Å"]
-        M --> N["Plausibility Gating & Multi-Arm Selection<br/>Controlled Wet-Lab Panel (Panels A–F)"]
-    end
-
-    subgraph Exp3 ["Phase 5: Experiment 3 Deep Exploration & Benchmarking (Modules 1–6)"]
-        N --> O["Modules 1–2: Thermally Stratified 70%-Cluster Prompts<br/>Temperature Sweeps & Contrastive ΔLL Reranking (140 Designs)"]
-        O --> P["Module 3: ESMFold (139/140 pLDDT>=80) → OpenMM Relaxation (0.1162 Å)<br/>3D Pocket Audit (129/139) → Flexible Smina 2-HE(MHET) & 3PET Docking"]
-        P --> Q["Modules 4–5: Cleft SASA, Disulfides, EvoEF2 & NetSolP-1.0<br/>6-Gate Stage-1 (127/140) → Z-Score Ranking → 48-Target Wet-Lab Panel"]
-        Q --> R["Module 6: Head-to-Head Benchmarking vs 6 Reference PETases<br/>(Benchmark Best 1.279 > Gen Top-10 0.849; Mesophilic Ceiling)"]
+    subgraph Exp3 ["Experiment 3: Modular Deep Exploration, Physics Audit & Benchmarking (Modules 1–6)"]
+        E --> O["Modules 1–2: Thermally Stratified 70%-Cluster Prompts<br/>Temperature Sweeps & Contrastive ΔLL Reranking (140 Designs)"]
+        O --> P["Module 3: ESMFold (139/140 pLDDT>=80) → OpenMM AMBER14SB (0.1162 Å)<br/>3D Pocket Audit (129/139) → Flexible Smina 2-HE(MHET) & 3PET Docking"]
+        P --> Q["Modules 4–5: Cleft SASA, Disulfides, EvoEF2 & NetSolP-1.0<br/>6-Gate Stage-1 (127/140) → Foldseek tm_ref Z-Score Ranking"]
+        Q --> R["Module 6: Head-to-Head vs 6 Canonical PETase Benchmarks<br/>(003_LCC +1.279 > Top Gen +1.204; Mesophilic Stability Ceiling)"]
+        R --> S["48-Target Wet-Lab Panel (Panels A–F)<br/>wetlab_panel_exp3_48targets.tsv & WETLAB_REPORT.md"]
     end
 ```
 
 ---
 
-## 🧪 Experiment 3: Updated Results (Modules 3, 4+5 & 6)
+## 🧪 Experiment 3: Latest Results & Audit Summary (Modules 3–6)
 
-Experiment 3 upgrades the pipeline with **OpenMM AMBER14SB local relaxation**, **complete-pocket pre-filtering**, **dual-ligand (`2-HE(MHET)` + `3PET`) flexible Smina docking**, **EvoEF2 all-atom folding stability**, **NetSolP-1.0 (`ESM12`) & CamSol 3D solubility proxies**, **6-gate Stage-1 triage & Z-score ranking**, and **direct Module 6 benchmarking against 6 natural/engineered reference PETases**. Full aggregated tables and visualizations are compiled in [`exp3_combined_results_report.ipynb`](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb).
+Experiment 3 represents the definitive computational campaign of this repository, upgrading earlier baselines with **cluster-balanced thermally stratified prompts**, **OpenMM AMBER14SB local relaxation**, **complete-pocket pre-filtering**, **dual-ligand (`2-HE(MHET)` + `3PET`) flexible Smina docking**, **EvoEF2 all-atom folding stability**, **NetSolP-1.0 (`ESM12`) & CamSol 3D solubility proxies**, **6-gate Stage-1 triage & Foldseek-weighted Z-score ranking**, and **Module 6 head-to-head benchmarking against 6 canonical PETases**.
 
-### Why Module 3, 4+5 & 6 Results Are More Explainable
-- **Physical Side-Chain Relaxation Without Fold Drift:** `139 / 140` (`99.3%`) folded above `pLDDT >= 80.0` (mean `90.537`, max `96.030`), and `139 / 139` (`100%`) relaxed cleanly with OpenMM at `0.1162 Å` mean backbone RMSD (`0.095–0.163 Å`), eliminating rigid-rotamer clashes while preserving backbone topology.
-- **Pocket-Completeness Separation & Strict 6-Gate Stage-1 Triage:** Module 3 audits the 3D active site (`catalytic_triad_geometry_report.tsv`: `134` 3D triads intact, `129` complete pockets) before Smina docking, and Module 5 strictly enforces all **6 binary gates** (`pLDDT >= 80`, `seq_triad`, `241 <= L <= 306`, `NetSolP >= 0.30` developability sanity check, `active_site_complete`, `combined_affinity < 0`), retaining **`127 / 140` (`90.7%`)** clean passers (`13` dropped, including `petase_n032_T0.8_seq_37` for missing `Trp159`/`Trp185` and `2` borderline `His–Asp` shifts at `3.25 Å` / `3.36 Å`).
-- **Benchmark-Calibrated NAC & Dual-Ligand Interpretation:** Across `129` docked designs, `22 / 129` reached `d_attack <= 3.5 Å` on `2-HE(MHET)` (mean affinity `-5.149 kcal/mol`) and `24 / 70` gated runs reached `d_attack <= 3.5 Å` on `3PET` (mean affinity `-5.459 kcal/mol`, best `-7.081`). In Module 6, **`4 / 6` reference benchmarks pass the coarse steric approach gate (`2.2 <= d_attack <= 4.0 Å`) while `0 / 6` satisfy the simultaneous Bürgi-Dunitz angle window `[95°, 115°]`**—confirming why `passed_coarse_steric` (`100 / 127` generated passers), `min_attack_dist`, and `combined_nac_score` are the operative approach metrics.
-- **EvoEF2 Stability, Foldseek `tm_ref` & NetSolP-1.0 Sanity Check (Modules 4 & 5):** Raw `EvoEF2` evaluates `139 / 140` relaxed structures cleanly separating thermophilic cutinases (`003_LCC = 5.5663`, `003_LCC_ICCG = 5.5437`, `002_TfCut2 = 5.4663`, `004_PHL7 = 5.3735` kcal/mol/res) from mesophilic scaffolds (`Fast-PETase = 5.3100`, `IsPETase = 5.2629`)—without an unvalidated linear `predicted_tm` conversion. The generated cohort averages `5.037` (top-10 by fitness `5.076`; top-10 by stability `5.322`; `#1` design `5.3458 < PHL7`), showing **Evo 2 ICL alone hits a predominantly mesophilic stability ceiling** (and noting `EvoEF2` is blind to covalent disulfide unfolded-state entropy in `LCC-ICCG`). Restoring `foldseek_vs_references.m8` gives passer `tm_ref = 0.9633 ± 0.0119` (`0.8838–0.9831`), so top benchmark **`003_LCC` (`+1.2792`) outscores all 127 generated designs** (`#1` `petase_n064_T0.8_seq_38 = +1.2041`). `NetSolP-1.0 (ESM12)` serves as a non-selective **developability sanity check** (`140 / 140` match or exceed `LCC-ICCG = 0.3575`; mean `0.516`, usability `0.411`; companion `camsol_3d_proxy` mean `0.705`). The `48`-target panel (`wetlab_panel_exp3_48targets.tsv`) spans **Panel A (`A_structural_lead`)** top-fitness coarse-steric leads (`12`, `fitness` `+0.6056` to `+1.2041`, mean `+0.8090`), **Panel B** deep novelty `55.2%–64.3%` PID (`12`), **Panel C** *Is*PETase `Trp159` groove rescues (`8`), **Panel D** random gate-passer controls (`6`), **Panel E** `Ser -> Ala` knockouts of the top 4 Panel A leads (`4`), and **Panel F** reference benchmarks (`6`).
+- **Aggregated Notebook:** [`exp3_combined_results_report.ipynb`](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb)
+- **Wet-Lab Panel & Technical Report:** [`WETLAB_REPORT.md`](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md) | [`wetlab_panel_exp3_48targets.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) | [`wetlab_panel_exp3_48targets.faa`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)
 
-### Top 10 Ranked Experiment 3 Candidates (Modules 3–5, With Foldseek `tm_ref`)
+### Pipeline Verification & Audit Resolutions
+- **Activation of Structural Reference Scoring ($Z(\text{TM}_{\text{ref}})$):** Module 5 automatically generated [`foldseek_vs_references.m8`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/foldseek_vs_references.m8) against crystal standards `6EQE` and `4EB0`, yielding a mean Foldseek TM-score of **`0.9633 ± 0.0119`** across Stage-1 passers. Restoring this `20%` weight in the Stage-2 composite Z-score corrected the benchmark hierarchy: wild-type **`003_LCC`** rose to **`+1.2792`**, outscoring all 127 generated designs (top generated design: **`petase_n064_T0.8_seq_38`** at **`+1.2041`**), with the 6-benchmark mean (**`+0.734`**) cleanly exceeding the generated cohort mean (**`0.000`**).
+- **Removal of Unvalidated Linear $T_m$ Extrapolation:** The unvalidated 2-point linear `predicted_tm` ($^\circ\text{C}$) fit was removed from Modules 4, 5, and 6. Stability is reported directly as raw all-atom physics-based **EvoEF2 stability** (`-energy/res` in `kcal/mol/res`).
+- **Transparent Methodological Framing:** One ESMFold failure (`petase_n064_T1.0_seq_38`, `pLDDT = 40.87`) lacked a relaxed PDB and was cleanly eliminated in Stage 1 with zero effect on Module 5 or Module 6 rankings.
+
+### Generation & Screening Funnel
+
+| Pipeline Metric | Observed Value | Scope / Reference |
+| :--- | :---: | :--- |
+| **ESMFold Structural Folding ($\text{pLDDT} \ge 80$)** | **`139 / 140` (`99.3%`)** | Full generated cohort; mean `pLDDT = 90.54` (`90.537`, max `96.030`) |
+| **OpenMM Constrained Relaxation (AMBER14SB)** | **`139 / 139` (`100.0%`)** | Mean backbone RMSD `0.1162 Å` (`0.095–0.163 Å`), no fold drift |
+| **Stage-1 Multi-Gate Pass Rate (6 Gates)** | **`127 / 140` (`90.7%`)** | `pLDDT >= 80`, `seq_triad`, `241 <= L <= 306`, `NetSolP >= 0.30`, `active_site_complete`, `combined_affinity < 0` |
+| **Foldseek TM-score vs. Crystal Standards** | **`0.9633 ± 0.0119`** | Stage-1 passers vs. `6EQE` and `4EB0` |
+| **C-Terminal Disulfide Conservation** | **`94.2%` (`131 / 139`)** | Folded structures retaining C-terminal disulfide |
+| **NetSolP-1.0 *E. coli* Solubility Baseline** | **`140 / 140` (`100%`)** | Cohort mean `0.516` vs. `LCC-ICCG` baseline `0.3575` (developability sanity check) |
+| **Stage-2 Composite Z-Score (Benchmarks vs. Cohort)** | **`+0.734` vs. `0.000`** | `003_LCC`: `+1.2792`; Top generated: `+1.2041` |
+
+### All-Atom Stability Ceiling (EvoEF2) & Screening Proxy Audit
+- **Mesophilic Stability Ceiling:** Evaluating all relaxed structures with **EvoEF2** (`-energy/res` in `kcal/mol/res`) shows raw Evo 2 ICL generation clusters near mesophilic packing stability: generated cohort mean **`5.037`** and top-10 generated stability mean **`5.322`** sit near mesophilic `IsPETase` (**`5.263`**) and `Fast-PETase` (**`5.310`**), remaining below thermophilic cutinases `PHL7` (**`5.374`**), `TfCut2` (**`5.466`**), `LCC-ICCG` (**`5.544`**), and `WT LCC` (**`5.566`**). Evo 2 ICL is therefore best positioned as a **novel scaffold generator** to be paired with downstream structure-guided thermostabilization (e.g., ThermoMPNN, ProteinMPNN, or rational disulfide engineering) for industrial PET depolymerization ($> 70^\circ\text{C}$).
+- **Proxy Calibration Caveats (Module 6 Audit):**
+  - *EvoEF2 Disulfide Blindness:* Scores `LCC-ICCG` ($T_m = 94^\circ\text{C}$, `5.5437`) below `WT LCC` ($T_m = 71^\circ\text{C}$, `5.5663`) because empirical force fields do not capture unfolded-state entropic stabilization from engineered covalent disulfides (`D238C/S283C`).
+  - *Static Smina Docking & Cleft SASA (Goodhart's Law):* `0 / 129` generated and `0 / 6` natural benchmarks pass simultaneous Bürgi-Dunitz angle (`[95°, 115°]`) + distance (`<= 3.5 Å`) cutoffs (`4 / 6` benchmarks and `100 / 127` passers clear the coarse steric approach gate `d <= 4.0 Å`; `IsPETase` `6.50 Å` and `Fast-PETase` `6.21 Å` fail it). `LCC-ICCG` ranks `5th / 6` (`+0.4889`) due to a tighter cleft (`269.46 Å²`) and poor `3PET` pose (`d = 5.09 Å`). The composite Z-score is strictly an internal triage heuristic, not proof of superior catalytic turnover.
+  - *NetSolP-1.0 (`>= 0.30`):* `140 / 140` generated designs meet or exceed `LCC-ICCG` (`0.3575`), acting as a non-selective developability sanity check (companion `camsol_3d_proxy` mean `0.705`).
+
+### Top 10 Ranked Experiment 3 Candidates ([`ranked_exp3_candidates.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/ranked_exp3_candidates.tsv))
 
 | Rank | Candidate ID | Context $n$ / $T$ | ESMFold pLDDT | Foldseek `tm_ref` | Max %ID | Ser–His / His–Asp ($\text{\AA}$) | Min Attack Dist ($\text{\AA}$) | Combined $\Delta G$ (kcal/mol) | EvoEF2 `stability_score` (kcal/mol/res) | NetSolP Solubility | Fitness Score |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -114,7 +127,7 @@ Experiment 3 upgrades the pipeline with **OpenMM AMBER14SB local relaxation**, *
 | **9** | **`petase_n032_T0.8_seq_4`**  | 32 / 0.8 | 93.13 | 0.9711 | 65.2% | 2.95 / 2.99 | 3.53 | -5.171 | **5.3707** | 0.4442 | +0.6761 |
 | **10**| **`petase_n008_T0.8_seq_40`** | 8 / 0.8  | 91.62 | 0.9562 | 68.7% | 2.94 / 3.05 | **3.13** | -5.867 | 5.1500 | 0.4912 | +0.6471 |
 
-### Module 6 Head-to-Head Benchmark vs. Generated Cohort (`benchmark_vs_generated_comparison.tsv`)
+### Module 6 Head-to-Head Benchmark vs. Generated Cohort ([`benchmark_vs_generated_comparison.tsv`](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/benchmark_results/benchmark_vs_generated_comparison.tsv))
 
 | Metric | Benchmark Mean (6 Standards) | Benchmark Best | Generated Mean (127 Passers) | Generated Top-10 Mean |
 | :--- | :---: | :---: | :---: | :---: |
@@ -128,31 +141,18 @@ Experiment 3 upgrades the pipeline with **OpenMM AMBER14SB local relaxation**, *
 | **`solubility_score` (NetSolP-1.0)** | 0.442 | 0.504 | 0.515 | 0.628 |
 | **`fitness_score` (Internal Z-score)** | 0.734 | **1.279 (`003_LCC`)** | 0.000 | 0.849 |
 
-> **Goodhart's Law Caveat:** Because the composite Z-score rewards Smina affinity (`0.20`), NAC distance (`0.15`), and cleft SASA (`0.10`), engineered benchmark `003_LCC_ICCG` ($T_m = 94^\circ\text{C}$) still ranks `5th / 6` benchmarks (`+0.4889`) due to a poor Smina `3PET` pose (`d = 5.09 Å`, `aff = -4.097`) and small cleft SASA (`269.46 Å²`), while `IsPETase` (`+0.0690`) and `Fast-PETase` (`+0.6362`) fail the `2-HE` coarse steric gate (`> 4.0 Å`). The composite Z-score is strictly an internal candidate-ranking heuristic, not proof of superior catalytic turnover.
+### Experimental Validation: 48-Target Wet-Lab Panel ([Full Wet-Lab Report](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md))
 
----
+To test both whether Evo 2 ICL scaffolds are catalytically active on PET and whether the Stage-2 composite Z-score genuinely enriches for activity over unranked gate-passers, the [`48`-target wet-lab panel](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) ([FASTA](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)) is stratified into six functional arms:
 
-## 🏆 Experiment 2 Top Validated Candidates (Historical Audited v2 Baseline)
-
-Following resolution of the coordinate-frame bug and implementation of SMARTS ester carbon detection, all 70 designs were docked cleanly without clash artifacts:
-
-| Rank | Candidate ID | Context $n$ | ESMFold pLDDT | Max %ID (Novelty) | TM-score (6EQE) | Ser–His ($\text{\AA}$) | His–Asp ($\text{\AA}$) | Attack Dist ($\text{\AA}$) | $\Delta G$ (kcal/mol) | Composite Score |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **`petase_64_seq_34`** | 64 | **94.0** | **60.9%** | **0.9602** | **2.85** | **2.86** | **3.76** | **-6.0** | **0.7087** |
-| **2** | **`petase_32_seq_31`** | 32 | **94.0** | 64.6% | **0.9531** | 3.01 | 2.84 | **3.79** | **-5.8** | **0.6821** |
-| **3** | **`petase_32_seq_21`** | 32 | **88.0** | **55.7%** | 0.9252 | 2.95 | 2.94 | **3.42** | **-6.1** | **0.6798** |
-| **4** | **`petase_8_seq_39`**  | 8  | **94.0** | 72.1% | 0.9360 | 2.87 | 3.10 | **3.65** | **-6.8** | **0.6790** |
-| **5** | **`petase_16_seq_13`** | 16 | **95.0** | 73.0% | 0.9523 | 2.97 | 2.80 | 4.67 | **-6.9** | **0.6748** |
-| **6** | **`petase_16_seq_21`** | 16 | **91.0** | 58.3% | **0.9599** | 2.97 | 2.87 | **3.86** | **-6.2** | **0.6748** |
-| **7** | **`petase_32_seq_27`** | 32 | **91.0** | 69.6% | 0.9597 | 2.95 | 2.91 | 4.04 | **-6.9** | **0.6699** |
-| **8** | **`petase_64_seq_2`**  | 64 | **93.0** | 66.9% | 0.9628 | 2.90 | 2.93 | 4.26 | **-6.5** | **0.6694** |
-| **9** | **`petase_16_seq_11`** | 16 | **95.0** | 72.2% | **0.9660** | **2.88** | **2.86** | 4.69 | **-5.6** | **0.6693** |
-| **10**| **`petase_32_seq_8`**  | 32 | **91.0** | 63.2% | **0.9623** | 2.98 | 2.73 | 4.14 | **-5.9** | **0.6683** |
-
-### Key Biological Findings
-- **`petase_64_seq_34` (Overall Champion):** Emerges as the undisputed leader across all criteria. It carries **over 100 amino acid substitutions (60.9% identity)** relative to any known natural PETase, yet organizes a textbook catalytic triad ($2.85\text{ \AA}$ / $2.86\text{ \AA}$), folds into a globular structure with 94.0 pLDDT, and docks 2-HE(MHET) in an operative orientation with an attack distance of $3.76\text{ \AA}$ and $\Delta G = -6.0\text{ kcal/mol}$.
-- **Zero Clash Artifacts:** Fixing the coordinate-frame bug cleared all unphysical distances ($< 2.2\text{ \AA}$), yielding realistic physical distances ($3.42\text{ \AA} - 9.84\text{ \AA}$) and strong binding affinities down to $-7.20\text{ kcal/mol}$.
-- **Spontaneous Active-Site Formation:** **94.3% (66 / 70)** of folded designs formed pristine catalytic triads within operative hydrogen-bonding thresholds, while **97.1% (68 / 70)** carry intact sequence triads.
+| Panel | Category | Count | Experimental Role |
+| :---: | :--- | :---: | :--- |
+| **Panel A** | Top Structural Leads (`A_structural_lead`) | **12** | Highest Stage-2 composite Z-score designs (`+0.6056` to `+1.2041`, led by `petase_n064_T0.8_seq_38`) |
+| **Panel B** | Deep-Novelty Farthest-Point (`B_deep_novelty`) | **12** | Maximally diverse Stage-1 passers (`55.2%–64.3%` PID) testing activity across distant sequence space |
+| **Panel C** | `Trp159` Groove Rescues (`C_ispetase_groove_rescue`) | **8** | Targeted substrate-binding groove variants evaluating aromatic cleft geometry |
+| **Panel D** | Random Gate-Passers (`D_random_control`) | **6** | Unranked Stage-1 passers serving as a calibration control for Stage-2 Z-score enrichment |
+| **Panel E** | Catalytic `Ser -> Ala` Knockouts (`E_catalytic_ko_S_to_A`) | **4** | Active-site nucleophile knockouts of the top 4 Panel A leads serving as strict negative controls |
+| **Panel F** | Canonical Benchmark Standards (`F_natural_standard`) | **6** | Reference standards (`IsPETase`, `Fast-PETase`, `PHL7`, `TfCut2`, `WT LCC`, `LCC-ICCG`) |
 
 ---
 
@@ -178,20 +178,11 @@ evo_2_try/
     │   ├── README.md                          # Experiment 1 full report
     │   ├── exp1_initial_discovery.ipynb       # Evo 2 (7B) generation notebook
     │   └── designs_71_novel.faa               # 71 curated novel de novo sequences
-    ├── experiment_2_folding/                  # Phase 2: Structural validation & gating
-    │   ├── README.md                          # Experiment 2 full report & audited results
-    │   ├── exp2_structural_validation_and_biased_icl.ipynb # Structural analysis notebook
-    │   ├── run_structural_validation_v2.py     # Audited structural & docking pipeline
-    │   ├── rank_v2.py                         # Gating & wet-lab panel generation script
-    │   └── results/                           # Validated structures, reports, and panel files
-    │       ├── ranked_functional_petase_candidates.tsv # Master ranked results table
-    │       ├── wetlab_panel_v2.tsv            # Master controlled wet-lab panel
-    │       ├── wetlab_panel_v2.faa            # FASTA sequences of expression targets
-    │       ├── all_designs_v2_features.tsv    # Comprehensive feature audit across all 70 designs
-    │       ├── catalytic_triad_geometry_report.tsv # Sub-angstrom active site geometry (66 intact)
-    │       ├── esmfold_plddt_passed_80.tsv    # 70 candidates passing pLDDT >= 80.0
-    │       └── docking_results/               # 70 docked receptor–ligand PDBQT files
-    └── experiment_3_deep_exploration/         # Phase 5: Modular exploration, relaxation & benchmarking
+    ├── experiment_2_folding/                  # Historical v2 baseline (linked only; superseded by Exp 3)
+    │   ├── README.md                          # Experiment 2 full report & audited v2 results
+    │   └── Evo 2 PETase Discovery Results Interpretation and Pipeline v2 (1).md
+    └── experiment_3_deep_exploration/         # Flagship: Modular exploration, relaxation & benchmarking
+        ├── WETLAB_REPORT.md                   # Technical & 48-target wet-lab panel validation report
         ├── experiment_3_modular_plan.md       # Experiment 3 architectural plan
         ├── exp3_combined_results_report.ipynb # Aggregated results notebook & report (Modules 3, 4+5, 6)
         ├── module_1_prompt_engineering/       # MMseqs2 70%-cluster balanced & thermally stratified prompts
