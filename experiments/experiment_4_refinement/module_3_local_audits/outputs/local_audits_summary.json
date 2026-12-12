@@ -1,0 +1,91 @@
+{
+  "stage1_error_taxonomy": {
+    "total_evaluated": 140,
+    "stage1_passed": 127,
+    "stage1_rejected": 13,
+    "rejection_taxonomy_counts": {
+      "Missing binding-groove/oxyanion pocket (oxyanion_Tyr)": 3,
+      "Missing binding-groove/oxyanion pocket (groove_W185)": 2,
+      "Mutated catalytic motif/triad (motif=GHSMG)": 2,
+      "3D triad geometry distortion (d_His-Asp=3.21 A)": 1,
+      "3D triad geometry distortion (d_His-Asp=3.36 A)": 1,
+      "3D triad geometry distortion (d_His-Asp=3.25 A)": 1,
+      "Mutated catalytic motif/triad (motif=GWSMG)": 1,
+      "Mutated catalytic motif/triad (motif=GHSQG)": 1,
+      "Fold collapse (ESMFold pLDDT < 80)": 1
+    },
+    "m3_vs_m5_audit_delta_ids": [
+      "petase_n064_T0.8_seq_34",
+      "petase_n064_T0.8_seq_23"
+    ],
+    "borderline_passers_count": 0,
+    "cohort_motif_distribution": {
+      "GHSMG": 113,
+      "GWSMG": 19,
+      "GWSWG": 2,
+      "GFSMG": 1,
+      "GYSMG": 1,
+      "GDSEG": 1,
+      "GDSDG": 1,
+      "GHSQG": 1,
+      "GGGGG": 1
+    },
+    "rejected_by_depth": {
+      "64": 6,
+      "32": 5,
+      "16": 2
+    },
+    "rejected_by_temp": {
+      "0.8": 9,
+      "1.0": 4
+    }
+  },
+  "stage2_weight_sensitivity": {
+    "mc_trials": 1000,
+    "mc_spearman_mean": 0.9808,
+    "mc_spearman_min": 0.923,
+    "mc_spearman_p05": 0.958,
+    "mc_panel_a_overlap_mean": 10.19,
+    "mc_panel_a_overlap_min": 8,
+    "goodhart_free_spearman": 0.6465,
+    "goodhart_free_panel_a_overlap": 5,
+    "goodhart_free_iccg_bench_rank": 2
+  },
+  "length_indel_audit": {
+    "cohort_len_min": 242,
+    "cohort_len_max": 298,
+    "cohort_len_mean": 264.11,
+    "pool_len_min": 241,
+    "pool_len_max": 306,
+    "mean_internal_indels_passers": 8.33,
+    "mean_internal_indels_rejected": 18.77,
+    "cterm_delta_with_disulfide_mean": -0.15,
+    "cterm_delta_without_disulfide_mean": -3.9,
+    "correlations": {
+      "length": {
+        "spearman_plddt": -0.066,
+        "p_plddt": 0.4388,
+        "spearman_d_his_asp": -0.1801,
+        "p_d_his_asp": 0.0338
+      },
+      "total_internal_indels": {
+        "spearman_plddt": -0.4091,
+        "p_plddt": 0.0,
+        "spearman_d_his_asp": -0.2396,
+        "p_d_his_asp": 0.0045
+      },
+      "n_term_delta": {
+        "spearman_plddt": 0.0633,
+        "p_plddt": 0.4573,
+        "spearman_d_his_asp": -0.0468,
+        "p_d_his_asp": 0.5844
+      },
+      "c_term_delta": {
+        "spearman_plddt": -0.0155,
+        "p_plddt": 0.856,
+        "spearman_d_his_asp": -0.111,
+        "p_d_his_asp": 0.1931
+      }
+    }
+  }
+}
