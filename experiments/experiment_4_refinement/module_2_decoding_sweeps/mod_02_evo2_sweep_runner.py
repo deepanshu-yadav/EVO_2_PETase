@@ -118,10 +118,14 @@ def run_sweeps(
                     for d in c["draws"][:n_prompts]
                 )
                 vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+                cc = torch.cuda.get_device_capability(0)
+                has_fp8_hw = cc >= (8, 9)  # Ada/Hopper only; A100 (8, 0) crashes on fp8e4nv KV kernels
                 chosen_kv = kv_cache_dtype
-                if chosen_kv == "auto" and (longest > 80_000 or (vram_gb < 35.0 and longest > 65_000)):
+                if chosen_kv == "auto" and vram_gb < 35.0 and longest > 80_000 and has_fp8_hw:
                     chosen_kv = "fp8"
-                    print(f"  Context {longest:,} nt on {vram_gb:.1f} GB GPU: selecting kv_cache_dtype='fp8' upfront (single load).")
+                    print(f"  Context {longest:,} nt on {vram_gb:.1f} GB GPU (sm_{cc[0]}{cc[1]}): selecting kv_cache_dtype='fp8' upfront (single load).")
+                else:
+                    print(f"  GPU: {vram_gb:.1f} GB (sm_{cc[0]}{cc[1]}) | kv_cache_dtype={chosen_kv} | longest_ctx={longest:,} nt")
                 kwargs = {"gpu_memory_utilization": gpu_mem}
                 if chosen_kv != "auto":
                     kwargs["kv_cache_dtype"] = chosen_kv
