@@ -2,7 +2,7 @@
 """Experiment 4 — Module 2: Fixed-Temperature (T=0.8) Extended Context (n=8..128) Runner.
 
 Executes:
-1. Fixed temperature T=0.8 (retiring T=0.6) with min_p=0.05, top_p=0.92, top_k=4.
+1. Fixed temperature T=0.8 (retiring T=0.6) with top_p=0.92, top_k=4 (min_p omitted for evo2_flash compatibility).
 2. Extended context depth scaling across n in {8, 16, 32, 64, 128}.
 3. Optional prompt-composition ablation at n=64 (--ablation_prompts).
 4. Automatic fp8 KV-cache fallback if max_model_len < longest (~104k nt at n=128).
@@ -57,7 +57,7 @@ def run_sweeps(
     out_dir: pathlib.Path,
     ablation_prompts_path: Optional[pathlib.Path] = None,
     temperatures: List[float] = [0.8],
-    min_p: float = 0.05,
+    min_p: Optional[float] = None,
     top_p: float = 0.92,
     top_k: int = 4,
     n_prompts: int = 10,
@@ -213,7 +213,6 @@ def run_sweeps(
                     temperature=temp,
                     top_k=top_k,
                     top_p=top_p,
-                    min_p=min_p,
                     seed=seed + 1000 * c_idx + int(temp * 10),
                     verbose=0,
                 )
@@ -376,7 +375,7 @@ def main():
     parser.add_argument("--pool", default=str(REPO_ROOT / "data" / "petase_pool.fasta"))
     parser.add_argument("--out", default=str(EXP4_DIR / "outputs" / "module_2_results"))
     parser.add_argument("--temperatures", nargs="+", type=float, default=[0.8])
-    parser.add_argument("--min_p", type=float, default=0.05)
+    parser.add_argument("--min_p", type=float, default=None, help="Logged only; not passed to evo2_flash Evo2.generate()")
     parser.add_argument("--top_p", type=float, default=0.92)
     parser.add_argument("--top_k", type=int, default=4)
     parser.add_argument("--n_prompts", type=int, default=10)

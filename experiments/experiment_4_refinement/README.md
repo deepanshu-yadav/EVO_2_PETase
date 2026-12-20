@@ -3,7 +3,7 @@
 Experiment 4 builds directly on [`experiment_3_deep_exploration`](../experiment_3_deep_exploration/WETLAB_REPORT.md) to address five methodological and scaling refinements before manuscript preparation:
 
 1. **Module 1 & 2 — Context-Scaling Saturation (`n in {8, 16, 32, 64, 128}`) at Fixed `T = 0.8` + Prompt Ablation (`n = 64`):**
-   - Retires `T = 0.6` (affected by the Exp 3 script bug) and fixes `T = 0.8` (`top_k = 4`, `top_p = 0.92`, `min_p = 0.05`).
+   - Retires `T = 0.6` (affected by the Exp 3 script bug) and fixes `T = 0.8` (`top_k = 4`, `top_p = 0.92`; `min_p` omitted because `evo2_flash`'s `Evo2.generate()` does not accept it).
    - Extends context depth to **`n = 128`** (~103,152 nt max prompt; automatic `kv_cache_dtype="fp8"` fallback if `max_model_len` requires it). Because the 139-member pool forms **81** 70%-identity clusters, `n = 128` samples 1 exemplar from all 81 clusters first (100% cluster coverage) and fills the remaining 47 slots round-robin without sequence duplication, sorted in ascending $T_m$ curriculum order.
    - Adds a 4-arm prompt-composition ablation at `n = 64` (`uniform_random`, `balanced_unordered`, `thermo_curriculum`, `thermo_enriched`).
    - **Code & Outputs:** [`module_1_prompt_engineering/mod_01_stratified_prompts.py`](module_1_prompt_engineering/mod_01_stratified_prompts.py) | [`outputs/prompts_thermo_curriculum.json`](outputs/prompts_thermo_curriculum.json) | [`module_2_decoding_sweeps/exp4_module_2_decoding_and_scaling_sweeps.ipynb`](module_2_decoding_sweeps/exp4_module_2_decoding_and_scaling_sweeps.ipynb)
