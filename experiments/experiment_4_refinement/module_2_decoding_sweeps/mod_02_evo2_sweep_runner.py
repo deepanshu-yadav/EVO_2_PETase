@@ -117,19 +117,20 @@ def run_sweeps(
                     for c in cells
                     for d in c["draws"][:n_prompts]
                 )
+                vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+                chosen_kv = kv_cache_dtype
+                if chosen_kv == "auto" and (longest > 80_000 or (vram_gb < 35.0 and longest > 65_000)):
+                    chosen_kv = "fp8"
+                    print(f"  Context {longest:,} nt on {vram_gb:.1f} GB GPU: selecting kv_cache_dtype='fp8' upfront (single load).")
                 kwargs = {"gpu_memory_utilization": gpu_mem}
-                if kv_cache_dtype != "auto":
-                    kwargs["kv_cache_dtype"] = kv_cache_dtype
-                print(f"  Loading {model_name} (gpu_mem={gpu_mem}, longest_ctx={longest:,} nt)...")
+                if chosen_kv != "auto":
+                    kwargs["kv_cache_dtype"] = chosen_kv
+                print(f"  Loading {model_name} (gpu_mem={gpu_mem}, kv_cache_dtype={chosen_kv}, longest_ctx={longest:,} nt)...")
                 model = Evo2(model_name, **kwargs)
-                if model.max_model_len < longest and kv_cache_dtype == "auto":
-                    print(f"  max_model_len={model.max_model_len:,} < {longest:,}; retrying with kv_cache_dtype='fp8'...")
-                    del model
-                    torch.cuda.empty_cache()
-                    model = Evo2(model_name, gpu_memory_utilization=gpu_mem, kv_cache_dtype="fp8")
                 if model.max_model_len < longest:
                     raise SystemExit(
-                        f"Longest cell needs {longest:,} positions, but max_model_len is {model.max_model_len:,}."
+                        f"Longest cell needs {longest:,} positions, but max_model_len is {model.max_model_len:,}. "
+                        f"Use an A100/H100 GPU or reduce max n."
                     )
                 print(f"  Evo2 ready (max_model_len={model.max_model_len:,}).")
         except Exception as e:
