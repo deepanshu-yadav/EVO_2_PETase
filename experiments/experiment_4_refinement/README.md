@@ -52,6 +52,15 @@ Experiment 4 builds directly on [`experiment_3_deep_exploration`](../experiment_
 
    *(Heavy 3D coordinate archives—207 Boltz-2 holo/protein/relaxed PDBs, 24 PET-dimer PDBs, 368 docked complex PDBs, and 12 standalone HTML viewers—are stored on Google Drive `Evo2_exp4_boltz2_m345/`.)*
 
+   ### PyMOL 3D Visualization ([`render_pet_interactions.pml`](render_pet_interactions.pml))
+   1. Create a `pdbs/` folder in the same directory as `render_pet_interactions.pml`.
+   2. Extract **`boltz2_pet_dimer_holo_pdbs.zip`** and **`boltz2_holo_pdbs.zip`** inside `pdbs/` (giving `pdbs/boltz2_pet_dimer_holo_pdbs/*.pdb` and `pdbs/boltz2_holo_pdbs/*.pdb`).
+   3. Run:
+      ```powershell
+      pymol render_pet_interactions.pml
+      ```
+   *(Aligns against `pdbs/boltz2_holo_pdbs/001_IsPETase.pdb`, loads the 12 featured complexes—preferring PET-dimer PDBs when present and falling back to `2-HE(MHET)` PDBs—and highlights the catalytic triad, oxyanion hole, aromatic clamp, and `chain B` substrate.)*
+
 5. **Module 5 — Targeted Explicit-Solvent GROMACS MD (9 Priority Targets, Planned Next):**
    - Ready to run from [`md_shortlist_9_targets.tsv`](outputs/boltz2_m345_results/tables/md_shortlist_9_targets.tsv) (Top 4 Panel A + Top 2 Panel B + `003_LCC_ICCG`, `001_IsPETase`, `004_PHL7`) at `338.15 K` (65 °C) with AMBER99SB-ILDN + GAFF2/ACPYPE.
    - **Notebook:** [`module_5_targeted_gromacs_md/exp4_targeted_gromacs_md.ipynb`](module_5_targeted_gromacs_md/exp4_targeted_gromacs_md.ipynb)

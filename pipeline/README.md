@@ -86,6 +86,8 @@ Runs the unified **Boltz-2 + Modules 3–5** pipeline (`evaluation.ipynb`, patch
 | **Plots (`outputs/plots/`)** | `exp4_boltz2_m345_summary.png`, `pet_interaction_heatmap.png` |
 
 > **Heavy 3D Archives (stored on Google Drive `Evo2_exp4_boltz2_m345/`, not committed to Git):** `boltz2_holo_pdbs.zip` (207), `boltz2_protein_pdbs.zip` (207), `relaxed_pdbs.zip` (207), `boltz2_cifs.zip` (207), `boltz2_pet_dimer_holo_pdbs.zip` (24), `boltz2_pet_dimer_prot_pdbs.zip` (24), `docked_complex_pdbs.zip` (368), `docking_results.zip` (385), `viz/`.
+>
+> **PyMOL Visualization:** To run `render_pet_interactions.pml`, extract **`boltz2_pet_dimer_holo_pdbs.zip`** and **`boltz2_holo_pdbs.zip`** into a `pdbs/` subfolder right next to the `.pml` file (`pdbs/boltz2_pet_dimer_holo_pdbs/` and `pdbs/boltz2_holo_pdbs/`), then run `pymol render_pet_interactions.pml`.
 
 ### Dry-Run Walkthrough (Colab Two-Phase Split)
 1. Upload `evaluation/inputs/*` to `/content/drive/MyDrive/Evo2_exp4/`.
