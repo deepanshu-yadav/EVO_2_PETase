@@ -2,7 +2,6 @@
 
 [![Model: Evo 2 (7B)](https://img.shields.io/badge/Model-Evo_2_(7B)-blueviolet.svg)](https://github.com/evo-design/evo2_flash)
 [![Folding: Boltz-2](https://img.shields.io/badge/Co--Folding-Boltz--2-blue.svg)](https://github.com/jwohlwend/boltz)
-[![Folding: ESMFold](https://img.shields.io/badge/Folding-ESMFold_v1-emerald.svg)](https://github.com/facebookresearch/esm)
 [![Structural Search: Foldseek](https://img.shields.io/badge/Aligner-Foldseek-orange.svg)](https://github.com/steineggerlab/foldseek)
 [![Host: E. coli](https://img.shields.io/badge/Expression_Host-E._coli_general-brightgreen.svg)](https://github.com/cswaney/codon-transformer)
 
@@ -14,13 +13,12 @@ This repository contains the end-to-end computational discovery, generative desi
 
 Every phase of the project is documented in modular, reproducible experiment reports:
 
-- 🗂️ **[Experiments Suite Overview (`experiments/README.md`)](experiments/README.md):** Architectural roadmap connecting data curation, nucleotide generative design, and multi-tiered biophysical validation.
-- 🔬 **[Experiment 1: In-Context Learning & Initial Discovery (`experiments/experiment1_initial_tests/README.md`)](experiments/experiment1_initial_tests/README.md):** DNA prompt engineering, context depth scaling ($n \in \{2, 4, 8, 16, 32, 64\}$), Evo 2 autoregression, 4-stage screening funnel, and curation of **71 novel de novo designs**.
-- 🧬 **[Experiment 2: Structural Validation & Active-Site Architecture (`experiments/experiment_2_folding/README.md`)](experiments/experiment_2_folding/README.md)** ([v2 Audit Report](experiments/experiment_2_folding/Evo%202%20PETase%20Discovery%20Results%20Interpretation%20and%20Pipeline%20v2%20%281%29.md)): Historical v2 rigid-docking baseline on the Experiment 1 pool. *Linked here for archival completeness only—its results are omitted from this main README as Experiment 3 supersedes it with OpenMM relaxation, dual-ligand flexible docking, all-atom EvoEF2 physics auditing, and benchmark-calibrated triage.*
-- 🚀 **[Experiment 3: Combined Results & Technical Report (`experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb`)](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb):** Primary flagship results across **Module 3** ([README](experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/README.md)), **Modules 4 & 5** (cleft SASA, disulfides, **EvoEF2** stability, **NetSolP-1.0** & **CamSol 3D** solubility, 6-gate triage, and Foldseek `tm_ref` Z-score ranking), and **Module 6** ([README](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/README.md)) gold-standard benchmarking. See also [`experiment_3_modular_plan.md`](experiments/experiment_3_deep_exploration/experiment_3_modular_plan.md).
+- 🏆 **[Experiment 4: Refinement, `n=128` Scaling, Ablation & Boltz-2 Validation (`experiments/experiment_4_refinement/README.md`)](experiments/experiment_4_refinement/README.md):** **Primary flagship campaign** — extended context scaling (`n ∈ {8, 16, 32, 64, 128}`, `T = 0.8`), prompt-composition ablation (`n = 64`), **Boltz-2 co-folding (`207/207` `pLDDT >= 80`)**, OpenMM relaxation, dual-ligand docking, EvoEF2/NetSolP audits, **HE-capped PET-dimer complexes (`24/24`)**, 48-target wet-lab panel, and 9-target GROMACS MD handoff.
 - 🔁 **[Reproducible 3-Phase Pipeline (`pipeline/README.md`)](pipeline/README.md):** Self-contained, already-executed Experiment 4 workflow split into `prompt_engineering/`, `generation/`, and `evaluation/`, each with its own `inputs/`, `outputs/`, and dry-run guide.
-- 🏆 **[Experiment 4: Refinement, `n=128` Scaling, Ablation & Boltz-2 Validation (`experiments/experiment_4_refinement/README.md`)](experiments/experiment_4_refinement/README.md):** Latest completed campaign (**207/207** Boltz-2 `pLDDT >= 80`, **192/199** Stage-1 passers, **24/24** HE-capped PET-dimer audits, 48-target panel, and 9-target GROMACS MD handoff).
-- 🧪 **[Experiment 3 Wet-Lab Panel Report (`experiments/experiment_3_deep_exploration/WETLAB_REPORT.md`)](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md):** Benchmark-calibrated **48-target wet-lab validation panel** ([`wetlab_panel_exp3_48targets.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) | [FASTA](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)), pipeline audit resolutions, EvoEF2 mesophilic stability ceiling analysis, screening proxy caveats, and Panels A–F experimental design.
+- 🗂️ **[Experiments Suite Overview (`experiments/README.md`)](experiments/README.md):** Architectural roadmap connecting data curation, nucleotide generative design, and multi-tiered biophysical validation.
+- 🔬 **[Experiment 1: In-Context Learning & Initial Discovery (`experiments/experiment1_initial_tests/README.md`)](experiments/experiment1_initial_tests/README.md):** Early DNA prompt engineering, context depth scaling (`n ∈ {2, 4, 8, 16, 32, 64}`), and curation of **71 novel de novo designs**.
+- 🧬 **[Experiment 2: Historical Structural Validation Baseline (`experiments/experiment_2_folding/README.md`)](experiments/experiment_2_folding/README.md):** Archival ESMFold + rigid-docking baseline on the Experiment 1 pool. *Superseded by later campaigns and omitted from this main README.*
+- 📦 **[Experiment 3: Prior ESMFold Campaign (`experiments/experiment_3_deep_exploration/WETLAB_REPORT.md`)](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md):** Earlier 140-design ESMFold + OpenMM + Smina + EvoEF2 + NetSolP pipeline (`127/140` Stage-1 passers, 48-target panel) — see also [`exp3_combined_results_report.ipynb`](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb). *Mentioned here only in brief; superseded in this main README by Experiment 4's larger cohort, `n = 128` scaling, ablation, and Boltz-2 co-folding validation.*
 
 ---
 
@@ -51,7 +49,7 @@ Here, we employ **In-Context Learning (ICL) directly on bacterial DNA coding seq
 - **Zero fine-tuning, zero structural backbone conditioning, and zero inverse folding passes.**
 
 ```
-[Prompt Layout (up to ~53 kb)]
+[Prompt Layout (up to 103,152 nt / ~103 kb at n = 128)]
 GGGGGGGG <CDS_1> GGGGGGGG <CDS_2> ... GGGGGGGG <CDS_N> GGGGGGGG <Continuation>
 ```
 
@@ -68,121 +66,116 @@ flowchart TD
         D --> E["DNA Codon Cache<br/>(petase_codons.json)"]
     end
 
-    subgraph Exp1 ["Experiment 1: Initial ICL Discovery"]
-        E --> F["Evo 2 (7B) Autoregressive ICL<br/>Context Sizes: n ∈ {2, 4, 8, 16, 32, 64}"]
-        F --> G["71 Novel De Novo Designs<br/>(Historical Exp 2 Baseline Linked Separately)"]
+    subgraph Prior ["Prior Exploratory Runs (Linked Above Only)"]
+        E --> F["Exp 1 (71 designs) · Exp 2 (rigid baseline)<br/>Exp 3 (140 designs, ESMFold — superseded)"]
     end
 
-    subgraph Exp3 ["Experiment 3: Modular Deep Exploration, Physics Audit & Benchmarking (Modules 1–6)"]
-        E --> O["Modules 1–2: Thermally Stratified 70%-Cluster Prompts<br/>Temperature Sweeps & Contrastive ΔLL Reranking (140 Designs)"]
-        O --> P["Module 3: ESMFold (139/140 pLDDT>=80) → OpenMM AMBER14SB (0.1162 Å)<br/>3D Pocket Audit (129/139) → Flexible Smina 2-HE(MHET) & 3PET Docking"]
-        P --> Q["Modules 4–5: Cleft SASA, Disulfides, EvoEF2 & NetSolP-1.0<br/>6-Gate Stage-1 (127/140) → Foldseek tm_ref Z-Score Ranking"]
-        Q --> R["Module 6: Head-to-Head vs 6 Canonical PETase Benchmarks<br/>(003_LCC +1.279 > Top Gen +1.204; Mesophilic Stability Ceiling)"]
-        R --> S["48-Target Wet-Lab Panel (Panels A–F)<br/>wetlab_panel_exp3_48targets.tsv & WETLAB_REPORT.md"]
-    end
-    subgraph Exp4 ["Experiment 4: n=128 Scaling, Prompt Ablation & Boltz-2 Co-Folding"]
-        E --> T["Phase 1: Extended Prompts (n=8..128) & 4-Arm Ablation (n=64)<br/>pipeline/prompt_engineering/"]
-        T --> U["Phase 2: Evo 2 (7B) T=0.8 Generation<br/>199 Novel Designs (pipeline/generation/)"]
-        U --> V["Phase 3: Boltz-2 (207/207) → OpenMM (0.101 Å) → Smina + EvoEF2 + NetSolP<br/>6-Gate Stage-1 (192/199) + 24/24 PET-Dimer Audit (pipeline/evaluation/)"]
-        V --> W["48-Target Exp 4 Panel & 9-Target GROMACS MD Handoff"]
+    subgraph Exp4 ["Experiment 4 (Flagship): n=128 Scaling, Prompt Ablation & Boltz-2 Validation"]
+        E --> T["Modules 1–2: Extended Prompts (n=8..128) & n=64 Ablation<br/>Evo 2 (7B) T=0.8 → 293 continuations / 199 Novel Designs"]
+        T --> U["Module 4 Justification: 3-Way Folding Benchmark<br/>ESMFold vs. Boltz-2 vs. Chai-1 (30 Shortlist + 2 Crystals)"]
+        U --> V["Unified Boltz-2 + M3–M5 Pipeline (207 Targets)<br/>Boltz-2 (207/207) → OpenMM (0.1005 Å) → Smina + EvoEF2 + NetSolP"]
+        V --> W["6-Gate Stage-1 (192/199) + Foldseek tm_ref Hybrid Z-Score<br/>+ 24/24 HE-Capped PET-Dimer Audit (Burgin 2024)"]
+        W --> X["48-Target Wet-Lab Panel (Panels A–F)<br/>& 9-Target GROMACS MD Handoff (338.15 K)"]
     end
 ```
 
 ---
 
-## 🏆 Experiment 4: Latest Boltz-2 Refinement & Ablation Summary
+## 🏆 Experiment 4: Flagship Boltz-2 Results & Validation Summary
 
-Experiment 4 supersedes ESMFold with **Boltz-2 co-folding** across **207 targets** (`199` novel + `6` Panel F benchmarks + `2` crystal controls `6EQE`, `4EB0`), adds a **4-arm prompt-composition ablation** at `n = 64, T = 0.8`, extends context scaling to **`n = 128`**, and validates the top 20 winners + 4 key benchmarks (`001_IsPETase`, `003_LCC`, `003_LCC_ICCG`, `004_PHL7`) with the **Burgin et al. (2024) HE-capped PET dimer**.
+Experiment 4 is the primary computational campaign of this repository. It retires `T = 0.6` and `T = 1.0` in favor of fixed **`T = 0.8`** (`top_k = 4`, `top_p = 0.92`), extends thermally stratified context scaling to **`n = 128`** (100% coverage of all 81 70%-identity clusters before round-robin fill), runs a prompt-composition ablation at `n = 64`, replaces ESMFold with **Boltz-2 co-folding** across **207 targets** (`199` novel + `6` Panel F benchmarks + `2` crystal controls `6EQE`, `4EB0`), and audits **24 HE-capped PET-dimer complexes** (Burgin et al. 2024).
 
-- **Full Report & Tables:** [`experiments/experiment_4_refinement/README.md`](experiments/experiment_4_refinement/README.md) | [`outputs/boltz2_m345_results/tables/`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/)
-- **Reproducible 3-Phase Pipeline:** [`pipeline/README.md`](pipeline/README.md)
+- **Report & Index:** [`experiments/experiment_4_refinement/README.md`](experiments/experiment_4_refinement/README.md) | [`boltz2_m345_results/tables/`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/)
+- **Pipeline Notebook:** [`exp4_boltz2_modules_3_4_5_pipeline_v2.ipynb`](experiments/experiment_4_refinement/exp4_boltz2_modules_3_4_5_pipeline_v2.ipynb) *(mirrored at [`pipeline/evaluation/evaluation.ipynb`](pipeline/evaluation/evaluation.ipynb))*
 - **Diagnostic Plots:** [`exp4_boltz2_m345_summary.png`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/plots/exp4_boltz2_m345_summary.png) | [`pet_interaction_heatmap.png`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/plots/pet_interaction_heatmap.png)
+- **3D PyMOL Scene:** [`render_pet_interactions.pml`](experiments/experiment_4_refinement/render_pet_interactions.pml)
 
-| Headline Metric | Observed Value | Reference |
+### Generation, Folding & Screening Funnel
+
+| Pipeline Metric | Observed Value | Scope / Notes |
 | :--- | :---: | :--- |
-| **Boltz-2 Co-Folding (`pLDDT >= 80`)** | **`207 / 207` (`100%`)** | Novel mean `95.49`; 6 benchmarks `97.68` |
-| **OpenMM AMBER14SB Relaxation** | **`207 / 207` (`100%`)** | Mean backbone RMSD `0.1005 Å` |
-| **Stage-1 Multi-Gate Pass Rate** | **`192 / 199` (`96.5%`)** | Mean Foldseek `tm_ref = 0.9677` |
-| **Top Novel Candidate** | **`petase_n128_T0.8_seq_17` (`+0.891`)** | `pLDDT = 97.71`, `tm_ref = 0.9824`, `d_attack = 2.60 Å` (vs. `003_LCC = +0.842`) |
-| **HE-Capped PET-Dimer Audit** | **`24 / 24` (`100%`)** | `20` winners + `4` benchmarks |
-| **Ablation (`n = 64, T = 0.8`)** | **Fitness tied (`p = 0.31–0.80`); Novelty `p = 0.0033`** | `curriculum` (`68.8%` `max_pid`) vs. `uniform_random` (`75.0%`); driven by diversity balancing |
-| **Context Scaling (`n = 8 → 128`)** | **`boltz2_iptm` `0.875 → 0.904` (`p = 0.019`)** | `stability_score` slightly dips (`5.43 → 5.34`, `p = 0.031`) |
-| **Next Step (Planned)** | **9-target explicit-solvent GROMACS MD** | [`md_shortlist_9_targets.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/md_shortlist_9_targets.tsv) (338.15 K) |
+| **Evo 2 (7B) Generation (`T = 0.8`)** | **`293` continuations → `199` novel** | `n ∈ {8, 16, 32, 64, 128}` + `n = 64` ablation (`max_pid < 85%`) |
+| **Boltz-2 Co-Folding (`pLDDT >= 80`)** | **`207 / 207` (`100%`)** | Novel mean **`95.49`** (`87.08–98.08`); Passer mean `95.58`; Benchmarks **`97.68`** |
+| **Crystal Control Accuracy (Boltz-2)** | **`6EQE`: `0.747 Å` · `4EB0`: `0.475 Å`** | Mean pLDDT `98.02` (`6EQE`) and `97.84` (`4EB0`) |
+| **OpenMM AMBER14SB Relaxation** | **`207 / 207` (`100%`)** | Mean backbone RMSD **`0.1005 Å`** |
+| **Stage-1 Multi-Gate Pass Rate (6 Gates)** | **`192 / 199` (`96.5%`)** | `pLDDT >= 80`, `seq_triad`, length, `NetSolP >= 0.30`, `active_site_complete`, valid docking |
+| **Foldseek `tm_ref` vs. `6EQE` / `4EB0`** | **`0.9677 ± 0.0124`** | Mean across 192 Stage-1 passers (6 benchmarks: `0.995`) |
+| **C-Terminal Disulfide Conservation** | **`97.9%` (`188 / 192`) passers** | `193 / 199` (`97.0%`) across all novel designs |
+| **NetSolP-1.0 *E. coli* Solubility** | **`199 / 199` (`100%`) pass `>= 0.30`** | Passer mean **`0.515`** (vs. `LCC-ICCG = 0.4288`; `CamSol 3D = 0.689`) |
+| **EvoEF2 Stability (`-energy/res`)** | **`5.341` passers vs. `5.512` bench** | Top-10 novel mean `5.410`; `002_TfCut2 = 5.719`, `003_LCC = 5.639` |
+| **Composite Z-Score (`fitness_boltz2_hybrid`)** | **Bench `+0.558` vs. Passers `0.000`** | Top novel **`+0.891`** (`petase_n128_T0.8_seq_17`) vs. `003_LCC` **`+0.842`** |
+| **HE-Capped PET-Dimer Audit (Burgin 2024)** | **`24 / 24` (`100%`) bound, `0` clashes** | 20 winners + 4 benchmarks; median `d_attack = 3.21 Å` (`2.53–6.49 Å`); `23/24` intact triad* |
 
----
+*\*In the PET-dimer run, `001_IsPETase` had a displaced His–Asp distance (`8.38 Å`), and `0/24` simultaneously satisfied strict Bürgi–Dunitz angle + distance cutoffs.*
 
-## 🧪 Experiment 3: ESMFold Flagship Results & Audit Summary (Modules 3–6)
+### Prompt-Composition Ablation (`n = 64, T = 0.8`) & Context-Scaling Audit
 
-Experiment 3 represents the definitive computational campaign of this repository, upgrading earlier baselines with **cluster-balanced thermally stratified prompts**, **OpenMM AMBER14SB local relaxation**, **complete-pocket pre-filtering**, **dual-ligand (`2-HE(MHET)` + `3PET`) flexible Smina docking**, **EvoEF2 all-atom folding stability**, **NetSolP-1.0 (`ESM12`) & CamSol 3D solubility proxies**, **6-gate Stage-1 triage & Foldseek-weighted Z-score ranking**, and **Module 6 head-to-head benchmarking against 6 canonical PETases**.
+An audit of [`prompts_ablation_n064.json`](experiments/experiment_4_refinement/outputs/prompts_ablation_n064.json), [`generated_continuations_grid.tsv`](experiments/experiment_4_refinement/outputs/generated_continuations_grid.tsv), and [`ranked_exp4_candidates.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/ranked_exp4_candidates.tsv) revealed a nuanced picture:
 
-- **Aggregated Notebook:** [`exp3_combined_results_report.ipynb`](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb)
-- **Wet-Lab Panel & Technical Report:** [`WETLAB_REPORT.md`](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md) | [`wetlab_panel_exp3_48targets.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) | [`wetlab_panel_exp3_48targets.faa`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)
+- **Duplicate-arm caveat (3 distinct arms + 1 accidental replicate):** Because the pool only contains **11 thermophilic sequences across 11 clusters** and `prompt_sampler.py` omits `mode` from the prompt RNG seed, `ablation_thermo_curriculum_n064` and `ablation_thermo_enriched_n064` produced **50/50 bit-for-bit identical prompts** (`mean_jaccard = 1.000`). Different decoding seeds in Module 2 turned them into an independent replicate rather than two distinct prompt designs.
+- **Cluster balancing → Strong novelty & diversity win:**
+  - `balanced_unordered` (`n = 29` novel): median `max_pid` **`68.2%`** (`0.0%` > 75% PID; **`0/29` memorized `≥85%`** in coherent set), vs. `uniform_random` (`n = 31` novel) median **`75.0%`** (`45.2%` > 75% PID) — MWU **`p = 1.2e-5`** (prompt-level `N = 10`: `p = 0.0046`).
+  - `curriculum` (**`68.8%`**, `p = 0.0034`) and `thermo_enriched` (**`70.1%`**, `p = 0.0129`) also beat `uniform_random`, and balanced arms hit **`13–17` unique pool clusters** vs. **`8`** for `uniform_random`.
+- **Thermo-curriculum → Clear thermophilic-clade steering (with dilution at high `n`):**
+  - *Nearest-hit thermophilic rate (`n = 64` coherent):* `curriculum` **`33.3%`** (`11/33`) and `thermo_enriched` **`31.2%`** (`10/32`) vs. `balanced_unordered` **`10.3%`** (`3/29`) and `uniform_random` **`9.4%`** (`3/32`) — pooled **`32.3%` vs. `9.8%`, OR = `4.38`, Fisher `p = 0.0023`** (novel-only: `26.3%` vs. `10.0%`, `p = 0.0295`).
+  - *Contrastive `ΔLL` (novel `n = 64`):* `curriculum` (`+0.051`) and `thermo_enriched` (`+0.078`) exceeded `balanced_unordered` (`-0.002`) and `uniform_random` (`+0.002`; KW `p = 0.0238`, prompt-level `p = 0.0100`), tracking clade steering (`Spearman(ΔLL, hit_Tm) = +0.536`, `p = 3.2e-16`).
+  - *Recency copy-bias & dilution:* `9/49` in-prompt `curr+enr` hits copied/matched the exact last exemplar (`051_PAZy_171_PHL-2`, `Tm = 79 °C`; `0/29` and `0/32` in unordered arms). Across context depth (`n = 8 → 128`), coherent thermo-hit rate fell as the 11 thermo exemplars were diluted (`70.6% → 80.8% → 68.8% → 33.3% → 11.4%`, `ρ = -0.509`, `p = 8.7e-11`).
+- **Structural quality, stability & fitness → Null (and underpowered):** All 4 arms saturate Stage-1 pass rates (`96.6–100%`), `pLDDT` (`95.0–95.8`), `ipTM` (`0.875–0.896`), `EvoEF2` (`5.29–5.37`), and `fitness_boltz2_hybrid` (medians `+0.134`, `-0.053`, `-0.199`, `+0.141`; KW `p = 0.205`). Because `n ≈ 29/arm` only detects large effects (MDE `d = 0.74`) and `max_pid` positively correlates with `EvoEF2`/`fitness`/`pLDDT`, this does not disprove thermo-prompting—true `Tm` must be tested by MD or wet-lab assays.
+- **Context scaling (`n = 8 → 128`, `curriculum`):** `boltz2_iptm` rises (`0.874 → 0.898`, MWU `p = 0.020`, `ρ = +0.221`, `p = 0.019`), while `EvoEF2` `stability_score` dips slightly (`5.405 → 5.330`, MWU `p = 0.032`; `ρ = -0.134`, `p = 0.157`).
 
-### Pipeline Verification & Audit Resolutions
-- **Activation of Structural Reference Scoring ($Z(\text{TM}_{\text{ref}})$):** Module 5 automatically generated [`foldseek_vs_references.m8`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/foldseek_vs_references.m8) against crystal standards `6EQE` and `4EB0`, yielding a mean Foldseek TM-score of **`0.9633 ± 0.0119`** across Stage-1 passers. Restoring this `20%` weight in the Stage-2 composite Z-score corrected the benchmark hierarchy: wild-type **`003_LCC`** rose to **`+1.2792`**, outscoring all 127 generated designs (top generated design: **`petase_n064_T0.8_seq_38`** at **`+1.2041`**), with the 6-benchmark mean (**`+0.734`**) cleanly exceeding the generated cohort mean (**`0.000`**).
-- **Removal of Unvalidated Linear $T_m$ Extrapolation:** The unvalidated 2-point linear `predicted_tm` ($^\circ\text{C}$) fit was removed from Modules 4, 5, and 6. Stability is reported directly as raw all-atom physics-based **EvoEF2 stability** (`-energy/res` in `kcal/mol/res`).
-- **Transparent Methodological Framing:** One ESMFold failure (`petase_n064_T1.0_seq_38`, `pLDDT = 40.87`) lacked a relaxed PDB and was cleanly eliminated in Stage 1 with zero effect on Module 5 or Module 6 rankings.
+### Top 10 Ranked Experiment 4 Candidates ([`ranked_exp4_candidates.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/ranked_exp4_candidates.tsv))
 
-### Generation & Screening Funnel
+| Rank | Candidate ID | Context `n` / Mode | Boltz-2 pLDDT | `tm_ref` | Boltz-2 ipTM | Max %ID | Ser–His / His–Asp (Å) | Boltz-2 `d_attack` (Å) | Combined ΔG (kcal/mol) | EvoEF2 `-E/res` | NetSolP | Hybrid Fitness |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **`petase_n128_T0.8_seq_17`** | 128 / `curriculum` | 97.71 | 0.9824 | 0.873 | 74.7% | 2.87 / 2.77 | **2.60** | -5.273 | 5.2963 | 0.5156 | **+0.8910** |
+| **2** | **`petase_n008_T0.8_seq_39`** | 8 / `curriculum` | 97.55 | 0.9663 | 0.855 | 68.8% | 2.91 / 2.79 | **2.65** | -5.692 | 5.2617 | 0.4660 | **+0.7551** |
+| **3** | **`ablation_thermo_enriched_n064_T0.8_seq_10`** | 64 / `thermo_enriched`* | 96.94 | 0.9706 | 0.838 | 72.4% | 2.97 / 2.80 | 3.84 | -5.722 | 5.3832 | 0.5132 | **+0.6545** |
+| **4** | **`petase_n008_T0.8_seq_1`** | 8 / `curriculum` | 95.61 | 0.9707 | 0.858 | **66.2%** | 2.85 / 2.88 | **3.03** | -5.314 | **5.4945** | 0.4780 | +0.6411 |
+| **5** | **`ablation_uniform_random_n064_T0.8_seq_5`** | 64 / `uniform_random` | 97.85 | 0.9751 | **0.927** | 77.2% | 2.88 / 2.79 | 7.33 | -5.524 | 5.4811 | 0.4604 | +0.6294 |
+| **6** | **`ablation_thermo_enriched_n064_T0.8_seq_4`** | 64 / `thermo_enriched`* | 97.50 | 0.9810 | 0.897 | 72.9% | 2.84 / 2.77 | 7.18 | -5.266 | 5.4605 | 0.4943 | +0.5957 |
+| **7** | **`petase_n032_T0.8_seq_24`** | 32 / `curriculum` | 96.54 | 0.9688 | 0.913 | 82.6% | 2.89 / 2.78 | 6.82 | **-5.747** | 5.4444 | 0.4342 | +0.5675 |
+| **8** | **`ablation_balanced_unordered_n064_T0.8_seq_26`** | 64 / `balanced_unordered` | 97.96 | 0.9756 | 0.859 | 70.0% | 2.81 / 2.78 | 3.91 | -5.435 | 5.3899 | **0.5731** | +0.5596 |
+| **9** | **`petase_n064_T0.8_seq_22`** | 64 / `curriculum` | 97.06 | **0.9846** | 0.914 | 70.6% | 2.87 / 2.79 | 6.62 | -5.422 | 5.4931 | 0.5229 | +0.5489 |
+| **10** | **`ablation_balanced_unordered_n064_T0.8_seq_33`** | 64 / `balanced_unordered` | **98.00** | 0.9740 | 0.911 | 71.8% | 2.87 / 2.78 | 7.82 | -5.250 | 5.3988 | 0.4529 | +0.5482 |
 
-| Pipeline Metric | Observed Value | Scope / Reference |
-| :--- | :---: | :--- |
-| **ESMFold Structural Folding ($\text{pLDDT} \ge 80$)** | **`139 / 140` (`99.3%`)** | Full generated cohort; mean `pLDDT = 90.54` (`90.537`, max `96.030`) |
-| **OpenMM Constrained Relaxation (AMBER14SB)** | **`139 / 139` (`100.0%`)** | Mean backbone RMSD `0.1162 Å` (`0.095–0.163 Å`), no fold drift |
-| **Stage-1 Multi-Gate Pass Rate (6 Gates)** | **`127 / 140` (`90.7%`)** | `pLDDT >= 80`, `seq_triad`, `241 <= L <= 306`, `NetSolP >= 0.30`, `active_site_complete`, `combined_affinity < 0` |
-| **Foldseek TM-score vs. Crystal Standards** | **`0.9633 ± 0.0119`** | Stage-1 passers vs. `6EQE` and `4EB0` |
-| **C-Terminal Disulfide Conservation** | **`94.2%` (`131 / 139`)** | Folded structures retaining C-terminal disulfide |
-| **NetSolP-1.0 *E. coli* Solubility Baseline** | **`140 / 140` (`100%`)** | Cohort mean `0.516` vs. `LCC-ICCG` baseline `0.3575` (developability sanity check) |
-| **Stage-2 Composite Z-Score (Benchmarks vs. Cohort)** | **`+0.734` vs. `0.000`** | `003_LCC`: `+1.2792`; Top generated: `+1.2041` |
+*\*`thermo_enriched` prompts at `n = 64` are identical to `curriculum` prompts (independent decoding seeds).*
 
-### All-Atom Stability Ceiling (EvoEF2) & Screening Proxy Audit
-- **Mesophilic Stability Ceiling:** Evaluating all relaxed structures with **EvoEF2** (`-energy/res` in `kcal/mol/res`) shows raw Evo 2 ICL generation clusters near mesophilic packing stability: generated cohort mean **`5.037`** and top-10 generated stability mean **`5.322`** sit near mesophilic `IsPETase` (**`5.263`**) and `Fast-PETase` (**`5.310`**), remaining below thermophilic cutinases `PHL7` (**`5.374`**), `TfCut2` (**`5.466`**), `LCC-ICCG` (**`5.544`**), and `WT LCC` (**`5.566`**). Evo 2 ICL is therefore best positioned as a **novel scaffold generator** to be paired with downstream structure-guided thermostabilization (e.g., ThermoMPNN, ProteinMPNN, or rational disulfide engineering) for industrial PET depolymerization ($> 70^\circ\text{C}$).
-- **Proxy Calibration Caveats (Module 6 Audit):**
-  - *EvoEF2 Disulfide Blindness:* Scores `LCC-ICCG` ($T_m = 94^\circ\text{C}$, `5.5437`) below `WT LCC` ($T_m = 71^\circ\text{C}$, `5.5663`) because empirical force fields do not capture unfolded-state entropic stabilization from engineered covalent disulfides (`D238C/S283C`).
-  - *Static Smina Docking & Cleft SASA (Goodhart's Law):* `0 / 129` generated and `0 / 6` natural benchmarks pass simultaneous Bürgi-Dunitz angle (`[95°, 115°]`) + distance (`<= 3.5 Å`) cutoffs (`4 / 6` benchmarks and `100 / 127` passers clear the coarse steric approach gate `d <= 4.0 Å`; `IsPETase` `6.50 Å` and `Fast-PETase` `6.21 Å` fail it). `LCC-ICCG` ranks `5th / 6` (`+0.4889`) due to a tighter cleft (`269.46 Å²`) and poor `3PET` pose (`d = 5.09 Å`). The composite Z-score is strictly an internal triage heuristic, not proof of superior catalytic turnover.
-  - *NetSolP-1.0 (`>= 0.30`):* `140 / 140` generated designs meet or exceed `LCC-ICCG` (`0.3575`), acting as a non-selective developability sanity check (companion `camsol_3d_proxy` mean `0.705`).
+### Head-to-Head Benchmark vs. Generated Cohort ([`benchmark_master_table_boltz2.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/benchmark_master_table_boltz2.tsv))
 
-### Top 10 Ranked Experiment 3 Candidates ([`ranked_exp3_candidates.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/ranked_exp3_candidates.tsv))
-
-| Rank | Candidate ID | Context $n$ / $T$ | ESMFold pLDDT | Foldseek `tm_ref` | Max %ID | Ser–His / His–Asp ($\text{\AA}$) | Min Attack Dist ($\text{\AA}$) | Combined $\Delta G$ (kcal/mol) | EvoEF2 `stability_score` (kcal/mol/res) | NetSolP Solubility | Fitness Score |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **`petase_n064_T0.8_seq_38`** | 64 / 0.8 | 93.78 | 0.9722 | 79.8% | 2.92 / 2.95 | 3.66 | -6.042 | 5.3458 | 0.5029 | **+1.2041** |
-| **2** | **`petase_n064_T1.0_seq_3`**  | 64 / 1.0 | 92.88 | 0.9673 | 73.8% | 2.87 / 3.03 | **3.13** | -6.076 | 5.2003 | 0.5062 | **+1.1196** |
-| **3** | **`petase_n016_T0.8_seq_34`** | 16 / 0.8 | 91.42 | 0.9755 | 73.7% | 2.99 / 3.01 | 3.67 | **-6.212** | 5.0202 | 0.5199 | **+0.9574** |
-| **4** | **`petase_n008_T0.8_seq_34`** | 8 / 0.8  | **96.03** | 0.9731 | 82.1% | 2.99 / 2.87 | 3.57 | -5.322 | 4.7928 | 0.5811 | +0.8785 |
-| **5** | **`petase_n064_T1.0_seq_7`**  | 64 / 1.0 | 93.19 | **0.9831** | 70.4% | 3.00 / 2.85 | 3.68 | -5.620 | 5.1768 | 0.5588 | +0.8177 |
-| **6** | **`petase_n008_T1.0_seq_31`** | 8 / 1.0  | 93.27 | 0.9680 | 69.6% | 3.03 / 2.97 | **3.24** | -5.629 | 4.8337 | 0.6030 | +0.7818 |
-| **7** | **`petase_n032_T1.0_seq_18`** | 32 / 1.0 | 93.34 | 0.9700 | **60.7%** | 2.99 / 2.91 | 3.41 | -5.609 | 4.7564 | 0.5818 | +0.7056 |
-| **8** | **`petase_n032_T1.0_seq_29`** | 32 / 1.0 | 92.79 | 0.9655 | **60.8%** | 2.83 / 2.88 | **3.26** | -5.653 | 5.1142 | **0.6253** | +0.7014 |
-| **9** | **`petase_n032_T0.8_seq_4`**  | 32 / 0.8 | 93.13 | 0.9711 | 65.2% | 2.95 / 2.99 | 3.53 | -5.171 | **5.3707** | 0.4442 | +0.6761 |
-| **10**| **`petase_n008_T0.8_seq_40`** | 8 / 0.8  | 91.62 | 0.9562 | 68.7% | 2.94 / 3.05 | **3.13** | -5.867 | 5.1500 | 0.4912 | +0.6471 |
-
-### Module 6 Head-to-Head Benchmark vs. Generated Cohort ([`benchmark_vs_generated_comparison.tsv`](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/benchmark_results/benchmark_vs_generated_comparison.tsv))
-
-| Metric | Benchmark Mean (6 Standards) | Benchmark Best | Generated Mean (127 Passers) | Generated Top-10 Mean |
+| Metric | Benchmark Mean (6 Standards) | Benchmark Best | Generated Mean (192 Passers) | Generated Top-10 Mean |
 | :--- | :---: | :---: | :---: | :---: |
-| **`mean_plddt`** | 94.458 | 95.530 | 91.143 | 94.211 |
-| **`tm_ref`** | 0.990 | 0.997 | 0.963 | 0.978 |
-| **`combined_affinity` (kcal/mol)** | -4.937 | -5.487 | -5.193 | -5.950 |
-| **`min_attack_dist` ($\text{\AA}$)** | 4.470 | 3.340 | 3.997 | 3.208 |
-| **`combined_nac_score`** | 0.505 | 0.807 | 0.493 | 0.868 |
-| **`cleft_hydrophobic_sasa` ($\text{\AA}^2$)** | 334.042 | 367.520 | 387.276 | 478.185 |
-| **`stability_score` (`-EvoEF2/res`, kcal/mol/res)** | 5.420 | **5.566** | 5.037 | 5.322 |
-| **`solubility_score` (NetSolP-1.0)** | 0.442 | 0.504 | 0.515 | 0.628 |
-| **`fitness_score` (Internal Z-score)** | 0.734 | **1.279 (`003_LCC`)** | 0.000 | 0.849 |
+| **`mean_plddt`** | 97.678 | 98.150 (`001_IsPETase`) | 95.583 | 97.272 |
+| **`tm_ref`** | 0.995 | 1.002 (`001_IsPETase` / `Fast`) | 0.968 | 0.975 |
+| **`boltz2_iptm`** | 0.876 | 0.905 (`003_LCC_ICCG`) | 0.888 | 0.884 |
+| **`boltz2_d_attack` (Å)** | 7.294 | 6.930 (`003_LCC_ICCG`) | 6.890 | **5.180** |
+| **`combined_affinity` (kcal/mol)** | -5.224 | -5.451 (`002_TfCut2`) | -5.154 | **-5.464** |
+| **`min_attack_dist` (Å)** | 3.937 | 3.170 (`001_IsPETase`) | 3.822 | 3.737 |
+| **`combined_nac_score`** | 0.667 | 0.886 (`004_PHL7`) | 0.671 | 0.723 |
+| **`cleft_hydrophobic_sasa` (Å²)** | 341.702 | 373.400 (`003_LCC_ICCG`) | 363.176 | 379.439 |
+| **`stability_score` (`-EvoEF2/res`)** | **5.512** | **5.719 (`002_TfCut2`)** | 5.341 | 5.410 |
+| **`solubility_score` (NetSolP-1.0)** | 0.481 | 0.537 (`004_PHL7`) | **0.515** | 0.491 |
+| **`fitness_boltz2_hybrid`** | **+0.558** | +0.842 (`003_LCC`) | 0.000 | **+0.639** |
 
-### Experimental Validation: 48-Target Wet-Lab Panel ([Full Wet-Lab Report](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md))
+**Proxy calibration caveats:**
+- **EvoEF2 disulfide blindness:** Empirical packing energy scores `003_LCC_ICCG` (`Tm = 94 °C`, `5.5844`) below `003_LCC` (`Tm = 71 °C`, `5.6391`) and `002_TfCut2` (`Tm = 71 °C`, `5.7194`); across the 6 benchmarks, EvoEF2 correlates only weakly with experimental `Tm` (`ρ = +0.46`, `p = 0.35`).
+- **Strict NAC cutoff & `004_PHL7` outlier:** `0/192` passers and `0/6` benchmarks meet the strict simultaneous Boltz-2 ester NAC gate (whereas `161/192` passers and `5/6` benchmarks pass `2-HE(MHET)` Smina NAC); `004_PHL7` scores `-0.101` due to lower `boltz2_iptm` (`0.770`) and longer `boltz2_d_attack` (`8.58 Å`). The composite Z-score is strictly an internal triage heuristic, not proof of superior catalysis.
+- **NetSolP-1.0 saturation:** `199/199` novel designs pass `>= 0.30` (mean `0.515` vs. `LCC-ICCG = 0.4288`), serving as a developability sanity check.
 
-To test both whether Evo 2 ICL scaffolds are catalytically active on PET and whether the Stage-2 composite Z-score genuinely enriches for activity over unranked gate-passers, the [`48`-target wet-lab panel](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) ([FASTA](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)) is stratified into six functional arms:
+### Experimental Validation: 48-Target Wet-Lab Panel & 9-Target MD Shortlist
+
+- **Wet-Lab Panel:** [`wetlab_panel_exp4_48targets.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/wetlab_panel_exp4_48targets.tsv) | [`.faa`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/wetlab_panel_exp4_48targets.faa)
+- **GROMACS MD Handoff (Planned Next, `338.15 K` / 65 °C):** [`md_shortlist_9_targets.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/md_shortlist_9_targets.tsv) | [`exp4_targeted_gromacs_md.ipynb`](experiments/experiment_4_refinement/module_5_targeted_gromacs_md/exp4_targeted_gromacs_md.ipynb)
 
 | Panel | Category | Count | Experimental Role |
 | :---: | :--- | :---: | :--- |
-| **Panel A** | Top Structural Leads (`A_structural_lead`) | **12** | Highest Stage-2 composite Z-score designs (`+0.6056` to `+1.2041`, led by `petase_n064_T0.8_seq_38`) |
-| **Panel B** | Deep-Novelty Farthest-Point (`B_deep_novelty`) | **12** | Maximally diverse Stage-1 passers (`55.2%–64.3%` PID) testing activity across distant sequence space |
-| **Panel C** | `Trp159` Groove Rescues (`C_ispetase_groove_rescue`) | **8** | Targeted substrate-binding groove variants evaluating aromatic cleft geometry |
-| **Panel D** | Random Gate-Passers (`D_random_control`) | **6** | Unranked Stage-1 passers serving as a calibration control for Stage-2 Z-score enrichment |
-| **Panel E** | Catalytic `Ser -> Ala` Knockouts (`E_catalytic_ko_S_to_A`) | **4** | Active-site nucleophile knockouts of the top 4 Panel A leads serving as strict negative controls |
-| **Panel F** | Canonical Benchmark Standards (`F_natural_standard`) | **6** | Reference standards (`IsPETase`, `Fast-PETase`, `PHL7`, `TfCut2`, `WT LCC`, `LCC-ICCG`) |
+| **Panel A** | Priority Structural Leads (`A_structural_lead`) | **12** | High EvoEF2 (`>= PHL7`) + intact triad + Boltz-2 `d_attack <= 3.5 Å` priority leads (`max_pid` `63.8–83.7%`) |
+| **Panel B** | Deep-Novelty Farthest-Point (`B_deep_novelty`) | **12** | Maximally diverse passers (`max_pid` `59.9–66.5%`) testing distant sequence space |
+| **Panel C** | `Trp159` Groove Rescues (`C_ispetase_groove_rescue`) | **8** | All `8/8` carry `W159` to probe aromatic substrate-groove rescue |
+| **Panel D** | Random Gate-Passers (`D_random_control`) | **6** | Unranked Stage-1 passers calibrating composite-score enrichment |
+| **Panel E** | Catalytic `Ser → Ala` Knockouts (`E_catalytic_ko_S_to_A`) | **4** | Active-site nucleophile knockouts of the top 4 Panel A leads (`petase_n008_T0.8_seq_1`, `petase_n064_T0.8_seq_4`, `petase_n008_T0.8_seq_27`, `ablation_thermo_enriched_n064_T0.8_seq_5`) |
+| **Panel F** | Canonical Benchmark Standards (`F_natural_standard`) | **6** | `IsPETase`, `Fast-PETase`, `PHL7`, `TfCut2`, `WT LCC`, `LCC-ICCG` |
+
+*(The 9-target GROMACS MD shortlist combines the top 4 Panel A leads + top 2 Panel B novelty picks + `003_LCC_ICCG`, `001_IsPETase`, and `004_PHL7`.)*
 
 ---
 
@@ -210,39 +203,17 @@ evo_2_try/
 │
 └── experiments/                               # Modular experimental suites
     ├── README.md                              # Experiments directory overview & cross-comparisons
-    ├── experiment1_initial_tests/             # Phase 1: In-context generation & discovery
-    │   ├── README.md                          # Experiment 1 full report
-    │   ├── exp1_initial_discovery.ipynb       # Evo 2 (7B) generation notebook
-    │   └── designs_71_novel.faa               # 71 curated novel de novo sequences
-    ├── experiment_2_folding/                  # Historical v2 baseline (linked only; superseded by Exp 3)
-    │   ├── README.md                          # Experiment 2 full report & audited v2 results
-    │   └── Evo 2 PETase Discovery Results Interpretation and Pipeline v2 (1).md
-    ├── experiment_3_deep_exploration/         # ESMFold flagship: Modular exploration, relaxation & benchmarking
-        ├── WETLAB_REPORT.md                   # Technical & 48-target wet-lab panel validation report
-        ├── experiment_3_modular_plan.md       # Experiment 3 architectural plan
-        ├── exp3_combined_results_report.ipynb # Aggregated results notebook & report (Modules 3, 4+5, 6)
-        ├── module_1_prompt_engineering/       # MMseqs2 70%-cluster balanced & thermally stratified prompts
-        ├── module_2_decoding_sweeps/          # Temperature/min-p sweeps & contrastive ΔLL reranking
-        ├── module_3_structural_relaxation_and_docking/
-        │   ├── README.md                      # Module 3 guide, results & explainability analysis
-        │   ├── exp3_module_3_structural_relaxation_and_docking.ipynb
-        │   └── module_3_results/              # ESMFold, OpenMM relaxation, pocket & Smina docking TSVs + PNG
-        ├── module_4_biophysical_proxies/      # Interfacial cleft SASA, disulfides, EvoEF2 & NetSolP-1.0/CamSol
-        ├── module_5_triage_and_panel/
-        │   ├── exp3_module_4_and_5_triage_and_panel.ipynb
-        │   └── module_5_results/              # NetSolP CSV, 6-gate audit, Z-score ranking & 48-target panel (.tsv/.faa)
-        └── module_6_reference_benchmarking/
-            ├── README.md                      # Module 6 reference standards guide & benchmark results
-            ├── exp3_module_6_reference_benchmarking.ipynb
-            ├── exp3_module_6_stability_solubility_pilot.ipynb
-            └── benchmark_results/             # 6-reference master table, NetSolP CSV & head-to-head comparison
-    └── experiment_4_refinement/               # Latest: n=128 scaling, ablation, Boltz-2 M3-M5 & MD handoff
-        ├── README.md                          # Experiment 4 summary, ablation verdict & outputs index
+    ├── experiment1_initial_tests/             # Early ICL discovery (71 novel designs)
+    ├── experiment_2_folding/                  # Historical rigid-docking baseline (linked only)
+    ├── experiment_3_deep_exploration/         # Prior ESMFold campaign (superseded by Exp 4)
+    └── experiment_4_refinement/               # Flagship: n=128 scaling, ablation, Boltz-2 M3–M5 & MD handoff
+        ├── README.md                          # Experiment 4 summary, ablation notes & outputs index
         ├── exp4_boltz2_modules_3_4_5_pipeline_v2.ipynb
-        ├── module_1_prompt_engineering/       # Extended-context & ablation prompt scripts
+        ├── render_pet_interactions.pml        # PyMOL 3D visualization script for featured complexes
+        ├── module_1_prompt_engineering/       # Extended-context (n=8..128) & n=64 ablation scripts
         ├── module_2_decoding_sweeps/          # T=0.8 scaling & ablation generation notebook
-        ├── module_3_local_audits/             # Exp 3 cohort audits & sensitivity report
-        ├── module_4_orthogonal_folding/       # 3-way ESMFold/Boltz-2/Chai-1 benchmark
+        ├── module_3_local_audits/             # Prior-cohort audits & sensitivity report
+        ├── module_4_orthogonal_folding/       # 3-way ESMFold / Boltz-2 / Chai-1 benchmark
         ├── module_5_targeted_gromacs_md/      # Planned 9-target explicit-solvent MD notebook
         └── outputs/
             ├── boltz2_m345_results/           # Final Exp 4 tables/ (20) & plots/ (2)
