@@ -1,6 +1,7 @@
 # De Novo Enzymatic Plastic Degradation via Genomic In-Context Learning (Evo 2)
 
 [![Model: Evo 2 (7B)](https://img.shields.io/badge/Model-Evo_2_(7B)-blueviolet.svg)](https://github.com/evo-design/evo2_flash)
+[![Folding: Boltz-2](https://img.shields.io/badge/Co--Folding-Boltz--2-blue.svg)](https://github.com/jwohlwend/boltz)
 [![Folding: ESMFold](https://img.shields.io/badge/Folding-ESMFold_v1-emerald.svg)](https://github.com/facebookresearch/esm)
 [![Structural Search: Foldseek](https://img.shields.io/badge/Aligner-Foldseek-orange.svg)](https://github.com/steineggerlab/foldseek)
 [![Host: E. coli](https://img.shields.io/badge/Expression_Host-E._coli_general-brightgreen.svg)](https://github.com/cswaney/codon-transformer)
@@ -17,6 +18,8 @@ Every phase of the project is documented in modular, reproducible experiment rep
 - 🔬 **[Experiment 1: In-Context Learning & Initial Discovery (`experiments/experiment1_initial_tests/README.md`)](experiments/experiment1_initial_tests/README.md):** DNA prompt engineering, context depth scaling ($n \in \{2, 4, 8, 16, 32, 64\}$), Evo 2 autoregression, 4-stage screening funnel, and curation of **71 novel de novo designs**.
 - 🧬 **[Experiment 2: Structural Validation & Active-Site Architecture (`experiments/experiment_2_folding/README.md`)](experiments/experiment_2_folding/README.md)** ([v2 Audit Report](experiments/experiment_2_folding/Evo%202%20PETase%20Discovery%20Results%20Interpretation%20and%20Pipeline%20v2%20%281%29.md)): Historical v2 rigid-docking baseline on the Experiment 1 pool. *Linked here for archival completeness only—its results are omitted from this main README as Experiment 3 supersedes it with OpenMM relaxation, dual-ligand flexible docking, all-atom EvoEF2 physics auditing, and benchmark-calibrated triage.*
 - 🚀 **[Experiment 3: Combined Results & Technical Report (`experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb`)](experiments/experiment_3_deep_exploration/exp3_combined_results_report.ipynb):** Primary flagship results across **Module 3** ([README](experiments/experiment_3_deep_exploration/module_3_structural_relaxation_and_docking/README.md)), **Modules 4 & 5** (cleft SASA, disulfides, **EvoEF2** stability, **NetSolP-1.0** & **CamSol 3D** solubility, 6-gate triage, and Foldseek `tm_ref` Z-score ranking), and **Module 6** ([README](experiments/experiment_3_deep_exploration/module_6_reference_benchmarking/README.md)) gold-standard benchmarking. See also [`experiment_3_modular_plan.md`](experiments/experiment_3_deep_exploration/experiment_3_modular_plan.md).
+- 🔁 **[Reproducible 3-Phase Pipeline (`pipeline/README.md`)](pipeline/README.md):** Self-contained, already-executed Experiment 4 workflow split into `prompt_engineering/`, `generation/`, and `evaluation/`, each with its own `inputs/`, `outputs/`, and dry-run guide.
+- 🏆 **[Experiment 4: Refinement, `n=128` Scaling, Ablation & Boltz-2 Validation (`experiments/experiment_4_refinement/README.md`)](experiments/experiment_4_refinement/README.md):** Latest completed campaign (**207/207** Boltz-2 `pLDDT >= 80`, **192/199** Stage-1 passers, **24/24** HE-capped PET-dimer audits, 48-target panel, and 9-target GROMACS MD handoff).
 - 🧪 **[Experiment 3 Wet-Lab Panel Report (`experiments/experiment_3_deep_exploration/WETLAB_REPORT.md`)](experiments/experiment_3_deep_exploration/WETLAB_REPORT.md):** Benchmark-calibrated **48-target wet-lab validation panel** ([`wetlab_panel_exp3_48targets.tsv`](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.tsv) | [FASTA](experiments/experiment_3_deep_exploration/module_5_triage_and_panel/module_5_results/wetlab_panel_exp3_48targets.faa)), pipeline audit resolutions, EvoEF2 mesophilic stability ceiling analysis, screening proxy caveats, and Panels A–F experimental design.
 
 ---
@@ -77,11 +80,38 @@ flowchart TD
         Q --> R["Module 6: Head-to-Head vs 6 Canonical PETase Benchmarks<br/>(003_LCC +1.279 > Top Gen +1.204; Mesophilic Stability Ceiling)"]
         R --> S["48-Target Wet-Lab Panel (Panels A–F)<br/>wetlab_panel_exp3_48targets.tsv & WETLAB_REPORT.md"]
     end
+    subgraph Exp4 ["Experiment 4: n=128 Scaling, Prompt Ablation & Boltz-2 Co-Folding"]
+        E --> T["Phase 1: Extended Prompts (n=8..128) & 4-Arm Ablation (n=64)<br/>pipeline/prompt_engineering/"]
+        T --> U["Phase 2: Evo 2 (7B) T=0.8 Generation<br/>199 Novel Designs (pipeline/generation/)"]
+        U --> V["Phase 3: Boltz-2 (207/207) → OpenMM (0.101 Å) → Smina + EvoEF2 + NetSolP<br/>6-Gate Stage-1 (192/199) + 24/24 PET-Dimer Audit (pipeline/evaluation/)"]
+        V --> W["48-Target Exp 4 Panel & 9-Target GROMACS MD Handoff"]
+    end
 ```
 
 ---
 
-## 🧪 Experiment 3: Latest Results & Audit Summary (Modules 3–6)
+## 🏆 Experiment 4: Latest Boltz-2 Refinement & Ablation Summary
+
+Experiment 4 supersedes ESMFold with **Boltz-2 co-folding** across **207 targets** (`199` novel + `6` Panel F benchmarks + `2` crystal controls `6EQE`, `4EB0`), adds a **4-arm prompt-composition ablation** at `n = 64, T = 0.8`, extends context scaling to **`n = 128`**, and validates the top 20 winners + 4 key benchmarks (`001_IsPETase`, `003_LCC`, `003_LCC_ICCG`, `004_PHL7`) with the **Burgin et al. (2024) HE-capped PET dimer**.
+
+- **Full Report & Tables:** [`experiments/experiment_4_refinement/README.md`](experiments/experiment_4_refinement/README.md) | [`outputs/boltz2_m345_results/tables/`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/)
+- **Reproducible 3-Phase Pipeline:** [`pipeline/README.md`](pipeline/README.md)
+- **Diagnostic Plots:** [`exp4_boltz2_m345_summary.png`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/plots/exp4_boltz2_m345_summary.png) | [`pet_interaction_heatmap.png`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/plots/pet_interaction_heatmap.png)
+
+| Headline Metric | Observed Value | Reference |
+| :--- | :---: | :--- |
+| **Boltz-2 Co-Folding (`pLDDT >= 80`)** | **`207 / 207` (`100%`)** | Novel mean `95.49`; 6 benchmarks `97.68` |
+| **OpenMM AMBER14SB Relaxation** | **`207 / 207` (`100%`)** | Mean backbone RMSD `0.1005 Å` |
+| **Stage-1 Multi-Gate Pass Rate** | **`192 / 199` (`96.5%`)** | Mean Foldseek `tm_ref = 0.9677` |
+| **Top Novel Candidate** | **`petase_n128_T0.8_seq_17` (`+0.891`)** | `pLDDT = 97.71`, `tm_ref = 0.9824`, `d_attack = 2.60 Å` (vs. `003_LCC = +0.842`) |
+| **HE-Capped PET-Dimer Audit** | **`24 / 24` (`100%`)** | `20` winners + `4` benchmarks |
+| **Ablation (`n = 64, T = 0.8`)** | **Fitness tied (`p = 0.31–0.80`); Novelty `p = 0.0033`** | `curriculum` (`68.8%` `max_pid`) vs. `uniform_random` (`75.0%`); driven by diversity balancing |
+| **Context Scaling (`n = 8 → 128`)** | **`boltz2_iptm` `0.875 → 0.904` (`p = 0.019`)** | `stability_score` slightly dips (`5.43 → 5.34`, `p = 0.031`) |
+| **Next Step (Planned)** | **9-target explicit-solvent GROMACS MD** | [`md_shortlist_9_targets.tsv`](experiments/experiment_4_refinement/outputs/boltz2_m345_results/tables/md_shortlist_9_targets.tsv) (338.15 K) |
+
+---
+
+## 🧪 Experiment 3: ESMFold Flagship Results & Audit Summary (Modules 3–6)
 
 Experiment 3 represents the definitive computational campaign of this repository, upgrading earlier baselines with **cluster-balanced thermally stratified prompts**, **OpenMM AMBER14SB local relaxation**, **complete-pocket pre-filtering**, **dual-ligand (`2-HE(MHET)` + `3PET`) flexible Smina docking**, **EvoEF2 all-atom folding stability**, **NetSolP-1.0 (`ESM12`) & CamSol 3D solubility proxies**, **6-gate Stage-1 triage & Foldseek-weighted Z-score ranking**, and **Module 6 head-to-head benchmarking against 6 canonical PETases**.
 
@@ -172,6 +202,12 @@ evo_2_try/
 │   ├── petase_pool.fasta                      # Curated 139 non-redundant mature PETases
 │   └── petase_codons.json                     # E. coli optimized coding sequences
 │
+├── pipeline/                                  # Self-contained, executed 3-phase Exp 4 pipeline
+│   ├── README.md                              # Step-by-step walkthrough & dry-run guide
+│   ├── prompt_engineering/                    # Phase 1: scripts + inputs/ + outputs/
+│   ├── generation/                            # Phase 2: generation.ipynb + inputs/ + outputs/
+│   └── evaluation/                            # Phase 3: evaluation.ipynb (Boltz-2 v2) + inputs/ + outputs/
+│
 └── experiments/                               # Modular experimental suites
     ├── README.md                              # Experiments directory overview & cross-comparisons
     ├── experiment1_initial_tests/             # Phase 1: In-context generation & discovery
@@ -181,7 +217,7 @@ evo_2_try/
     ├── experiment_2_folding/                  # Historical v2 baseline (linked only; superseded by Exp 3)
     │   ├── README.md                          # Experiment 2 full report & audited v2 results
     │   └── Evo 2 PETase Discovery Results Interpretation and Pipeline v2 (1).md
-    └── experiment_3_deep_exploration/         # Flagship: Modular exploration, relaxation & benchmarking
+    ├── experiment_3_deep_exploration/         # ESMFold flagship: Modular exploration, relaxation & benchmarking
         ├── WETLAB_REPORT.md                   # Technical & 48-target wet-lab panel validation report
         ├── experiment_3_modular_plan.md       # Experiment 3 architectural plan
         ├── exp3_combined_results_report.ipynb # Aggregated results notebook & report (Modules 3, 4+5, 6)
@@ -200,4 +236,16 @@ evo_2_try/
             ├── exp3_module_6_reference_benchmarking.ipynb
             ├── exp3_module_6_stability_solubility_pilot.ipynb
             └── benchmark_results/             # 6-reference master table, NetSolP CSV & head-to-head comparison
+    └── experiment_4_refinement/               # Latest: n=128 scaling, ablation, Boltz-2 M3-M5 & MD handoff
+        ├── README.md                          # Experiment 4 summary, ablation verdict & outputs index
+        ├── exp4_boltz2_modules_3_4_5_pipeline_v2.ipynb
+        ├── module_1_prompt_engineering/       # Extended-context & ablation prompt scripts
+        ├── module_2_decoding_sweeps/          # T=0.8 scaling & ablation generation notebook
+        ├── module_3_local_audits/             # Exp 3 cohort audits & sensitivity report
+        ├── module_4_orthogonal_folding/       # 3-way ESMFold/Boltz-2/Chai-1 benchmark
+        ├── module_5_targeted_gromacs_md/      # Planned 9-target explicit-solvent MD notebook
+        └── outputs/
+            ├── boltz2_m345_results/           # Final Exp 4 tables/ (20) & plots/ (2)
+            ├── designs_exp4_screened_novel.faa
+            └── generated_continuations_grid.tsv
 ```

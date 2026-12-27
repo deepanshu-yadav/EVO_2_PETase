@@ -1,0 +1,235 @@
+id	source	resnum	resname	aa1	ispetase_equiv_pos	min_dist_A	hbond_3.5A	hydrophobic_4.5A	pi_stack_mode	pi_dist_A	pi_angle_deg
+001_IsPETase	boltz2_pet_dimer	60	GLY	G	86	3.732	False	False	none		
+001_IsPETase	boltz2_pet_dimer	61	TYR	Y	87	2.686	True	True	parallel_displaced	4.254	22.44
+001_IsPETase	boltz2_pet_dimer	91	LEU	L	117	4.154	False	True	none		
+001_IsPETase	boltz2_pet_dimer	133	TRP	W	159	3.487	False	True	edge_to_face_T	5.158	59.36
+001_IsPETase	boltz2_pet_dimer	134	SER	S	160	2.571	True	False	none		
+001_IsPETase	boltz2_pet_dimer	135	MET	M	161	3.115	True	True	none		
+001_IsPETase	boltz2_pet_dimer	159	TRP	W	185	3.389	False	True	none	6.942	62.4
+001_IsPETase	boltz2_pet_dimer	180	ASP	D	206	2.559	True	False	none		
+001_IsPETase	boltz2_pet_dimer	183	ALA	A	209	3.935	False	True	none		
+001_IsPETase	boltz2_pet_dimer	184	PRO	P	210	3.733	False	True	none		
+001_IsPETase	boltz2_pet_dimer	185	VAL	V	211	3.652	False	True	none		
+001_IsPETase	boltz2_pet_dimer	211	HIS	H	237	3.547	False	False	edge_to_face_T	4.804	56.62
+001_IsPETase	boltz2_pet_dimer	212	SER	S	238	3.064	False	False	none		
+003_LCC	boltz2_pet_dimer	60	PRO	P	85	3.824	False	True	none		
+003_LCC	boltz2_pet_dimer	61	GLY	G	86	3.857	False	False	none		
+003_LCC	boltz2_pet_dimer	62	TYR	Y	87	3.088	True	True	none	6.361	50.71
+003_LCC	boltz2_pet_dimer	132	SER	S	160	2.792	True	False	none		
+003_LCC	boltz2_pet_dimer	133	MET	M	161	3.359	True	True	none		
+003_LCC	boltz2_pet_dimer	157	TRP	W	185	2.924	False	True	none	5.663	66.34
+003_LCC	boltz2_pet_dimer	179	VAL	V	208	3.673	False	True	none		
+003_LCC	boltz2_pet_dimer	209	HIS	H	237	3.618	False	False	none	7.9	61.15
+003_LCC	boltz2_pet_dimer	210	PHE	F	238	3.559	False	True	edge_to_face_T	5.497	78.33
+003_LCC_ICCG	boltz2_pet_dimer	62	TYR	Y	87	3.349	False	True	intermediate	4.46	47.41
+003_LCC_ICCG	boltz2_pet_dimer	132	SER	S	160	2.642	True	False	none		
+003_LCC_ICCG	boltz2_pet_dimer	133	MET	M	161	3.395	False	True	none		
+003_LCC_ICCG	boltz2_pet_dimer	157	TRP	W	185	3.912	False	True	none	5.533	65.54
+003_LCC_ICCG	boltz2_pet_dimer	178	THR	T	207	3.904	False	False	none		
+003_LCC_ICCG	boltz2_pet_dimer	179	VAL	V	208	3.457	False	True	none		
+003_LCC_ICCG	boltz2_pet_dimer	209	HIS	H	237	3.432	True	False	none	7.415	80.91
+004_PHL7	boltz2_pet_dimer	63	GLY	G	86	3.643	False	False	none		
+004_PHL7	boltz2_pet_dimer	64	PHE	F	87	2.887	True	True	edge_to_face_T	5.319	70.47
+004_PHL7	boltz2_pet_dimer	65	THR	T	88	3.353	False	False	none		
+004_PHL7	boltz2_pet_dimer	66	ALA	A	89	3.891	False	True	none		
+004_PHL7	boltz2_pet_dimer	70	SER	S	93	3.373	False	False	none		
+004_PHL7	boltz2_pet_dimer	132	SER	S	160	2.256	True	False	none		
+004_PHL7	boltz2_pet_dimer	133	MET	M	161	3.5	False	True	none		
+004_PHL7	boltz2_pet_dimer	157	TRP	W	185	3.554	False	True	intermediate	4.767	46.46
+004_PHL7	boltz2_pet_dimer	159	THR	T	187	3.737	False	False	none		
+004_PHL7	boltz2_pet_dimer	180	ILE	I	208	3.159	False	True	none		
+004_PHL7	boltz2_pet_dimer	210	HIS	H	237	3.901	False	False	none	5.977	86.53
+004_PHL7	boltz2_pet_dimer	211	LEU	L	238	3.637	False	True	none		
+004_PHL7	boltz2_pet_dimer	214	ASN	N	241	3.561	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	62	GLY	G	86	3.659	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	63	PHE	F	87	2.944	True	True	intermediate	4.573	43.28
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	64	THR	T	88	3.316	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	133	SER	S	160	2.064	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	134	MET	M	161	3.161	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	158	TRP	W	185	3.736	False	True	none	7.809	70.2
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	181	ILE	I	208	3.419	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	210	HIS	H	237	3.639	False	False	none	5.674	81.8
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	211	PHE	F	238	3.204	False	True	edge_to_face_T	4.974	73.26
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_pet_dimer	214	ASN	N	241	3.99	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	63	PHE	F	87	2.948	True	True	intermediate	4.466	45.67
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	64	THR	T	88	3.241	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	93	LEU	L	117	4.27	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	95	GLN	Q	119	3.557	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	132	MET	M	161	3.363	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	156	TRP	W	185	3.232	False	True	none	7.524	68.66
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	179	VAL	V	208	3.454	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_pet_dimer	210	PHE	F	238	3.54	False	True	none	6.783	78.71
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	60	GLY	G	86	3.546	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	61	TYR	Y	87	2.788	True	True	parallel_displaced	4.487	30.88
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	63	ALA	A	89	4.07	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	128	HIS	H	159	3.793	False	False	edge_to_face_T	5.414	58.0
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	129	SER	S	160	2.408	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	130	MET	M	161	3.105	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	154	TRP	W	185	3.412	True	True	none	6.905	58.99
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	177	ILE	I	208	3.551	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	207	HIS	H	237	3.754	False	False	edge_to_face_T	5.439	85.15
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	208	PHE	F	238	3.381	False	True	edge_to_face_T	5.297	68.46
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_pet_dimer	211	GLN	Q	241	2.704	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	64	TYR	Y	87	2.61	True	True	parallel_displaced	4.247	28.52
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	66	GLU	E	89	3.512	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	94	TYR	Y	117	3.66	False	False	none	8.963	41.66
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	96	GLN	Q	119	3.462	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	132	SER	S	160	2.11	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	133	MET	M	161	3.27	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	157	TRP	W	185	3.23	False	True	none	6.339	52.04
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	180	ILE	I	208	3.426	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	210	HIS	H	237	3.707	False	False	edge_to_face_T	5.445	67.97
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_pet_dimer	211	PHE	F	238	3.622	False	True	edge_to_face_T	5.447	76.41
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	60	GLY	G	86	3.775	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	61	PHE	F	87	2.803	True	True	none	6.671	76.03
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	63	GLU	E	89	3.59	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	131	SER	S	160	2.359	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	132	MET	M	161	3.518	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	156	TRP	W	185	3.699	False	True	none	7.657	76.36
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	179	VAL	V	208	3.459	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	209	HIS	H	237	3.642	False	False	edge_to_face_T	5.059	58.15
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_pet_dimer	210	LEU	L	238	3.994	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_pet_dimer	63	TYR	Y	87	2.68	True	True	parallel_displaced	4.148	30.27
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_pet_dimer	132	MET	M	161	3.356	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_pet_dimer	156	TRP	W	185	2.286	True	True	none	6.036	75.26
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_pet_dimer	179	ILE	I	208	3.255	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_pet_dimer	184	MET	M	213	3.065	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_pet_dimer	185	HIS	H	214	3.578	False	False	edge_to_face_T	5.391	83.67
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	64	PHE	F	87	2.827	True	True	parallel_displaced	4.223	20.5
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	65	ILE	I	88	3.605	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	66	SER	S	89	3.283	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	94	LEU	L	117	3.114	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	96	GLN	Q	119	2.803	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	136	TRP	W	159	3.409	False	True	edge_to_face_T	5.343	61.28
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	137	SER	S	160	2.296	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	138	MET	M	161	2.959	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	162	TRP	W	185	3.247	False	True	none	5.87	42.11
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	185	VAL	V	208	3.554	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_pet_dimer	216	PHE	F	238	3.52	False	True	none	5.616	73.82
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	62	GLY	G	86	3.477	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	63	TYR	Y	87	2.84	True	True	none	5.641	7.73
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	64	THR	T	88	3.917	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	65	ALA	A	89	3.556	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	69	SER	S	93	3.91	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	130	HIS	H	159	3.536	False	False	edge_to_face_T	5.19	62.47
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	131	SER	S	160	2.312	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	132	MET	M	161	2.836	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	156	TRP	W	185	3.964	False	True	none	6.793	18.88
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	179	VAL	V	208	3.331	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	209	HIS	H	237	3.67	False	False	none	5.576	85.15
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	210	PHE	F	238	3.474	False	True	edge_to_face_T	5.329	71.68
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_pet_dimer	213	ASN	N	241	3.147	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	64	TYR	Y	87	3.335	False	True	parallel_displaced	4.311	23.12
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	96	GLN	Q	119	3.112	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	132	SER	S	160	3.722	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	133	MET	M	161	3.208	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	157	TRP	W	185	3.253	False	True	none	6.399	46.87
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	179	THR	T	207	2.889	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	180	VAL	V	208	3.293	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_pet_dimer	211	PHE	F	238	3.132	False	True	none	5.756	41.75
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	65	PHE	F	87	3.545	False	True	parallel_displaced	4.154	29.1
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	95	TYR	Y	117	3.826	False	False	none	8.681	32.0
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	97	GLN	Q	119	3.053	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	133	SER	S	160	2.956	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	134	MET	M	161	3.287	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	158	TRP	W	185	3.389	False	True	none	6.182	56.19
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	181	VAL	V	208	3.262	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_pet_dimer	212	PHE	F	238	3.85	False	True	none	6.102	64.39
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	59	GLY	G	86	3.348	False	False	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	60	TYR	Y	87	3.01	True	True	intermediate	5.064	49.87
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	61	THR	T	88	3.122	True	False	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	67	GLU	E	93	3.573	False	False	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	93	GLN	Q	119	3.005	True	False	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	94	PRO	P	120	4.001	False	True	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	129	SER	S	160	2.417	True	False	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	130	MET	M	161	3.256	False	True	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	154	TRP	W	185	3.285	False	True	intermediate	4.737	49.93
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	155	HIS	H	186	3.015	True	False	none	9.109	48.76
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	156	THR	T	187	3.108	True	False	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	176	VAL	V	208	3.534	False	True	none		
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	206	HIS	H	237	3.238	True	False	edge_to_face_T	5.302	88.75
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	207	PHE	F	238	3.349	False	True	none	7.432	55.75
+petase_n008_T0.8_seq_1	boltz2_pet_dimer	210	GLN	Q	241	3.889	False	False	none		
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	61	TYR	Y	87	3.073	True	True	parallel_displaced	4.347	29.47
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	62	THR	T	88	3.71	False	False	none		
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	131	SER	S	160	2.878	True	False	none		
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	132	MET	M	161	3.046	False	True	none		
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	156	TRP	W	185	3.491	False	True	none	6.803	61.13
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	179	ILE	I	208	3.363	False	True	none		
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	209	HIS	H	237	3.828	False	False	none	6.095	64.95
+petase_n008_T0.8_seq_26	boltz2_pet_dimer	210	PHE	F	238	3.694	False	True	edge_to_face_T	5.4	72.76
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	61	GLY	G	86	3.512	False	False	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	62	TYR	Y	87	2.726	True	True	intermediate	5.419	42.91
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	63	THR	T	88	2.999	True	False	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	64	ALA	A	89	3.645	False	True	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	69	GLU	E	94	3.181	False	False	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	130	HIS	H	159	3.273	False	False	none	8.321	81.53
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	131	SER	S	160	2.305	True	False	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	132	MET	M	161	3.534	False	True	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	179	VAL	V	208	3.609	False	True	none		
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	209	HIS	H	237	3.388	True	False	none	5.668	86.18
+petase_n008_T0.8_seq_39	boltz2_pet_dimer	210	PHE	F	238	3.575	False	True	intermediate	4.456	37.46
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	63	GLY	G	86	3.471	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	64	TYR	Y	87	2.709	False	True	none	5.646	23.9
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	65	THR	T	88	3.491	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	66	GLY	G	89	3.695	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	96	GLN	Q	119	3.595	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	131	HIS	H	159	3.131	True	False	none	6.366	71.26
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	132	SER	S	160	3.02	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	133	MET	M	161	2.868	False	True	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	157	TRP	W	185	3.286	False	True	none	5.828	48.48
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	180	ILE	I	208	3.481	False	True	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	210	HIS	H	237	3.723	False	False	edge_to_face_T	5.166	82.96
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	211	LEU	L	238	3.689	False	True	none		
+petase_n032_T0.8_seq_17	boltz2_pet_dimer	214	ASN	N	241	3.055	False	False	none		
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	62	PHE	F	87	3.471	False	True	none	5.627	69.84
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	63	LEU	L	88	4.201	False	True	none		
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	94	GLN	Q	119	3.68	False	False	none		
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	131	MET	M	161	3.223	False	True	none		
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	155	TRP	W	185	3.224	False	True	parallel_displaced	5.471	14.34
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	178	ILE	I	208	3.601	False	True	none		
+petase_n032_T0.8_seq_24	boltz2_pet_dimer	209	PHE	F	238	3.826	False	True	none	6.175	73.93
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	63	PHE	F	87	3.595	False	True	edge_to_face_T	5.31	71.35
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	64	LEU	L	88	3.78	False	True	none		
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	132	MET	M	161	4.125	False	True	none		
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	156	TRP	W	185	3.275	True	True	parallel_displaced	5.02	21.61
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	158	LEU	L	187	3.718	False	True	none		
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	179	ILE	I	208	3.394	False	True	none		
+petase_n032_T0.8_seq_5	boltz2_pet_dimer	210	PHE	F	238	3.465	False	True	none	6.239	83.7
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	61	GLY	G	86	3.641	False	False	none		
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	62	PHE	F	87	3.05	True	True	parallel_displaced	4.231	23.53
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	64	ALA	A	89	3.738	False	True	none		
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	92	TYR	Y	117	2.78	True	True	none	8.876	39.57
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	94	GLN	Q	119	3.241	True	False	none		
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	130	SER	S	160	2.285	True	False	none		
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	131	MET	M	161	3.031	True	True	none		
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	155	TRP	W	185	3.312	False	True	none	6.319	44.46
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	178	ILE	I	208	3.47	False	True	none		
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	208	HIS	H	237	3.943	False	False	edge_to_face_T	5.285	77.84
+petase_n064_T0.8_seq_12	boltz2_pet_dimer	209	PHE	F	238	3.338	False	True	none	5.616	68.03
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	63	PHE	F	87	3.077	False	True	intermediate	4.344	35.47
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	64	THR	T	88	3.739	False	False	none		
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	95	GLN	Q	119	3.906	False	False	none		
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	133	SER	S	160	2.633	True	False	none		
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	134	MET	M	161	3.264	False	True	none		
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	158	TRP	W	185	3.074	False	True	none	6.019	59.32
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	181	VAL	V	208	3.185	False	True	none		
+petase_n064_T0.8_seq_22	boltz2_pet_dimer	212	PHE	F	238	3.884	False	True	none	5.581	71.21
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	60	GLY	G	86	3.72	False	False	none		
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	61	PHE	F	87	2.476	True	True	parallel_displaced	4.549	31.69
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	62	LEU	L	88	4.208	False	True	none		
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	63	GLU	E	89	3.517	False	False	none		
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	129	SER	S	160	2.425	True	False	none		
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	130	MET	M	161	3.023	False	True	none		
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	154	TRP	W	185	3.173	False	True	intermediate	5.183	48.77
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	177	ILE	I	208	3.42	False	True	none		
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	207	HIS	H	237	3.946	False	False	none	6.073	60.38
+petase_n064_T0.8_seq_4	boltz2_pet_dimer	208	PHE	F	238	3.729	False	True	edge_to_face_T	5.205	78.47
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	64	TYR	Y	87	3.278	True	True	parallel_displaced	4.394	33.7
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	96	GLN	Q	119	3.49	True	False	none		
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	134	SER	S	160	2.87	True	False	none		
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	135	MET	M	161	3.2	False	True	none		
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	159	TRP	W	185	3.232	False	True	none	5.83	59.91
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	182	VAL	V	208	3.337	False	True	none		
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	212	HIS	H	237	3.874	False	False	none	6.173	67.2
+petase_n128_T0.8_seq_17	boltz2_pet_dimer	213	PHE	F	238	3.772	False	True	none	5.539	71.62

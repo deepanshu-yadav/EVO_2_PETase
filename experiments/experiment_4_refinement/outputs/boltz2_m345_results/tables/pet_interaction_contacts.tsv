@@ -1,0 +1,1514 @@
+id	source	resnum	resname	aa1	ispetase_equiv_pos	min_dist_A	hbond_3.5A	hydrophobic_4.5A	pi_stack_mode	pi_dist_A	pi_angle_deg
+CTRL_6EQE_IsPETase	boltz2_2he	58	GLY	G	86.0	3.917	False	False	none		
+CTRL_6EQE_IsPETase	boltz2_2he	59	TYR	Y	87.0	2.808	True	True	none	5.563	70.6
+CTRL_6EQE_IsPETase	boltz2_2he	60	THR	T	88.0	3.884	False	False	none		
+CTRL_6EQE_IsPETase	boltz2_2he	131	TRP	W	159.0	3.56	False	True	none	8.841	55.47
+CTRL_6EQE_IsPETase	boltz2_2he	132	SER	S	160.0	2.329	True	False	none		
+CTRL_6EQE_IsPETase	boltz2_2he	133	MET	M	161.0	3.022	True	True	none		
+CTRL_6EQE_IsPETase	boltz2_2he	157	TRP	W	185.0	3.234	True	True	edge_to_face_T	5.126	85.33
+CTRL_6EQE_IsPETase	boltz2_2he	180	ILE	I	208.0	3.654	False	True	none		
+CTRL_6EQE_IsPETase	boltz2_2he	209	HIS	H	237.0	3.97	False	False	none	6.485	87.38
+CTRL_4EB0_LCC	boltz2_2he	59	GLY	G	86.0	3.288	False	False	none		
+CTRL_4EB0_LCC	boltz2_2he	60	TYR	Y	87.0	2.782	True	True	intermediate	5.117	49.66
+CTRL_4EB0_LCC	boltz2_2he	61	THR	T	88.0	3.524	False	False	none		
+CTRL_4EB0_LCC	boltz2_2he	62	ALA	A	89.0	3.694	False	True	none		
+CTRL_4EB0_LCC	boltz2_2he	129	HIS	H	159.0	3.447	False	False	none	8.079	70.01
+CTRL_4EB0_LCC	boltz2_2he	130	SER	S	160.0	2.31	True	False	none		
+CTRL_4EB0_LCC	boltz2_2he	131	MET	M	161.0	3.756	False	True	none		
+CTRL_4EB0_LCC	boltz2_2he	177	VAL	V	208.0	3.626	False	True	none		
+CTRL_4EB0_LCC	boltz2_2he	207	HIS	H	237.0	3.577	False	False	none	5.522	86.2
+CTRL_4EB0_LCC	boltz2_2he	208	PHE	F	238.0	3.307	False	True	none	7.286	64.3
+CTRL_4EB0_LCC	boltz2_2he	211	ASN	N	244.0	3.687	False	False	none		
+003_LCC	boltz2_2he	61	GLY	G	86.0	3.593	False	False	none		
+003_LCC	boltz2_2he	62	TYR	Y	87.0	2.686	True	True	intermediate	5.144	53.09
+003_LCC	boltz2_2he	132	SER	S	160.0	2.312	True	False	none		
+003_LCC	boltz2_2he	133	MET	M	161.0	3.264	True	True	none		
+003_LCC	boltz2_2he	157	TRP	W	185.0	3.846	False	True	none	5.809	60.01
+003_LCC	boltz2_2he	179	VAL	V	208.0	3.578	False	True	none		
+003_LCC	boltz2_2he	209	HIS	H	237.0	3.115	True	False	none	5.787	85.35
+003_LCC_ICCG	boltz2_2he	61	GLY	G	86.0	3.596	False	False	none		
+003_LCC_ICCG	boltz2_2he	62	TYR	Y	87.0	2.715	True	True	edge_to_face_T	5.197	57.54
+003_LCC_ICCG	boltz2_2he	132	SER	S	160.0	2.421	True	False	none		
+003_LCC_ICCG	boltz2_2he	133	MET	M	161.0	3.055	True	True	none		
+003_LCC_ICCG	boltz2_2he	157	TRP	W	185.0	3.456	False	True	none	5.572	62.42
+003_LCC_ICCG	boltz2_2he	179	VAL	V	208.0	3.571	False	True	none		
+003_LCC_ICCG	boltz2_2he	209	HIS	H	237.0	3.392	True	False	none	5.903	83.45
+004_PHL7	boltz2_2he	64	PHE	F	87.0	2.987	False	True	edge_to_face_T	5.006	79.53
+004_PHL7	boltz2_2he	96	GLN	Q	119.0	3.007	True	False	none		
+004_PHL7	boltz2_2he	133	MET	M	161.0	3.538	False	True	none		
+004_PHL7	boltz2_2he	157	TRP	W	185.0	3.757	False	True	none	6.395	52.07
+004_PHL7	boltz2_2he	180	ILE	I	208.0	3.513	False	True	none		
+002_TfCut2	boltz2_2he	60	GLY	G	86.0	3.481	False	False	none		
+002_TfCut2	boltz2_2he	61	TYR	Y	87.0	2.734	True	True	intermediate	4.672	45.67
+002_TfCut2	boltz2_2he	131	SER	S	160.0	2.191	True	False	none		
+002_TfCut2	boltz2_2he	132	MET	M	161.0	3.431	True	True	none		
+002_TfCut2	boltz2_2he	156	TRP	W	185.0	4.147	False	True	none	6.127	54.8
+002_TfCut2	boltz2_2he	179	ILE	I	208.0	3.699	False	True	none		
+002_TfCut2	boltz2_2he	209	HIS	H	237.0	2.985	True	False	none	5.817	86.34
+001_IsPETase	boltz2_2he	60	GLY	G	86.0	3.914	False	False	none		
+001_IsPETase	boltz2_2he	61	TYR	Y	87.0	2.904	True	True	none	5.868	74.71
+001_IsPETase	boltz2_2he	134	SER	S	160.0	2.509	True	False	none		
+001_IsPETase	boltz2_2he	135	MET	M	161.0	2.987	True	True	none		
+001_IsPETase	boltz2_2he	159	TRP	W	185.0	2.973	True	True	edge_to_face_T	5.219	80.24
+001_IsPETase	boltz2_2he	182	ILE	I	208.0	3.153	True	True	none		
+001_IsPETase	boltz2_2he	184	PRO	P	210.0	3.589	False	False	none		
+001_IsPETase	boltz2_2he	211	HIS	H	237.0	3.823	False	False	none	6.285	79.84
+001_IsPETase_FastPETase	boltz2_2he	60	GLY	G	86.0	3.851	False	False	none		
+001_IsPETase_FastPETase	boltz2_2he	61	TYR	Y	87.0	2.861	True	True	edge_to_face_T	5.361	69.69
+001_IsPETase_FastPETase	boltz2_2he	134	SER	S	160.0	2.452	True	False	none		
+001_IsPETase_FastPETase	boltz2_2he	135	MET	M	161.0	3.005	True	True	none		
+001_IsPETase_FastPETase	boltz2_2he	159	TRP	W	185.0	3.449	True	True	edge_to_face_T	5.386	79.4
+001_IsPETase_FastPETase	boltz2_2he	182	ILE	I	208.0	3.451	False	True	none		
+001_IsPETase_FastPETase	boltz2_2he	211	HIS	H	237.0	3.614	False	False	none	6.356	81.09
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	40	GLY	G	86.0	3.498	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	41	PHE	F	87.0	2.75	True	True	edge_to_face_T	5.364	71.77
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	42	THR	T	88.0	3.629	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	117	SER	S	160.0	2.287	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	118	MET	M	161.0	3.097	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	165	TRP	W		3.363	True	True	none	6.909	88.61
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	168	HIS	H		3.798	False	False	none	8.914	79.08
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	204	VAL	V	208.0	3.925	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_37	boltz2_2he	231	HIS	H	237.0	3.48	True	False	none	5.669	81.67
+petase_n064_T0.8_seq_1	boltz2_2he	29	GLY	G	66.0	3.764	False	False	none		
+petase_n064_T0.8_seq_1	boltz2_2he	30	PHE	F	67.0	2.602	True	True	none	5.522	49.19
+petase_n064_T0.8_seq_1	boltz2_2he	36	GLU	E	73.0	3.996	False	False	none		
+petase_n064_T0.8_seq_1	boltz2_2he	106	SER	S	160.0	2.706	True	False	none		
+petase_n064_T0.8_seq_1	boltz2_2he	107	MET	M	161.0	2.834	True	True	none		
+petase_n064_T0.8_seq_1	boltz2_2he	135	LEU	L		3.639	False	True	none		
+petase_n064_T0.8_seq_1	boltz2_2he	138	ARG	R	187.0	3.123	False	False	none		
+petase_n064_T0.8_seq_1	boltz2_2he	139	SER	S	188.0	2.725	True	False	none		
+petase_n064_T0.8_seq_1	boltz2_2he	142	PHE	F	191.0	3.846	False	True	none	7.942	53.58
+petase_n064_T0.8_seq_1	boltz2_2he	160	PHE	F		4.252	False	True	none	5.593	62.25
+petase_n064_T0.8_seq_1	boltz2_2he	200	LEU	L	208.0	4.389	False	True	none		
+petase_n064_T0.8_seq_1	boltz2_2he	201	ILE	I	209.0	4.021	False	True	none		
+petase_n064_T0.8_seq_1	boltz2_2he	230	HIS	H	237.0	3.728	False	False	none	6.464	57.82
+petase_n064_T0.8_seq_39	boltz2_2he	93	TYR	Y	87.0	2.572	True	True	edge_to_face_T	5.138	68.41
+petase_n064_T0.8_seq_39	boltz2_2he	95	ALA	A	89.0	4.449	False	True	none		
+petase_n064_T0.8_seq_39	boltz2_2he	165	TRP	W	159.0	3.608	False	True	none	9.11	69.44
+petase_n064_T0.8_seq_39	boltz2_2he	166	SER	S	160.0	2.187	True	False	none		
+petase_n064_T0.8_seq_39	boltz2_2he	167	MET	M	161.0	3.406	True	True	none		
+petase_n064_T0.8_seq_39	boltz2_2he	191	TRP	W	185.0	3.312	False	True	edge_to_face_T	5.311	70.52
+petase_n064_T0.8_seq_39	boltz2_2he	214	ILE	I	208.0	3.689	False	True	none		
+petase_n064_T0.8_seq_39	boltz2_2he	244	HIS	H	237.0	3.689	False	False	none	6.896	88.03
+petase_n016_T0.8_seq_21	boltz2_2he	61	GLY	G	86.0	3.332	False	False	none		
+petase_n016_T0.8_seq_21	boltz2_2he	62	PHE	F	87.0	2.649	True	True	none	5.613	60.96
+petase_n016_T0.8_seq_21	boltz2_2he	63	LEU	L	88.0	3.699	False	False	none		
+petase_n016_T0.8_seq_21	boltz2_2he	135	SER	S	160.0	2.18	True	False	none		
+petase_n016_T0.8_seq_21	boltz2_2he	136	TYR	Y	161.0	3.211	True	True	none	6.259	78.08
+petase_n016_T0.8_seq_21	boltz2_2he	184	ILE	I	208.0	3.856	False	True	none		
+petase_n016_T0.8_seq_21	boltz2_2he	212	HIS	H	237.0	3.97	False	False	none	5.566	86.01
+petase_n016_T0.8_seq_21	boltz2_2he	213	PHE	F	238.0	4.228	False	True	none	6.553	71.85
+petase_n016_T0.8_seq_33	boltz2_2he	63	PHE	F	87.0	3.133	True	True	edge_to_face_T	4.995	55.5
+petase_n016_T0.8_seq_33	boltz2_2he	135	TRP	W	159.0	3.651	False	False	none	7.401	79.82
+petase_n016_T0.8_seq_33	boltz2_2he	136	SER	S	160.0	2.239	True	False	none		
+petase_n016_T0.8_seq_33	boltz2_2he	137	MET	M	161.0	3.454	True	False	none		
+petase_n016_T0.8_seq_33	boltz2_2he	184	VAL	V	208.0	3.611	False	True	none		
+petase_n016_T0.8_seq_33	boltz2_2he	214	HIS	H	237.0	3.221	True	False	none	5.544	88.97
+petase_n016_T0.8_seq_36	boltz2_2he	80	TYR	Y	87.0	3.26	True	True	edge_to_face_T	5.0	58.45
+petase_n016_T0.8_seq_36	boltz2_2he	148	SER	S	160.0	2.106	True	False	none		
+petase_n016_T0.8_seq_36	boltz2_2he	149	MET	M	161.0	3.586	False	True	none		
+petase_n016_T0.8_seq_36	boltz2_2he	196	VAL	V	208.0	3.618	False	True	none		
+petase_n016_T0.8_seq_36	boltz2_2he	226	HIS	H	237.0	2.908	True	False	none	5.711	85.01
+petase_n032_T0.8_seq_14	boltz2_2he	63	GLY	G	86.0	3.15	False	False	none		
+petase_n032_T0.8_seq_14	boltz2_2he	64	PHE	F	87.0	2.698	True	True	none	7.146	69.07
+petase_n032_T0.8_seq_14	boltz2_2he	65	ILE	I	88.0	3.647	False	True	none		
+petase_n032_T0.8_seq_14	boltz2_2he	66	SER	S	89.0	2.683	False	False	none		
+petase_n032_T0.8_seq_14	boltz2_2he	131	HIS	H	159.0	3.921	False	False	none	6.106	73.26
+petase_n032_T0.8_seq_14	boltz2_2he	132	SER	S	160.0	2.485	True	False	none		
+petase_n032_T0.8_seq_14	boltz2_2he	133	MET	M	161.0	3.822	False	False	none		
+petase_n032_T0.8_seq_14	boltz2_2he	180	ILE	I	208.0	3.993	False	False	none		
+petase_n032_T0.8_seq_14	boltz2_2he	210	HIS	H	237.0	3.144	True	False	none	5.941	84.46
+petase_n032_T0.8_seq_14	boltz2_2he	211	PHE	F	238.0	3.571	False	True	edge_to_face_T	5.171	80.69
+petase_n032_T0.8_seq_5	boltz2_2he	62	GLY	G	86.0	3.64	False	False	none		
+petase_n032_T0.8_seq_5	boltz2_2he	63	PHE	F	87.0	2.761	True	True	edge_to_face_T	5.023	57.5
+petase_n032_T0.8_seq_5	boltz2_2he	131	SER	S	160.0	2.236	True	False	none		
+petase_n032_T0.8_seq_5	boltz2_2he	132	MET	M	161.0	3.296	True	True	none		
+petase_n032_T0.8_seq_5	boltz2_2he	156	TRP	W	185.0	3.373	True	True	none	5.61	61.57
+petase_n032_T0.8_seq_5	boltz2_2he	179	ILE	I	208.0	3.448	False	True	none		
+petase_n032_T0.8_seq_5	boltz2_2he	209	HIS	H	237.0	3.013	True	False	none	5.673	84.81
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	55	GLY	G	86.0	3.502	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	56	PHE	F	87.0	2.716	True	True	intermediate	4.988	54.55
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	124	SER	S	160.0	2.377	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	125	MET	M	161.0	3.156	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	149	TRP	W	185.0	3.72	False	True	intermediate	5.5	53.42
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	172	ILE	I	208.0	3.533	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_15	boltz2_2he	202	HIS	H	237.0	3.008	True	False	none	6.024	88.68
+petase_n016_T0.8_seq_7	boltz2_2he	61	GLY	G	86.0	3.664	False	False	none		
+petase_n016_T0.8_seq_7	boltz2_2he	62	TYR	Y	87.0	2.714	True	True	intermediate	4.805	39.68
+petase_n016_T0.8_seq_7	boltz2_2he	135	SER	S	160.0	2.361	True	False	none		
+petase_n016_T0.8_seq_7	boltz2_2he	136	MET	M	161.0	3.066	True	True	none		
+petase_n016_T0.8_seq_7	boltz2_2he	160	TRP	W	185.0	3.579	False	True	intermediate	5.179	46.96
+petase_n016_T0.8_seq_7	boltz2_2he	183	ILE	I	208.0	3.321	False	True	none		
+petase_n016_T0.8_seq_7	boltz2_2he	213	HIS	H	237.0	3.242	True	False	none	6.155	86.09
+petase_n008_T0.8_seq_27	boltz2_2he	60	GLY	G	86.0	3.51	False	False	none		
+petase_n008_T0.8_seq_27	boltz2_2he	61	TYR	Y	87.0	2.573	True	True	intermediate	4.915	54.58
+petase_n008_T0.8_seq_27	boltz2_2he	62	THR	T	88.0	3.937	False	False	none		
+petase_n008_T0.8_seq_27	boltz2_2he	63	GLY	G	89.0	3.558	False	False	none		
+petase_n008_T0.8_seq_27	boltz2_2he	130	HIS	H	159.0	3.497	False	False	none	8.348	67.34
+petase_n008_T0.8_seq_27	boltz2_2he	131	SER	S	160.0	2.077	True	False	none		
+petase_n008_T0.8_seq_27	boltz2_2he	132	MET	M	161.0	3.395	True	True	none		
+petase_n008_T0.8_seq_27	boltz2_2he	156	TRP	W	185.0	3.638	False	True	none	6.041	65.03
+petase_n008_T0.8_seq_27	boltz2_2he	179	ILE	I	208.0	3.696	False	True	none		
+petase_n008_T0.8_seq_27	boltz2_2he	209	HIS	H	237.0	3.491	False	False	none	5.698	87.6
+petase_n008_T0.8_seq_27	boltz2_2he	210	PHE	F	238.0	3.595	False	True	none	7.756	74.91
+petase_n008_T0.8_seq_27	boltz2_2he	213	ASN	N	241.0	3.962	False	False	none		
+petase_n032_T0.8_seq_24	boltz2_2he	61	GLY	G	86.0	3.624	False	False	none		
+petase_n032_T0.8_seq_24	boltz2_2he	62	PHE	F	87.0	2.787	True	True	edge_to_face_T	5.074	64.97
+petase_n032_T0.8_seq_24	boltz2_2he	130	SER	S	160.0	2.279	True	False	none		
+petase_n032_T0.8_seq_24	boltz2_2he	131	MET	M	161.0	3.534	False	True	none		
+petase_n032_T0.8_seq_24	boltz2_2he	155	TRP	W	185.0	3.122	True	True	none	5.505	63.6
+petase_n032_T0.8_seq_24	boltz2_2he	178	ILE	I	208.0	3.477	False	True	none		
+petase_n032_T0.8_seq_24	boltz2_2he	208	HIS	H	237.0	3.159	True	False	none	5.702	86.65
+petase_n008_T0.8_seq_26	boltz2_2he	60	GLY	G	86.0	3.362	False	False	none		
+petase_n008_T0.8_seq_26	boltz2_2he	61	TYR	Y	87.0	2.697	True	True	intermediate	4.879	50.39
+petase_n008_T0.8_seq_26	boltz2_2he	131	SER	S	160.0	2.354	True	False	none		
+petase_n008_T0.8_seq_26	boltz2_2he	132	MET	M	161.0	3.363	True	True	none		
+petase_n008_T0.8_seq_26	boltz2_2he	156	TRP	W	185.0	4.097	False	True	none	6.094	63.15
+petase_n008_T0.8_seq_26	boltz2_2he	179	ILE	I	208.0	3.837	False	True	none		
+petase_n008_T0.8_seq_26	boltz2_2he	209	HIS	H	237.0	3.059	True	False	none	5.735	88.08
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	91	GLY	G	86.0	3.573	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	92	TYR	Y	87.0	2.69	True	True	edge_to_face_T	5.326	63.0
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	160	SER	S	160.0	2.389	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	161	MET	M	161.0	3.262	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	185	TRP	W	185.0	3.04	True	True	none	5.573	73.1
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	208	ILE	I	208.0	3.758	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_9	boltz2_2he	238	HIS	H	237.0	3.172	True	False	none	6.013	87.57
+petase_n032_T0.8_seq_19	boltz2_2he	97	GLN	Q	119.0	3.028	True	False	none		
+petase_n032_T0.8_seq_19	boltz2_2he	134	MET	M	161.0	3.852	False	True	none		
+petase_n032_T0.8_seq_19	boltz2_2he	158	TRP	W	185.0	3.455	False	True	intermediate	4.809	43.46
+petase_n032_T0.8_seq_19	boltz2_2he	160	THR	T	187.0	3.458	True	False	none		
+petase_n016_T0.8_seq_22	boltz2_2he	91	GLY	G	86.0	3.547	False	False	none		
+petase_n016_T0.8_seq_22	boltz2_2he	92	PHE	F	87.0	2.735	True	True	edge_to_face_T	5.18	63.14
+petase_n016_T0.8_seq_22	boltz2_2he	160	SER	S	160.0	2.331	True	False	none		
+petase_n016_T0.8_seq_22	boltz2_2he	161	MET	M	161.0	3.283	True	True	none		
+petase_n016_T0.8_seq_22	boltz2_2he	185	TRP	W	185.0	3.744	False	True	none	5.981	58.32
+petase_n016_T0.8_seq_22	boltz2_2he	208	ILE	I	208.0	3.816	False	True	none		
+petase_n016_T0.8_seq_22	boltz2_2he	236	HIS	H	237.0	3.075	True	False	none	5.956	86.79
+petase_n016_T0.8_seq_18	boltz2_2he	64	GLY	G	86.0	3.513	False	False	none		
+petase_n016_T0.8_seq_18	boltz2_2he	65	TYR	Y	87.0	2.709	True	True	edge_to_face_T	5.377	62.57
+petase_n016_T0.8_seq_18	boltz2_2he	135	SER	S	160.0	2.444	True	False	none		
+petase_n016_T0.8_seq_18	boltz2_2he	136	MET	M	161.0	3.549	False	True	none		
+petase_n016_T0.8_seq_18	boltz2_2he	160	TYR	Y	185.0	3.615	False	True	edge_to_face_T	5.494	83.6
+petase_n016_T0.8_seq_18	boltz2_2he	183	THR	T	208.0	2.513	True	False	none		
+petase_n016_T0.8_seq_18	boltz2_2he	189	TRP	W	214.0	3.759	False	True	none	8.662	59.36
+petase_n016_T0.8_seq_18	boltz2_2he	213	HIS	H	237.0	3.108	True	False	none	5.526	84.62
+petase_n032_T0.8_seq_15	boltz2_2he	98	PHE	F	87.0	3.2	True	True	intermediate	4.722	44.35
+petase_n032_T0.8_seq_15	boltz2_2he	166	SER	S	160.0	2.166	True	False	none		
+petase_n032_T0.8_seq_15	boltz2_2he	167	MET	M	161.0	3.391	True	True	none		
+petase_n032_T0.8_seq_15	boltz2_2he	191	TRP	W	185.0	3.469	False	True	intermediate	5.11	44.09
+petase_n032_T0.8_seq_15	boltz2_2he	214	ILE	I	208.0	3.474	False	True	none		
+petase_n032_T0.8_seq_15	boltz2_2he	244	HIS	H	237.0	3.023	True	False	none	6.763	86.09
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	63	GLY	G	86.0	3.718	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	64	PHE	F	87.0	2.78	True	True	edge_to_face_T	4.981	56.19
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	137	SER	S	160.0	2.378	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	138	MET	M	161.0	3.032	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	162	TRP	W	185.0	3.476	True	True	none	5.568	60.33
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	185	VAL	V	208.0	3.587	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_4	boltz2_2he	215	HIS	H	237.0	3.534	False	False	none	6.121	83.64
+petase_n032_T0.8_seq_6	boltz2_2he	61	GLY	G	86.0	3.609	False	False	none		
+petase_n032_T0.8_seq_6	boltz2_2he	62	PHE	F	87.0	2.749	True	True	intermediate	5.015	45.68
+petase_n032_T0.8_seq_6	boltz2_2he	130	SER	S	160.0	2.317	True	False	none		
+petase_n032_T0.8_seq_6	boltz2_2he	131	MET	M	161.0	3.372	True	True	none		
+petase_n032_T0.8_seq_6	boltz2_2he	155	TRP	W	185.0	3.489	False	True	intermediate	5.291	48.39
+petase_n032_T0.8_seq_6	boltz2_2he	178	ILE	I	208.0	3.315	False	True	none		
+petase_n032_T0.8_seq_6	boltz2_2he	208	HIS	H	237.0	3.105	True	False	none	6.074	86.47
+petase_n008_T0.8_seq_1	boltz2_2he	59	GLY	G	86.0	3.35	False	False	none		
+petase_n008_T0.8_seq_1	boltz2_2he	60	TYR	Y	87.0	2.773	True	True	edge_to_face_T	5.086	56.25
+petase_n008_T0.8_seq_1	boltz2_2he	61	THR	T	88.0	2.912	True	False	none		
+petase_n008_T0.8_seq_1	boltz2_2he	62	ALA	A	89.0	4.173	False	True	none		
+petase_n008_T0.8_seq_1	boltz2_2he	67	GLU	E	93.0	3.175	False	False	none		
+petase_n008_T0.8_seq_1	boltz2_2he	128	HIS	H	159.0	3.709	False	False	none	7.794	73.51
+petase_n008_T0.8_seq_1	boltz2_2he	129	SER	S	160.0	2.376	True	False	none		
+petase_n008_T0.8_seq_1	boltz2_2he	130	MET	M	161.0	3.697	False	True	none		
+petase_n008_T0.8_seq_1	boltz2_2he	154	TRP	W	185.0	3.767	False	True	none	6.423	62.45
+petase_n008_T0.8_seq_1	boltz2_2he	176	VAL	V	208.0	3.569	False	True	none		
+petase_n008_T0.8_seq_1	boltz2_2he	206	HIS	H	237.0	3.338	True	False	edge_to_face_T	5.285	89.25
+petase_n008_T0.8_seq_1	boltz2_2he	207	PHE	F	238.0	3.396	False	True	none	7.252	61.48
+petase_n008_T0.8_seq_1	boltz2_2he	210	GLN	Q	241.0	3.534	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_2he	63	GLY	G	86.0	3.585	False	False	none		
+petase_n032_T0.8_seq_17	boltz2_2he	64	TYR	Y	87.0	2.827	True	True	intermediate	5.016	52.72
+petase_n032_T0.8_seq_17	boltz2_2he	132	SER	S	160.0	2.279	True	False	none		
+petase_n032_T0.8_seq_17	boltz2_2he	133	MET	M	161.0	3.418	False	True	none		
+petase_n032_T0.8_seq_17	boltz2_2he	157	TRP	W	185.0	3.542	False	True	edge_to_face_T	5.493	60.23
+petase_n032_T0.8_seq_17	boltz2_2he	180	ILE	I	208.0	3.861	False	True	none		
+petase_n032_T0.8_seq_17	boltz2_2he	210	HIS	H	237.0	3.143	True	False	none	6.108	83.87
+petase_n032_T0.8_seq_3	boltz2_2he	58	GLY	G	86.0	3.568	False	False	none		
+petase_n032_T0.8_seq_3	boltz2_2he	59	TYR	Y	87.0	2.72	True	True	edge_to_face_T	5.02	58.07
+petase_n032_T0.8_seq_3	boltz2_2he	129	SER	S	160.0	2.345	True	False	none		
+petase_n032_T0.8_seq_3	boltz2_2he	130	MET	M	161.0	3.553	False	True	none		
+petase_n032_T0.8_seq_3	boltz2_2he	154	TRP	W	185.0	3.309	True	True	none	5.705	66.29
+petase_n032_T0.8_seq_3	boltz2_2he	177	ILE	I	208.0	3.867	False	True	none		
+petase_n032_T0.8_seq_3	boltz2_2he	207	HIS	H	237.0	3.111	True	False	none	5.831	87.81
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	76	GLY	G	86.0	3.565	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	77	TYR	Y	87.0	2.719	True	True	edge_to_face_T	4.965	62.79
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	145	SER	S	160.0	2.314	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	146	MET	M	161.0	3.265	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	170	TRP	W	185.0	3.801	False	True	none	5.81	61.73
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	193	ILE	I	208.0	3.581	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_36	boltz2_2he	223	HIS	H	237.0	2.924	True	False	none	5.737	85.49
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	62	GLY	G	86.0	3.547	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	63	TYR	Y	87.0	2.688	True	True	edge_to_face_T	5.168	66.08
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	131	SER	S	160.0	2.318	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	132	MET	M	161.0	2.971	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	156	TRP	W	185.0	3.299	False	True	none	5.514	69.2
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	179	ILE	I	208.0	3.761	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_39	boltz2_2he	207	HIS	H	237.0	3.158	True	False	none	5.926	84.68
+petase_n016_T0.8_seq_25	boltz2_2he	45	PHE	F	87.0	3.503	False	True	parallel_displaced	4.246	22.79
+petase_n016_T0.8_seq_25	boltz2_2he	88	MET	M		3.622	False	False	none		
+petase_n016_T0.8_seq_25	boltz2_2he	89	THR	T		3.792	False	False	none		
+petase_n016_T0.8_seq_25	boltz2_2he	121	SER	S	160.0	2.759	True	False	none		
+petase_n016_T0.8_seq_25	boltz2_2he	122	MET	M	161.0	3.571	False	True	none		
+petase_n016_T0.8_seq_25	boltz2_2he	146	TRP	W	185.0	3.45	False	True	intermediate	4.375	44.23
+petase_n016_T0.8_seq_25	boltz2_2he	169	ILE	I	208.0	3.186	False	True	none		
+petase_n016_T0.8_seq_25	boltz2_2he	198	HIS	H	244.0	3.82	False	False	none	8.194	53.33
+petase_n008_T0.8_seq_25	boltz2_2he	63	GLY	G	86.0	3.816	False	False	none		
+petase_n008_T0.8_seq_25	boltz2_2he	64	TYR	Y	87.0	2.853	True	True	intermediate	4.654	47.78
+petase_n008_T0.8_seq_25	boltz2_2he	132	SER	S	160.0	2.177	True	False	none		
+petase_n008_T0.8_seq_25	boltz2_2he	133	MET	M	161.0	3.228	True	True	none		
+petase_n008_T0.8_seq_25	boltz2_2he	157	TRP	W	185.0	3.623	False	True	edge_to_face_T	5.404	56.39
+petase_n008_T0.8_seq_25	boltz2_2he	180	ILE	I	208.0	3.437	False	True	none		
+petase_n008_T0.8_seq_25	boltz2_2he	210	HIS	H	237.0	2.936	True	False	none	6.205	89.33
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	77	GLY	G	86.0	3.612	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	78	TYR	Y	87.0	2.725	True	True	intermediate	5.062	54.67
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	146	SER	S	160.0	2.305	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	147	MET	M	161.0	3.154	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	171	TRP	W	185.0	3.633	False	True	edge_to_face_T	5.408	57.99
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	194	ILE	I	208.0	3.64	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_8	boltz2_2he	222	HIS	H	237.0	3.176	True	False	none	6.088	85.79
+petase_n008_T0.8_seq_14	boltz2_2he	77	GLY	G	86.0	3.428	False	False	none		
+petase_n008_T0.8_seq_14	boltz2_2he	78	TYR	Y	87.0	2.615	True	True	edge_to_face_T	5.059	56.59
+petase_n008_T0.8_seq_14	boltz2_2he	146	SER	S	160.0	2.393	True	False	none		
+petase_n008_T0.8_seq_14	boltz2_2he	147	MET	M	161.0	3.397	True	True	none		
+petase_n008_T0.8_seq_14	boltz2_2he	171	TRP	W	185.0	3.62	False	True	none	5.914	60.63
+petase_n008_T0.8_seq_14	boltz2_2he	194	ILE	I	208.0	3.549	False	True	none		
+petase_n008_T0.8_seq_14	boltz2_2he	224	HIS	H	237.0	2.995	True	False	none	5.809	89.22
+petase_n032_T0.8_seq_38	boltz2_2he	66	GLY	G	86.0	3.92	False	False	none		
+petase_n032_T0.8_seq_38	boltz2_2he	67	PHE	F	87.0	2.989	True	True	intermediate	5.016	49.36
+petase_n032_T0.8_seq_38	boltz2_2he	134	SER	S	160.0	2.186	True	False	none		
+petase_n032_T0.8_seq_38	boltz2_2he	135	MET	M	161.0	3.441	False	True	none		
+petase_n032_T0.8_seq_38	boltz2_2he	159	TRP	W	185.0	3.537	False	True	intermediate	5.268	54.34
+petase_n032_T0.8_seq_38	boltz2_2he	182	ILE	I	208.0	3.746	False	True	none		
+petase_n032_T0.8_seq_38	boltz2_2he	212	HIS	H	237.0	3.401	True	False	none	6.557	89.65
+petase_n032_T0.8_seq_30	boltz2_2he	62	GLY	G	86.0	3.746	False	False	none		
+petase_n032_T0.8_seq_30	boltz2_2he	63	PHE	F	87.0	2.81	True	True	edge_to_face_T	5.133	64.77
+petase_n032_T0.8_seq_30	boltz2_2he	136	SER	S	160.0	2.346	True	False	none		
+petase_n032_T0.8_seq_30	boltz2_2he	137	MET	M	161.0	2.961	True	True	none		
+petase_n032_T0.8_seq_30	boltz2_2he	161	TRP	W	185.0	3.602	False	True	none	5.531	60.0
+petase_n032_T0.8_seq_30	boltz2_2he	184	ILE	I	208.0	3.438	False	True	none		
+petase_n032_T0.8_seq_30	boltz2_2he	214	HIS	H	237.0	3.44	True	False	none	5.881	80.14
+petase_n032_T0.8_seq_26	boltz2_2he	59	PHE	F	87.0	3.2	True	True	edge_to_face_T	4.863	55.69
+petase_n032_T0.8_seq_26	boltz2_2he	91	GLN	Q	119.0	3.435	True	False	none		
+petase_n032_T0.8_seq_26	boltz2_2he	127	SER	S	160.0	2.184	True	False	none		
+petase_n032_T0.8_seq_26	boltz2_2he	128	MET	M	161.0	3.514	False	True	none		
+petase_n032_T0.8_seq_26	boltz2_2he	152	TRP	W	185.0	3.414	False	True	edge_to_face_T	5.428	63.3
+petase_n032_T0.8_seq_26	boltz2_2he	175	ILE	I	208.0	3.701	False	True	none		
+petase_n032_T0.8_seq_26	boltz2_2he	205	HIS	H	237.0	3.466	True	False	none	6.346	80.51
+petase_n032_T0.8_seq_34	boltz2_2he	62	TYR	Y	87.0	3.434	False	True	intermediate	4.668	50.96
+petase_n032_T0.8_seq_34	boltz2_2he	94	GLN	Q	119.0	3.958	False	False	none		
+petase_n032_T0.8_seq_34	boltz2_2he	135	SER	S	160.0	2.223	True	False	none		
+petase_n032_T0.8_seq_34	boltz2_2he	136	MET	M	161.0	3.529	False	True	none		
+petase_n032_T0.8_seq_34	boltz2_2he	160	TRP	W	185.0	3.184	False	True	none	5.508	61.82
+petase_n032_T0.8_seq_34	boltz2_2he	183	ILE	I	208.0	3.507	False	True	none		
+petase_n032_T0.8_seq_34	boltz2_2he	213	HIS	H	237.0	3.223	True	False	none	6.62	71.82
+petase_n032_T0.8_seq_8	boltz2_2he	62	TYR	Y	87.0	3.419	False	True	none	5.935	61.64
+petase_n032_T0.8_seq_8	boltz2_2he	130	SER	S	160.0	2.806	True	False	none		
+petase_n032_T0.8_seq_8	boltz2_2he	131	MET	M	161.0	3.636	False	True	none		
+petase_n032_T0.8_seq_8	boltz2_2he	155	TRP	W	185.0	3.172	False	True	edge_to_face_T	5.226	60.62
+petase_n032_T0.8_seq_8	boltz2_2he	178	ILE	I	208.0	3.474	False	True	none		
+petase_n032_T0.8_seq_1	boltz2_2he	63	GLY	G	86.0	3.715	False	False	none		
+petase_n032_T0.8_seq_1	boltz2_2he	64	PHE	F	87.0	3.028	True	True	intermediate	5.022	51.23
+petase_n032_T0.8_seq_1	boltz2_2he	132	SER	S	160.0	2.284	True	False	none		
+petase_n032_T0.8_seq_1	boltz2_2he	133	MET	M	161.0	3.441	False	True	none		
+petase_n032_T0.8_seq_1	boltz2_2he	157	TRP	W	185.0	3.86	False	True	none	5.627	58.61
+petase_n032_T0.8_seq_1	boltz2_2he	180	ILE	I	208.0	3.647	False	True	none		
+petase_n032_T0.8_seq_1	boltz2_2he	210	HIS	H	237.0	3.303	True	False	none	6.024	86.85
+petase_n064_T0.8_seq_33	boltz2_2he	63	GLY	G	86.0	3.472	False	False	none		
+petase_n064_T0.8_seq_33	boltz2_2he	64	TYR	Y	87.0	2.719	True	True	intermediate	5.018	45.88
+petase_n064_T0.8_seq_33	boltz2_2he	96	GLN	Q	119.0	3.776	False	False	none		
+petase_n064_T0.8_seq_33	boltz2_2he	132	SER	S	160.0	2.58	True	False	none		
+petase_n064_T0.8_seq_33	boltz2_2he	133	MET	M	161.0	3.378	False	True	none		
+petase_n064_T0.8_seq_33	boltz2_2he	148	TRP	W	185.0	3.598	False	True	none	5.612	54.04
+petase_n064_T0.8_seq_33	boltz2_2he	171	VAL	V	208.0	3.57	False	True	none		
+petase_n064_T0.8_seq_33	boltz2_2he	201	HIS	H	237.0	3.212	True	False	none	5.652	86.83
+petase_n064_T0.8_seq_33	boltz2_2he	202	PHE	F	238.0	3.866	False	False	none	7.947	58.91
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	64	GLY	G	86.0	3.463	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	65	TYR	Y	87.0	2.621	True	True	edge_to_face_T	5.093	60.02
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	133	SER	S	160.0	2.315	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	134	MET	M	161.0	3.104	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	158	TRP	W	185.0	3.252	True	True	none	5.587	65.01
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	181	VAL	V	208.0	3.586	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_13	boltz2_2he	211	HIS	H	237.0	3.089	True	False	none	5.853	86.46
+petase_n032_T0.8_seq_25	boltz2_2he	64	PHE	F	87.0	3.547	False	True	intermediate	4.566	42.34
+petase_n032_T0.8_seq_25	boltz2_2he	132	SER	S	160.0	2.0	True	False	none		
+petase_n032_T0.8_seq_25	boltz2_2he	133	MET	M	161.0	3.527	False	True	none		
+petase_n032_T0.8_seq_25	boltz2_2he	157	TRP	W	185.0	3.346	False	True	edge_to_face_T	4.996	56.79
+petase_n032_T0.8_seq_25	boltz2_2he	180	ILE	I	208.0	3.686	False	True	none		
+petase_n032_T0.8_seq_25	boltz2_2he	210	HIS	H	237.0	3.175	True	False	none	7.028	77.36
+petase_n032_T0.8_seq_2	boltz2_2he	63	GLY	G	86.0	3.581	False	False	none		
+petase_n032_T0.8_seq_2	boltz2_2he	64	PHE	F	87.0	3.05	True	True	none	5.518	67.15
+petase_n032_T0.8_seq_2	boltz2_2he	65	LEU	L	88.0	3.679	False	False	none		
+petase_n032_T0.8_seq_2	boltz2_2he	131	HIS	H	159.0	3.627	False	False	none	7.538	73.83
+petase_n032_T0.8_seq_2	boltz2_2he	132	SER	S	160.0	2.287	True	False	none		
+petase_n032_T0.8_seq_2	boltz2_2he	133	MET	M	161.0	3.598	False	False	none		
+petase_n032_T0.8_seq_2	boltz2_2he	181	ILE	I	208.0	3.838	False	True	none		
+petase_n032_T0.8_seq_2	boltz2_2he	209	HIS	H	237.0	3.669	False	False	none	5.588	82.92
+petase_n032_T0.8_seq_2	boltz2_2he	210	PHE	F	238.0	3.686	False	True	none	5.757	67.23
+petase_n032_T0.8_seq_37	boltz2_2he	65	GLY	G	86.0	3.29	False	False	none		
+petase_n032_T0.8_seq_37	boltz2_2he	66	TYR	Y	87.0	2.658	True	True	none	6.175	76.44
+petase_n032_T0.8_seq_37	boltz2_2he	67	THR	T	88.0	3.873	False	False	none		
+petase_n032_T0.8_seq_37	boltz2_2he	134	SER	S	160.0	2.149	True	False	none		
+petase_n032_T0.8_seq_37	boltz2_2he	135	MET	M	161.0	3.772	False	False	none		
+petase_n032_T0.8_seq_37	boltz2_2he	182	VAL	V	208.0	3.696	False	True	none		
+petase_n032_T0.8_seq_37	boltz2_2he	212	HIS	H	237.0	3.606	False	False	none	5.74	65.88
+petase_n032_T0.8_seq_37	boltz2_2he	213	PHE	F	238.0	3.77	False	True	edge_to_face_T	5.278	80.61
+petase_n032_T0.8_seq_21	boltz2_2he	59	TYR	Y	87.0	3.418	False	True	intermediate	4.73	54.69
+petase_n032_T0.8_seq_21	boltz2_2he	129	SER	S	160.0	2.151	True	False	none		
+petase_n032_T0.8_seq_21	boltz2_2he	130	MET	M	161.0	3.471	False	True	none		
+petase_n032_T0.8_seq_21	boltz2_2he	154	TRP	W	185.0	3.215	False	True	edge_to_face_T	5.424	67.52
+petase_n032_T0.8_seq_21	boltz2_2he	177	ILE	I	208.0	3.473	False	True	none		
+petase_n032_T0.8_seq_21	boltz2_2he	207	HIS	H	237.0	3.288	True	False	none	6.765	77.12
+petase_n032_T0.8_seq_36	boltz2_2he	63	GLY	G	86.0	3.645	False	False	none		
+petase_n032_T0.8_seq_36	boltz2_2he	64	TYR	Y	87.0	3.112	True	True	edge_to_face_T	4.787	55.71
+petase_n032_T0.8_seq_36	boltz2_2he	132	SER	S	160.0	2.495	True	False	none		
+petase_n032_T0.8_seq_36	boltz2_2he	133	MET	M	161.0	3.778	False	True	none		
+petase_n032_T0.8_seq_36	boltz2_2he	157	TRP	W	185.0	3.698	False	True	none	6.482	58.25
+petase_n032_T0.8_seq_36	boltz2_2he	180	ILE	I	208.0	3.711	False	True	none		
+petase_n032_T0.8_seq_36	boltz2_2he	210	HIS	H	237.0	3.336	True	False	none	5.646	82.7
+petase_n032_T0.8_seq_36	boltz2_2he	211	PHE	F	238.0	3.715	False	False	none	7.835	72.71
+petase_n064_T0.8_seq_21	boltz2_2he	62	GLY	G	86.0	3.38	False	False	none		
+petase_n064_T0.8_seq_21	boltz2_2he	63	TYR	Y	87.0	3.167	True	True	none	6.106	51.94
+petase_n064_T0.8_seq_21	boltz2_2he	131	SER	S	160.0	2.274	True	False	none		
+petase_n064_T0.8_seq_21	boltz2_2he	132	MET	M	161.0	3.388	True	False	none		
+petase_n064_T0.8_seq_21	boltz2_2he	179	ILE	I	208.0	3.504	False	True	none		
+petase_n064_T0.8_seq_21	boltz2_2he	209	HIS	H	237.0	3.655	False	False	edge_to_face_T	5.232	86.84
+petase_n064_T0.8_seq_21	boltz2_2he	210	PHE	F	238.0	3.749	False	True	none	5.994	56.95
+ablation_uniform_random_n064_T0.8_seq_24	boltz2_2he	65	PHE	F	87.0	3.497	False	True	intermediate	4.769	53.57
+ablation_uniform_random_n064_T0.8_seq_24	boltz2_2he	133	SER	S	160.0	1.783	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_24	boltz2_2he	134	MET	M	161.0	3.344	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_24	boltz2_2he	158	TRP	W	185.0	3.604	False	True	edge_to_face_T	5.185	67.63
+ablation_uniform_random_n064_T0.8_seq_24	boltz2_2he	181	ILE	I	208.0	3.645	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_24	boltz2_2he	211	HIS	H	237.0	3.214	True	False	none	6.801	75.44
+petase_n032_T0.8_seq_35	boltz2_2he	63	GLY	G	86.0	3.908	False	False	none		
+petase_n032_T0.8_seq_35	boltz2_2he	64	PHE	F	87.0	3.087	True	True	intermediate	4.854	52.91
+petase_n032_T0.8_seq_35	boltz2_2he	132	SER	S	160.0	2.193	True	False	none		
+petase_n032_T0.8_seq_35	boltz2_2he	133	MET	M	161.0	3.512	False	True	none		
+petase_n032_T0.8_seq_35	boltz2_2he	157	TRP	W	185.0	3.447	True	True	none	5.56	59.54
+petase_n032_T0.8_seq_35	boltz2_2he	180	ILE	I	208.0	3.508	False	True	none		
+petase_n032_T0.8_seq_35	boltz2_2he	208	HIS	H	237.0	3.298	True	False	none	6.028	86.24
+petase_n032_T0.8_seq_35	boltz2_2he	209	PHE	F	238.0	3.978	False	False	none	8.342	64.75
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	96	GLY	G	86.0	3.543	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	97	PHE	F	87.0	2.758	True	True	edge_to_face_T	4.984	55.98
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	165	SER	S	160.0	2.334	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	166	MET	M	161.0	3.137	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	190	TRP	W	185.0	3.485	False	True	edge_to_face_T	5.281	71.89
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	213	ILE	I	208.0	3.991	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_22	boltz2_2he	243	HIS	H	237.0	2.928	True	False	none	6.593	84.39
+petase_n064_T0.8_seq_11	boltz2_2he	62	PHE	F	87.0	3.647	False	True	intermediate	4.84	49.19
+petase_n064_T0.8_seq_11	boltz2_2he	94	GLN	Q	119.0	3.086	True	False	none		
+petase_n064_T0.8_seq_11	boltz2_2he	130	SER	S	160.0	2.696	True	False	none		
+petase_n064_T0.8_seq_11	boltz2_2he	131	MET	M	161.0	3.331	False	True	none		
+petase_n064_T0.8_seq_11	boltz2_2he	155	TRP	W	185.0	3.269	False	True	edge_to_face_T	4.954	64.39
+petase_n064_T0.8_seq_11	boltz2_2he	178	ILE	I	208.0	3.63	False	True	none		
+petase_n064_T0.8_seq_11	boltz2_2he	208	HIS	H	237.0	3.692	False	False	none	7.517	78.25
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	63	GLY	G	86.0	3.554	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	64	TYR	Y	87.0	2.697	True	True	intermediate	4.915	48.66
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	132	SER	S	160.0	2.305	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	133	MET	M	161.0	3.124	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	157	TRP	W	185.0	3.731	False	True	edge_to_face_T	5.499	57.19
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	180	VAL	V	208.0	3.44	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_20	boltz2_2he	210	HIS	H	237.0	2.963	True	False	none	5.915	85.4
+ablation_thermo_enriched_n064_T0.8_seq_8	boltz2_2he	96	GLN	Q	119.0	3.279	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_8	boltz2_2he	133	MET	M	161.0	3.308	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_8	boltz2_2he	157	TRP	W	185.0	3.666	False	True	intermediate	4.554	48.56
+ablation_thermo_enriched_n064_T0.8_seq_8	boltz2_2he	159	THR	T	187.0	3.425	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	64	GLY	G	86.0	3.697	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	65	PHE	F	87.0	2.887	True	True	edge_to_face_T	4.988	60.05
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	133	SER	S	160.0	2.281	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	134	MET	M	161.0	3.275	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	158	TRP	W	185.0	3.532	False	True	none	5.607	64.84
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	181	ILE	I	208.0	3.697	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_23	boltz2_2he	211	HIS	H	237.0	3.009	True	False	none	6.207	87.44
+petase_n128_T0.8_seq_9	boltz2_2he	63	PHE	F	87.0	3.199	True	True	intermediate	5.174	53.29
+petase_n128_T0.8_seq_9	boltz2_2he	131	SER	S	160.0	2.274	True	False	none		
+petase_n128_T0.8_seq_9	boltz2_2he	132	MET	M	161.0	3.463	False	True	none		
+petase_n128_T0.8_seq_9	boltz2_2he	156	TRP	W	185.0	3.316	False	True	edge_to_face_T	5.055	63.05
+petase_n128_T0.8_seq_9	boltz2_2he	179	ILE	I	208.0	3.829	False	True	none		
+petase_n128_T0.8_seq_9	boltz2_2he	209	HIS	H	237.0	3.738	False	False	none	6.697	88.18
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	61	GLY	G	86.0	3.351	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	62	PHE	F	87.0	2.59	True	True	intermediate	5.042	51.17
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	130	SER	S	160.0	2.341	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	131	MET	M	161.0	3.161	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	155	TRP	W	185.0	3.661	False	True	none	5.526	51.03
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	178	ILE	I	208.0	3.514	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_22	boltz2_2he	208	HIS	H	237.0	3.0	True	False	none	5.941	85.2
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	62	GLY	G	86.0	3.653	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	63	PHE	F	87.0	2.844	True	True	intermediate	4.922	52.36
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	131	SER	S	160.0	2.35	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	132	MET	M	161.0	3.485	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	156	TRP	W	185.0	3.371	False	True	none	5.562	63.09
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	179	ILE	I	208.0	3.772	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_6	boltz2_2he	209	HIS	H	237.0	2.974	True	False	none	6.266	84.55
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	63	PHE	F	87.0	3.507	False	True	intermediate	4.433	41.86
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	64	THR	T	88.0	3.703	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	131	SER	S	160.0	3.127	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	132	MET	M	161.0	3.52	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	156	TRP	W	185.0	3.374	False	True	intermediate	5.379	54.44
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	179	ILE	I	208.0	3.572	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	209	HIS	H	237.0	3.613	False	False	none	7.56	71.3
+ablation_balanced_unordered_n064_T0.8_seq_23	boltz2_2he	210	PHE	F	238.0	3.868	False	True	none	9.629	67.14
+petase_n128_T0.8_seq_31	boltz2_2he	79	GLY	G	86.0	3.758	False	False	none		
+petase_n128_T0.8_seq_31	boltz2_2he	80	PHE	F	87.0	2.902	True	True	edge_to_face_T	4.838	55.5
+petase_n128_T0.8_seq_31	boltz2_2he	148	SER	S	160.0	2.319	True	False	none		
+petase_n128_T0.8_seq_31	boltz2_2he	149	MET	M	161.0	3.062	True	True	none		
+petase_n128_T0.8_seq_31	boltz2_2he	173	TRP	W	185.0	3.618	False	True	edge_to_face_T	5.348	61.37
+petase_n128_T0.8_seq_31	boltz2_2he	196	ILE	I	208.0	3.742	False	True	none		
+petase_n128_T0.8_seq_31	boltz2_2he	226	HIS	H	237.0	3.033	True	False	none	6.339	89.84
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	60	GLY	G	86.0	3.386	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	61	TYR	Y	87.0	2.637	True	True	edge_to_face_T	5.188	55.12
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	129	SER	S	160.0	2.339	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	130	MET	M	161.0	3.057	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	154	TRP	W	185.0	3.611	False	True	none	5.614	63.79
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	177	ILE	I	208.0	3.567	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_7	boltz2_2he	207	HIS	H	237.0	3.036	True	False	none	5.87	87.43
+petase_n128_T0.8_seq_34	boltz2_2he	65	GLY	G	86.0	3.487	False	False	none		
+petase_n128_T0.8_seq_34	boltz2_2he	66	PHE	F	87.0	2.66	True	True	edge_to_face_T	4.994	58.02
+petase_n128_T0.8_seq_34	boltz2_2he	134	SER	S	160.0	2.359	True	False	none		
+petase_n128_T0.8_seq_34	boltz2_2he	135	MET	M	161.0	3.404	True	True	none		
+petase_n128_T0.8_seq_34	boltz2_2he	159	TRP	W	185.0	3.542	False	True	edge_to_face_T	5.47	64.23
+petase_n128_T0.8_seq_34	boltz2_2he	182	VAL	V	208.0	3.599	False	True	none		
+petase_n128_T0.8_seq_34	boltz2_2he	212	HIS	H	237.0	2.963	True	False	none	5.993	89.17
+petase_n016_T0.8_seq_20	boltz2_2he	59	GLY	G	86.0	3.683	False	False	none		
+petase_n016_T0.8_seq_20	boltz2_2he	60	PHE	F	87.0	2.82	True	True	intermediate	4.766	51.84
+petase_n016_T0.8_seq_20	boltz2_2he	133	SER	S	160.0	2.241	True	False	none		
+petase_n016_T0.8_seq_20	boltz2_2he	134	MET	M	161.0	3.109	True	True	none		
+petase_n016_T0.8_seq_20	boltz2_2he	158	TRP	W	185.0	3.615	False	True	edge_to_face_T	5.375	58.93
+petase_n016_T0.8_seq_20	boltz2_2he	181	ILE	I	208.0	3.802	False	True	none		
+petase_n016_T0.8_seq_20	boltz2_2he	211	HIS	H	237.0	3.12	True	False	none	6.261	87.42
+petase_n064_T0.8_seq_17	boltz2_2he	63	GLY	G	86.0	3.44	False	False	none		
+petase_n064_T0.8_seq_17	boltz2_2he	64	TYR	Y	87.0	2.673	True	True	edge_to_face_T	5.026	56.97
+petase_n064_T0.8_seq_17	boltz2_2he	132	SER	S	160.0	2.269	True	False	none		
+petase_n064_T0.8_seq_17	boltz2_2he	133	MET	M	161.0	2.943	True	True	none		
+petase_n064_T0.8_seq_17	boltz2_2he	157	TRP	W	185.0	3.78	False	True	none	5.602	64.62
+petase_n064_T0.8_seq_17	boltz2_2he	180	ILE	I	208.0	3.769	False	True	none		
+petase_n064_T0.8_seq_17	boltz2_2he	210	HIS	H	237.0	2.933	True	False	none	5.823	86.03
+petase_n128_T0.8_seq_2	boltz2_2he	64	PHE	F	87.0	3.126	True	True	intermediate	4.562	39.94
+petase_n128_T0.8_seq_2	boltz2_2he	96	GLN	Q	119.0	3.481	True	False	none		
+petase_n128_T0.8_seq_2	boltz2_2he	137	SER	S	160.0	2.127	True	False	none		
+petase_n128_T0.8_seq_2	boltz2_2he	138	MET	M	161.0	3.194	True	True	none		
+petase_n128_T0.8_seq_2	boltz2_2he	162	TRP	W	185.0	3.823	False	True	intermediate	5.486	45.81
+petase_n128_T0.8_seq_2	boltz2_2he	185	VAL	V	208.0	3.599	False	True	none		
+petase_n128_T0.8_seq_2	boltz2_2he	215	HIS	H	237.0	2.814	True	False	none	6.583	79.34
+petase_n032_T0.8_seq_23	boltz2_2he	63	GLY	G	86.0	3.181	False	False	none		
+petase_n032_T0.8_seq_23	boltz2_2he	64	TYR	Y	87.0	2.581	True	True	edge_to_face_T	5.204	58.02
+petase_n032_T0.8_seq_23	boltz2_2he	132	SER	S	160.0	2.412	True	False	none		
+petase_n032_T0.8_seq_23	boltz2_2he	133	MET	M	161.0	3.7	False	True	none		
+petase_n032_T0.8_seq_23	boltz2_2he	157	TRP	W	185.0	2.749	True	True	none	5.876	67.84
+petase_n032_T0.8_seq_23	boltz2_2he	180	ILE	I	208.0	3.62	False	True	none		
+petase_n032_T0.8_seq_23	boltz2_2he	210	HIS	H	237.0	3.604	False	False	none	5.719	84.15
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	64	PHE	F	87.0	3.678	False	True	intermediate	4.743	45.89
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	96	GLN	Q	119.0	3.804	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	132	SER	S	160.0	2.017	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	133	MET	M	161.0	3.297	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	157	TRP	W	185.0	3.798	False	True	edge_to_face_T	5.314	59.71
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	180	VAL	V	208.0	3.65	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_40	boltz2_2he	210	HIS	H	237.0	3.199	True	False	none	7.084	70.45
+petase_n064_T0.8_seq_13	boltz2_2he	57	GLY	G	86.0	3.967	False	False	none		
+petase_n064_T0.8_seq_13	boltz2_2he	58	TYR	Y	87.0	3.048	True	True	intermediate	5.076	50.03
+petase_n064_T0.8_seq_13	boltz2_2he	126	SER	S	160.0	2.217	True	False	none		
+petase_n064_T0.8_seq_13	boltz2_2he	127	MET	M	161.0	3.533	False	True	none		
+petase_n064_T0.8_seq_13	boltz2_2he	151	TRP	W	185.0	3.295	True	True	edge_to_face_T	5.444	62.13
+petase_n064_T0.8_seq_13	boltz2_2he	174	VAL	V	208.0	3.686	False	True	none		
+petase_n064_T0.8_seq_13	boltz2_2he	204	HIS	H	237.0	3.53	False	False	none	6.157	85.28
+petase_n064_T0.8_seq_13	boltz2_2he	205	PHE	F	238.0	3.84	False	False	none	7.945	64.57
+petase_n128_T0.8_seq_13	boltz2_2he	63	GLY	G	86.0	3.472	False	False	none		
+petase_n128_T0.8_seq_13	boltz2_2he	64	PHE	F	87.0	2.695	True	True	edge_to_face_T	5.048	63.1
+petase_n128_T0.8_seq_13	boltz2_2he	132	SER	S	160.0	2.362	True	False	none		
+petase_n128_T0.8_seq_13	boltz2_2he	133	MET	M	161.0	3.204	True	True	none		
+petase_n128_T0.8_seq_13	boltz2_2he	157	TRP	W	185.0	3.593	False	True	edge_to_face_T	5.349	63.86
+petase_n128_T0.8_seq_13	boltz2_2he	180	ILE	I	208.0	3.797	False	True	none		
+petase_n128_T0.8_seq_13	boltz2_2he	210	HIS	H	237.0	3.091	True	False	none	6.008	88.64
+petase_n008_T0.8_seq_23	boltz2_2he	58	PHE	F	87.0	3.485	True	True	intermediate	4.738	50.6
+petase_n008_T0.8_seq_23	boltz2_2he	90	GLN	Q	119.0	3.421	True	False	none		
+petase_n008_T0.8_seq_23	boltz2_2he	131	SER	S	160.0	2.156	True	False	none		
+petase_n008_T0.8_seq_23	boltz2_2he	132	MET	M	161.0	3.276	False	True	none		
+petase_n008_T0.8_seq_23	boltz2_2he	156	TRP	W	185.0	3.443	True	True	edge_to_face_T	5.473	65.33
+petase_n008_T0.8_seq_23	boltz2_2he	179	ILE	I	208.0	3.702	False	True	none		
+petase_n008_T0.8_seq_23	boltz2_2he	209	HIS	H	237.0	3.426	True	False	none	6.349	78.1
+petase_n016_T0.8_seq_3	boltz2_2he	59	GLY	G	86.0	3.654	False	False	none		
+petase_n016_T0.8_seq_3	boltz2_2he	60	TYR	Y	87.0	2.701	True	True	edge_to_face_T	5.394	60.13
+petase_n016_T0.8_seq_3	boltz2_2he	128	SER	S	160.0	2.342	True	False	none		
+petase_n016_T0.8_seq_3	boltz2_2he	129	MET	M	161.0	3.083	True	True	none		
+petase_n016_T0.8_seq_3	boltz2_2he	153	TRP	W	185.0	3.442	True	True	edge_to_face_T	5.441	62.16
+petase_n016_T0.8_seq_3	boltz2_2he	176	ILE	I	208.0	3.343	False	True	none		
+petase_n016_T0.8_seq_3	boltz2_2he	206	HIS	H	237.0	3.065	True	False	none	5.85	81.17
+ablation_thermo_enriched_n064_T0.8_seq_26	boltz2_2he	65	PHE	F	87.0	3.548	False	True	intermediate	4.664	46.91
+ablation_thermo_enriched_n064_T0.8_seq_26	boltz2_2he	133	SER	S	160.0	2.168	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_26	boltz2_2he	134	MET	M	161.0	3.449	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_26	boltz2_2he	158	TRP	W	185.0	3.372	False	True	edge_to_face_T	4.945	65.42
+ablation_thermo_enriched_n064_T0.8_seq_26	boltz2_2he	181	ILE	I	208.0	3.368	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_26	boltz2_2he	211	HIS	H	237.0	3.466	True	False	none	7.265	68.84
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	63	GLY	G	86.0	3.723	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	64	TYR	Y	87.0	2.851	True	True	edge_to_face_T	5.239	64.07
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	132	SER	S	160.0	2.366	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	133	MET	M	161.0	3.546	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	157	TRP	W	185.0	3.319	False	True	none	5.528	60.79
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	180	VAL	V	208.0	3.637	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_18	boltz2_2he	210	HIS	H	237.0	3.663	False	False	none	6.063	84.32
+petase_n064_T0.8_seq_6	boltz2_2he	65	TYR	Y	87.0	3.062	True	True	none	5.605	64.35
+petase_n064_T0.8_seq_6	boltz2_2he	133	SER	S	160.0	2.432	True	False	none		
+petase_n064_T0.8_seq_6	boltz2_2he	134	MET	M	161.0	3.781	False	True	none		
+petase_n064_T0.8_seq_6	boltz2_2he	158	TRP	W	185.0	2.998	True	True	edge_to_face_T	5.346	73.36
+petase_n064_T0.8_seq_6	boltz2_2he	181	VAL	V	208.0	3.732	False	True	none		
+petase_n064_T0.8_seq_6	boltz2_2he	209	HIS	H	237.0	3.976	False	False	none	6.106	79.93
+ablation_thermo_enriched_n064_T0.8_seq_27	boltz2_2he	64	TYR	Y	87.0	3.044	True	True	intermediate	4.967	50.64
+ablation_thermo_enriched_n064_T0.8_seq_27	boltz2_2he	132	SER	S	160.0	2.295	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_27	boltz2_2he	133	MET	M	161.0	2.919	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_27	boltz2_2he	157	TRP	W	185.0	3.413	False	True	intermediate	5.16	54.08
+ablation_thermo_enriched_n064_T0.8_seq_27	boltz2_2he	180	ILE	I	208.0	3.504	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_27	boltz2_2he	210	HIS	H	237.0	3.331	True	False	none	6.375	85.98
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	63	GLY	G	86.0	3.696	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	64	TYR	Y	87.0	2.888	True	True	intermediate	5.246	50.38
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	132	SER	S	160.0	2.309	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	133	MET	M	161.0	3.544	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	157	TRP	W	185.0	3.25	False	True	intermediate	5.456	54.83
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	180	VAL	V	208.0	3.444	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_22	boltz2_2he	210	HIS	H	237.0	3.098	True	False	none	6.006	89.45
+petase_n064_T0.8_seq_32	boltz2_2he	61	PHE	F	87.0	3.336	True	True	intermediate	4.75	51.75
+petase_n064_T0.8_seq_32	boltz2_2he	129	SER	S	160.0	1.952	True	False	none		
+petase_n064_T0.8_seq_32	boltz2_2he	130	MET	M	161.0	3.467	False	True	none		
+petase_n064_T0.8_seq_32	boltz2_2he	154	TRP	W	185.0	3.586	False	True	edge_to_face_T	5.491	55.0
+petase_n064_T0.8_seq_32	boltz2_2he	177	ILE	I	208.0	3.448	False	True	none		
+petase_n064_T0.8_seq_32	boltz2_2he	207	HIS	H	237.0	3.299	True	False	none	6.131	86.19
+petase_n008_T0.8_seq_30	boltz2_2he	61	GLY	G	86.0	3.929	False	False	none		
+petase_n008_T0.8_seq_30	boltz2_2he	62	TYR	Y	87.0	2.937	True	True	edge_to_face_T	5.363	70.79
+petase_n008_T0.8_seq_30	boltz2_2he	135	SER	S	160.0	2.331	True	False	none		
+petase_n008_T0.8_seq_30	boltz2_2he	136	MET	M	161.0	2.973	True	True	none		
+petase_n008_T0.8_seq_30	boltz2_2he	160	TRP	W	185.0	3.431	False	True	edge_to_face_T	5.385	68.92
+petase_n008_T0.8_seq_30	boltz2_2he	183	VAL	V	208.0	3.775	False	True	none		
+petase_n008_T0.8_seq_30	boltz2_2he	213	HIS	H	237.0	3.581	False	False	none	6.054	83.14
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	62	GLY	G	86.0	3.78	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	63	TYR	Y	87.0	3.159	True	True	none	5.784	43.14
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	136	SER	S	160.0	2.27	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	137	MET	M	161.0	3.445	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	184	VAL	V	208.0	3.588	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	214	HIS	H	237.0	3.517	False	False	edge_to_face_T	5.407	87.74
+ablation_uniform_random_n064_T0.8_seq_16	boltz2_2he	215	PHE	F	238.0	3.879	False	True	none	6.127	48.38
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	61	GLY	G	86.0	3.982	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	62	TYR	Y	87.0	3.033	True	True	edge_to_face_T	5.229	61.6
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	130	SER	S	160.0	2.341	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	131	MET	M	161.0	3.293	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	155	TRP	W	185.0	3.655	False	True	none	5.59	63.48
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	178	ILE	I	208.0	3.77	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_31	boltz2_2he	207	HIS	H	237.0	3.385	True	False	none	6.378	83.19
+petase_n016_T0.8_seq_32	boltz2_2he	61	GLY	G	86.0	3.91	False	False	none		
+petase_n016_T0.8_seq_32	boltz2_2he	62	PHE	F	87.0	3.076	True	True	edge_to_face_T	4.72	55.76
+petase_n016_T0.8_seq_32	boltz2_2he	94	GLN	Q	119.0	3.602	False	False	none		
+petase_n016_T0.8_seq_32	boltz2_2he	130	SER	S	160.0	2.186	True	False	none		
+petase_n016_T0.8_seq_32	boltz2_2he	131	MET	M	161.0	3.46	True	True	none		
+petase_n016_T0.8_seq_32	boltz2_2he	155	TRP	W	185.0	3.988	False	True	none	5.861	51.57
+petase_n016_T0.8_seq_32	boltz2_2he	178	VAL	V	208.0	3.423	False	True	none		
+petase_n016_T0.8_seq_32	boltz2_2he	208	HIS	H	237.0	2.72	True	False	none	6.218	86.58
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	62	GLY	G	86.0	3.897	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	63	TYR	Y	87.0	2.917	True	True	edge_to_face_T	5.145	60.14
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	131	SER	S	160.0	2.357	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	132	MET	M	161.0	3.22	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	156	TRP	W	185.0	3.622	False	True	none	5.582	60.34
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	179	VAL	V	208.0	3.586	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_37	boltz2_2he	209	HIS	H	237.0	3.381	True	False	none	6.153	81.84
+petase_n064_T0.8_seq_19	boltz2_2he	78	GLY	G	86.0	3.623	False	False	none		
+petase_n064_T0.8_seq_19	boltz2_2he	79	TYR	Y	87.0	2.725	True	True	edge_to_face_T	5.299	62.23
+petase_n064_T0.8_seq_19	boltz2_2he	147	SER	S	160.0	2.302	True	False	none		
+petase_n064_T0.8_seq_19	boltz2_2he	148	MET	M	161.0	3.284	True	True	none		
+petase_n064_T0.8_seq_19	boltz2_2he	172	TRP	W	185.0	3.214	True	True	edge_to_face_T	5.389	62.99
+petase_n064_T0.8_seq_19	boltz2_2he	195	ILE	I	208.0	3.649	False	True	none		
+petase_n064_T0.8_seq_19	boltz2_2he	225	HIS	H	237.0	3.273	True	False	none	5.957	83.25
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	57	GLY	G	86.0	3.844	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	58	PHE	F	87.0	2.93	True	True	intermediate	4.875	47.0
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	126	SER	S	160.0	2.248	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	127	MET	M	161.0	3.25	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	151	TRP	W	185.0	4.043	False	True	none	5.83	49.37
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	174	VAL	V	208.0	3.775	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_1	boltz2_2he	204	HIS	H	237.0	3.069	True	False	none	6.29	89.14
+petase_n064_T0.8_seq_12	boltz2_2he	61	GLY	G	86.0	3.426	False	False	none		
+petase_n064_T0.8_seq_12	boltz2_2he	62	PHE	F	87.0	2.644	True	True	edge_to_face_T	5.108	63.24
+petase_n064_T0.8_seq_12	boltz2_2he	130	SER	S	160.0	2.307	True	False	none		
+petase_n064_T0.8_seq_12	boltz2_2he	131	MET	M	161.0	3.106	True	True	none		
+petase_n064_T0.8_seq_12	boltz2_2he	155	TRP	W	185.0	3.34	True	True	none	5.594	60.7
+petase_n064_T0.8_seq_12	boltz2_2he	178	ILE	I	208.0	3.5	False	True	none		
+petase_n064_T0.8_seq_12	boltz2_2he	208	HIS	H	237.0	3.059	True	False	none	5.8	85.54
+petase_n128_T0.8_seq_6	boltz2_2he	62	GLY	G	86.0	3.866	False	False	none		
+petase_n128_T0.8_seq_6	boltz2_2he	63	PHE	F	87.0	2.918	True	True	edge_to_face_T	5.195	64.28
+petase_n128_T0.8_seq_6	boltz2_2he	131	SER	S	160.0	2.407	True	False	none		
+petase_n128_T0.8_seq_6	boltz2_2he	132	MET	M	161.0	3.263	True	True	none		
+petase_n128_T0.8_seq_6	boltz2_2he	156	TRP	W	185.0	3.22	True	True	edge_to_face_T	5.227	64.0
+petase_n128_T0.8_seq_6	boltz2_2he	179	ILE	I	208.0	3.569	False	True	none		
+petase_n128_T0.8_seq_6	boltz2_2he	209	HIS	H	237.0	3.394	True	False	none	6.523	84.32
+petase_n128_T0.8_seq_29	boltz2_2he	61	GLY	G	86.0	3.506	False	False	none		
+petase_n128_T0.8_seq_29	boltz2_2he	62	PHE	F	87.0	2.682	True	True	edge_to_face_T	4.847	60.27
+petase_n128_T0.8_seq_29	boltz2_2he	130	SER	S	160.0	2.219	True	False	none		
+petase_n128_T0.8_seq_29	boltz2_2he	131	MET	M	161.0	3.195	True	True	none		
+petase_n128_T0.8_seq_29	boltz2_2he	155	TRP	W	185.0	3.782	False	True	none	5.746	57.16
+petase_n128_T0.8_seq_29	boltz2_2he	178	ILE	I	208.0	3.598	False	True	none		
+petase_n128_T0.8_seq_29	boltz2_2he	208	HIS	H	237.0	2.949	True	False	none	5.748	87.09
+petase_n064_T0.8_seq_38	boltz2_2he	67	GLY	G	86.0	3.756	False	False	none		
+petase_n064_T0.8_seq_38	boltz2_2he	68	PHE	F	87.0	2.887	True	True	edge_to_face_T	5.464	55.62
+petase_n064_T0.8_seq_38	boltz2_2he	136	SER	S	160.0	2.295	True	False	none		
+petase_n064_T0.8_seq_38	boltz2_2he	137	MET	M	161.0	3.041	True	True	none		
+petase_n064_T0.8_seq_38	boltz2_2he	161	TRP	W	185.0	4.389	False	True	none	6.424	52.6
+petase_n064_T0.8_seq_38	boltz2_2he	184	VAL	V	208.0	3.491	False	True	none		
+petase_n064_T0.8_seq_38	boltz2_2he	214	HIS	H	237.0	3.123	True	False	edge_to_face_T	5.496	84.0
+ablation_balanced_unordered_n064_T0.8_seq_25	boltz2_2he	66	TYR	Y	87.0	3.365	True	True	intermediate	4.46	48.09
+ablation_balanced_unordered_n064_T0.8_seq_25	boltz2_2he	98	GLN	Q	119.0	2.947	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_25	boltz2_2he	135	MET	M	161.0	3.093	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_25	boltz2_2he	159	TRP	W	185.0	3.636	False	True	edge_to_face_T	5.341	67.94
+ablation_balanced_unordered_n064_T0.8_seq_25	boltz2_2he	182	ILE	I	208.0	3.012	False	True	none		
+petase_n064_T0.8_seq_25	boltz2_2he	89	GLY	G	86.0	3.569	False	False	none		
+petase_n064_T0.8_seq_25	boltz2_2he	90	TYR	Y	87.0	2.753	True	True	none	6.4	60.91
+petase_n064_T0.8_seq_25	boltz2_2he	91	LEU	L	88.0	4.226	False	True	none		
+petase_n064_T0.8_seq_25	boltz2_2he	92	GLU	E	89.0	2.955	False	False	none		
+petase_n064_T0.8_seq_25	boltz2_2he	158	SER	S	160.0	2.327	True	False	none		
+petase_n064_T0.8_seq_25	boltz2_2he	159	MET	M	161.0	3.387	True	False	none		
+petase_n064_T0.8_seq_25	boltz2_2he	206	ILE	I	208.0	3.587	False	True	none		
+petase_n064_T0.8_seq_25	boltz2_2he	236	HIS	H	237.0	3.565	False	False	edge_to_face_T	5.136	87.74
+petase_n064_T0.8_seq_25	boltz2_2he	237	PHE	F	238.0	3.304	False	True	none	5.527	65.21
+petase_n064_T0.8_seq_25	boltz2_2he	240	GLN	Q	241.0	3.583	False	False	none		
+petase_n128_T0.8_seq_5	boltz2_2he	61	GLY	G	86.0	3.404	False	False	none		
+petase_n128_T0.8_seq_5	boltz2_2he	62	TYR	Y	87.0	2.578	True	True	edge_to_face_T	5.305	58.94
+petase_n128_T0.8_seq_5	boltz2_2he	130	SER	S	160.0	2.341	True	False	none		
+petase_n128_T0.8_seq_5	boltz2_2he	131	MET	M	161.0	3.021	True	True	none		
+petase_n128_T0.8_seq_5	boltz2_2he	155	TRP	W	185.0	3.559	False	True	none	5.551	61.96
+petase_n128_T0.8_seq_5	boltz2_2he	178	VAL	V	208.0	3.482	False	True	none		
+petase_n128_T0.8_seq_5	boltz2_2he	208	HIS	H	237.0	3.286	True	False	none	5.702	79.0
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	64	GLY	G	86.0	3.871	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	65	PHE	F	87.0	3.11	True	True	intermediate	4.67	46.55
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	97	GLN	Q	119.0	3.556	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	133	SER	S	160.0	2.212	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	134	MET	M	161.0	3.285	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	158	TRP	W	185.0	3.93	False	True	none	5.507	55.53
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	181	VAL	V	208.0	4.054	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_5	boltz2_2he	211	HIS	H	237.0	3.018	True	False	none	6.516	81.88
+ablation_thermo_enriched_n064_T0.8_seq_11	boltz2_2he	60	PHE	F	87.0	3.436	False	True	intermediate	4.557	47.24
+ablation_thermo_enriched_n064_T0.8_seq_11	boltz2_2he	128	SER	S	160.0	1.977	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_11	boltz2_2he	129	MET	M	161.0	3.329	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_11	boltz2_2he	153	TRP	W	185.0	3.539	False	True	edge_to_face_T	5.317	63.85
+ablation_thermo_enriched_n064_T0.8_seq_11	boltz2_2he	176	ILE	I	208.0	3.611	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_11	boltz2_2he	206	HIS	H	237.0	3.298	True	False	none	6.802	79.52
+petase_n128_T0.8_seq_4	boltz2_2he	63	GLY	G	86.0	3.666	False	False	none		
+petase_n128_T0.8_seq_4	boltz2_2he	64	TYR	Y	87.0	2.799	True	True	edge_to_face_T	5.183	61.37
+petase_n128_T0.8_seq_4	boltz2_2he	132	SER	S	160.0	2.248	True	False	none		
+petase_n128_T0.8_seq_4	boltz2_2he	133	MET	M	161.0	3.326	True	True	none		
+petase_n128_T0.8_seq_4	boltz2_2he	157	TRP	W	185.0	3.474	False	True	none	5.591	59.02
+petase_n128_T0.8_seq_4	boltz2_2he	180	VAL	V	208.0	3.469	False	True	none		
+petase_n128_T0.8_seq_4	boltz2_2he	210	HIS	H	237.0	3.01	True	False	none	5.849	86.89
+petase_n064_T0.8_seq_31	boltz2_2he	62	GLY	G	86.0	3.742	False	False	none		
+petase_n064_T0.8_seq_31	boltz2_2he	63	PHE	F	87.0	2.834	True	True	intermediate	5.0	53.49
+petase_n064_T0.8_seq_31	boltz2_2he	131	SER	S	160.0	2.311	True	False	none		
+petase_n064_T0.8_seq_31	boltz2_2he	132	MET	M	161.0	2.982	True	True	none		
+petase_n064_T0.8_seq_31	boltz2_2he	156	TRP	W	185.0	3.491	False	True	edge_to_face_T	5.369	57.62
+petase_n064_T0.8_seq_31	boltz2_2he	179	ILE	I	208.0	3.442	False	True	none		
+petase_n064_T0.8_seq_31	boltz2_2he	209	HIS	H	237.0	3.18	True	False	none	5.99	82.74
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	63	GLY	G	86.0	3.424	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	64	PHE	F	87.0	2.791	True	True	edge_to_face_T	5.085	57.32
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	132	SER	S	160.0	2.448	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	133	MET	M	161.0	3.546	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	157	TRP	W	185.0	3.59	False	True	none	5.916	67.98
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	180	VAL	V	208.0	3.734	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_13	boltz2_2he	210	HIS	H	237.0	3.053	True	False	none	5.932	85.56
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	63	GLY	G	86.0	3.654	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	64	PHE	F	87.0	2.841	True	True	intermediate	5.024	51.94
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	132	SER	S	160.0	2.345	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	133	MET	M	161.0	3.095	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	157	TRP	W	185.0	3.665	False	True	edge_to_face_T	5.494	56.58
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	180	VAL	V	208.0	3.764	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_21	boltz2_2he	208	HIS	H	237.0	2.984	True	False	none	5.956	89.57
+petase_n032_T0.8_seq_32	boltz2_2he	60	GLY	G	86.0	3.693	False	False	none		
+petase_n032_T0.8_seq_32	boltz2_2he	61	PHE	F	87.0	2.799	True	True	edge_to_face_T	4.88	58.52
+petase_n032_T0.8_seq_32	boltz2_2he	134	SER	S	160.0	2.367	True	False	none		
+petase_n032_T0.8_seq_32	boltz2_2he	135	MET	M	161.0	3.191	True	True	none		
+petase_n032_T0.8_seq_32	boltz2_2he	158	TRP	W	185.0	3.753	False	True	intermediate	5.459	50.8
+petase_n032_T0.8_seq_32	boltz2_2he	181	ILE	I	208.0	3.619	False	True	none		
+petase_n032_T0.8_seq_32	boltz2_2he	210	HIS	H	244.0	3.372	True	False	none	6.679	88.18
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	75	GLY	G	86.0	3.541	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	76	PHE	F	87.0	2.75	True	True	edge_to_face_T	5.005	62.14
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	144	SER	S	160.0	2.343	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	145	MET	M	161.0	3.327	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	169	TRP	W	185.0	3.387	False	True	edge_to_face_T	5.488	65.02
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	192	VAL	V	208.0	3.659	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_32	boltz2_2he	220	HIS	H	237.0	2.955	True	False	none	5.991	89.24
+petase_n064_T0.8_seq_15	boltz2_2he	57	PHE	F	87.0	3.334	True	True	edge_to_face_T	4.926	62.75
+petase_n064_T0.8_seq_15	boltz2_2he	58	MET	M	88.0	3.953	False	True	none		
+petase_n064_T0.8_seq_15	boltz2_2he	125	SER	S	160.0	3.347	True	False	none		
+petase_n064_T0.8_seq_15	boltz2_2he	126	MET	M	161.0	4.144	False	True	none		
+petase_n064_T0.8_seq_15	boltz2_2he	150	TRP	W	185.0	2.894	True	True	none	6.306	66.24
+petase_n064_T0.8_seq_15	boltz2_2he	173	ILE	I	208.0	3.471	False	True	none		
+petase_n064_T0.8_seq_15	boltz2_2he	203	HIS	H	237.0	3.543	False	False	none	6.038	88.44
+petase_n064_T0.8_seq_15	boltz2_2he	204	PHE	F	238.0	3.455	False	True	none	7.91	69.76
+petase_n016_T0.8_seq_15	boltz2_2he	61	GLY	G	86.0	3.703	False	False	none		
+petase_n016_T0.8_seq_15	boltz2_2he	62	TYR	Y	87.0	3.289	True	True	none	5.505	56.47
+petase_n016_T0.8_seq_15	boltz2_2he	63	THR	T	88.0	3.723	False	False	none		
+petase_n016_T0.8_seq_15	boltz2_2he	64	GLY	G	89.0	3.541	False	False	none		
+petase_n016_T0.8_seq_15	boltz2_2he	68	SER	S	93.0	3.569	False	False	none		
+petase_n016_T0.8_seq_15	boltz2_2he	131	HIS	H	159.0	3.302	True	False	none	7.053	70.63
+petase_n016_T0.8_seq_15	boltz2_2he	132	SER	S	160.0	2.563	False	False	none		
+petase_n016_T0.8_seq_15	boltz2_2he	133	MET	M	161.0	3.78	False	False	none		
+petase_n016_T0.8_seq_15	boltz2_2he	180	VAL	V	208.0	3.46	False	True	none		
+petase_n016_T0.8_seq_15	boltz2_2he	210	HIS	H	237.0	3.472	False	False	edge_to_face_T	4.977	86.9
+petase_n016_T0.8_seq_15	boltz2_2he	211	PHE	F	238.0	3.33	False	True	none	6.591	66.78
+petase_n016_T0.8_seq_15	boltz2_2he	214	GLN	Q	241.0	2.811	True	False	none		
+petase_n128_T0.8_seq_8	boltz2_2he	62	GLY	G	86.0	3.439	False	False	none		
+petase_n128_T0.8_seq_8	boltz2_2he	63	TYR	Y	87.0	2.632	True	True	intermediate	5.216	50.45
+petase_n128_T0.8_seq_8	boltz2_2he	131	SER	S	160.0	2.371	True	False	none		
+petase_n128_T0.8_seq_8	boltz2_2he	132	MET	M	161.0	3.311	True	True	none		
+petase_n128_T0.8_seq_8	boltz2_2he	156	TRP	W	185.0	3.43	False	True	none	5.74	56.8
+petase_n128_T0.8_seq_8	boltz2_2he	179	ILE	I	208.0	3.466	False	True	none		
+petase_n128_T0.8_seq_8	boltz2_2he	209	HIS	H	237.0	3.167	True	False	none	5.703	81.2
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	62	GLY	G	86.0	3.035	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	63	TYR	Y	87.0	3.24	True	True	edge_to_face_T	5.457	55.26
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	65	ALA	A	89.0	3.784	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	130	HIS	H	159.0	3.601	False	False	none	7.14	67.14
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	131	SER	S	160.0	2.626	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	132	MET	M	161.0	4.13	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	179	VAL	V	208.0	3.49	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	209	HIS	H	237.0	3.731	False	False	edge_to_face_T	5.101	85.9
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	210	PHE	F	238.0	3.557	False	True	none	6.6	64.72
+ablation_uniform_random_n064_T0.8_seq_17	boltz2_2he	213	ASN	N	241.0	3.431	False	False	none		
+petase_n064_T0.8_seq_9	boltz2_2he	61	GLY	G	86.0	3.416	False	False	none		
+petase_n064_T0.8_seq_9	boltz2_2he	62	PHE	F	87.0	2.612	True	True	edge_to_face_T	5.12	69.78
+petase_n064_T0.8_seq_9	boltz2_2he	64	GLU	E	89.0	3.95	False	False	none		
+petase_n064_T0.8_seq_9	boltz2_2he	130	SER	S	160.0	2.3	True	False	none		
+petase_n064_T0.8_seq_9	boltz2_2he	131	MET	M	161.0	2.977	True	True	none		
+petase_n064_T0.8_seq_9	boltz2_2he	155	TRP	W	185.0	2.875	True	True	none	5.518	65.25
+petase_n064_T0.8_seq_9	boltz2_2he	178	ILE	I	208.0	3.316	False	True	none		
+petase_n064_T0.8_seq_9	boltz2_2he	207	HIS	H	237.0	3.183	True	False	none	5.573	79.25
+petase_n008_T0.8_seq_37	boltz2_2he	63	GLY	G	86.0	3.591	False	False	none		
+petase_n008_T0.8_seq_37	boltz2_2he	64	PHE	F	87.0	2.66	False	True	none	5.985	79.5
+petase_n008_T0.8_seq_37	boltz2_2he	65	LEU	L	88.0	3.59	False	True	none		
+petase_n008_T0.8_seq_37	boltz2_2he	66	SER	S	89.0	3.465	True	False	none		
+petase_n008_T0.8_seq_37	boltz2_2he	70	TRP	W	93.0	3.719	False	True	none	6.726	21.46
+petase_n008_T0.8_seq_37	boltz2_2he	133	HIS	H	159.0	2.611	True	False	none	6.932	58.87
+petase_n008_T0.8_seq_37	boltz2_2he	134	SER	S	160.0	2.63	True	False	none		
+petase_n008_T0.8_seq_37	boltz2_2he	182	VAL	V	208.0	3.645	False	True	none		
+petase_n008_T0.8_seq_37	boltz2_2he	212	HIS	H	237.0	2.891	True	False	none	5.554	85.37
+petase_n008_T0.8_seq_37	boltz2_2he	213	LEU	L	238.0	4.045	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_2he	61	TYR	Y	87.0	3.297	False	True	edge_to_face_T	4.999	62.23
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_2he	129	SER	S	160.0	2.185	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_2he	130	MET	M	161.0	3.367	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_2he	154	TRP	W	185.0	3.099	False	True	edge_to_face_T	4.938	74.75
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_2he	177	ILE	I	208.0	3.71	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_33	boltz2_2he	207	HIS	H	237.0	3.38	True	False	none	6.842	83.31
+petase_n128_T0.8_seq_30	boltz2_2he	54	GLY	G	86.0	3.616	False	False	none		
+petase_n128_T0.8_seq_30	boltz2_2he	55	TYR	Y	87.0	2.859	False	True	none	7.3	73.67
+petase_n128_T0.8_seq_30	boltz2_2he	56	THR	T	88.0	3.567	False	False	none		
+petase_n128_T0.8_seq_30	boltz2_2he	57	GLY	G	89.0	3.655	False	False	none		
+petase_n128_T0.8_seq_30	boltz2_2he	58	SER	S	90.0	3.838	False	False	none		
+petase_n128_T0.8_seq_30	boltz2_2he	122	HIS	H	159.0	3.383	False	False	intermediate	5.135	52.19
+petase_n128_T0.8_seq_30	boltz2_2he	123	SER	S	160.0	2.227	True	False	none		
+petase_n128_T0.8_seq_30	boltz2_2he	171	VAL	V	208.0	3.832	False	True	none		
+petase_n128_T0.8_seq_30	boltz2_2he	201	HIS	H	237.0	3.356	True	False	none	5.776	82.72
+petase_n128_T0.8_seq_30	boltz2_2he	202	PHE	F	238.0	3.762	False	True	edge_to_face_T	5.401	81.53
+petase_n128_T0.8_seq_30	boltz2_2he	205	GLN	Q	241.0	2.951	True	False	none		
+petase_n008_T0.8_seq_28	boltz2_2he	64	TYR	Y	87.0	3.511	False	True	intermediate	4.732	50.54
+petase_n008_T0.8_seq_28	boltz2_2he	96	GLN	Q	119.0	3.838	False	False	none		
+petase_n008_T0.8_seq_28	boltz2_2he	132	SER	S	160.0	2.122	True	False	none		
+petase_n008_T0.8_seq_28	boltz2_2he	133	MET	M	161.0	3.455	False	True	none		
+petase_n008_T0.8_seq_28	boltz2_2he	157	TRP	W	185.0	3.447	False	True	edge_to_face_T	5.403	65.7
+petase_n008_T0.8_seq_28	boltz2_2he	180	ILE	I	208.0	3.608	False	True	none		
+petase_n008_T0.8_seq_28	boltz2_2he	208	HIS	H	237.0	3.444	True	False	none	6.69	81.41
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	63	GLY	G	86.0	3.597	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	64	PHE	F	87.0	2.739	True	True	edge_to_face_T	5.016	59.68
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	132	SER	S	160.0	2.268	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	133	MET	M	161.0	3.159	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	157	TRP	W	185.0	3.788	False	True	none	5.605	57.96
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	180	VAL	V	208.0	3.638	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_16	boltz2_2he	210	HIS	H	237.0	3.017	True	False	none	5.745	82.98
+petase_n032_T0.8_seq_29	boltz2_2he	62	GLY	G	86.0	3.802	False	False	none		
+petase_n032_T0.8_seq_29	boltz2_2he	63	TYR	Y	87.0	2.893	True	True	intermediate	4.704	49.37
+petase_n032_T0.8_seq_29	boltz2_2he	95	GLN	Q	119.0	3.38	True	False	none		
+petase_n032_T0.8_seq_29	boltz2_2he	136	SER	S	160.0	2.261	True	False	none		
+petase_n032_T0.8_seq_29	boltz2_2he	137	MET	M	161.0	3.343	True	True	none		
+petase_n032_T0.8_seq_29	boltz2_2he	160	TRP	W	185.0	3.703	False	True	edge_to_face_T	5.368	60.93
+petase_n032_T0.8_seq_29	boltz2_2he	183	ILE	I	208.0	3.872	False	True	none		
+petase_n032_T0.8_seq_29	boltz2_2he	213	HIS	H	237.0	3.228	True	False	none	6.699	83.61
+petase_n064_T0.8_seq_7	boltz2_2he	60	PHE	F	87.0	3.654	False	True	intermediate	4.612	51.28
+petase_n064_T0.8_seq_7	boltz2_2he	128	SER	S	160.0	3.604	False	False	none		
+petase_n064_T0.8_seq_7	boltz2_2he	129	MET	M	161.0	3.937	False	True	none		
+petase_n064_T0.8_seq_7	boltz2_2he	153	TRP	W	185.0	3.727	False	False	none	6.544	55.63
+petase_n064_T0.8_seq_7	boltz2_2he	176	ILE	I	208.0	3.539	False	True	none		
+petase_n064_T0.8_seq_7	boltz2_2he	206	HIS	H	237.0	3.595	False	False	none	6.984	78.31
+petase_n064_T0.8_seq_7	boltz2_2he	207	PHE	F	238.0	3.554	False	True	none	8.744	67.69
+petase_n064_T0.8_seq_29	boltz2_2he	62	GLY	G	86.0	3.65	False	False	none		
+petase_n064_T0.8_seq_29	boltz2_2he	63	PHE	F	87.0	2.739	True	True	intermediate	4.914	51.06
+petase_n064_T0.8_seq_29	boltz2_2he	136	SER	S	160.0	2.418	True	False	none		
+petase_n064_T0.8_seq_29	boltz2_2he	137	MET	M	161.0	3.085	True	True	none		
+petase_n064_T0.8_seq_29	boltz2_2he	161	TRP	W	185.0	3.73	False	True	edge_to_face_T	5.499	55.78
+petase_n064_T0.8_seq_29	boltz2_2he	185	VAL	V	208.0	3.561	False	True	none		
+petase_n064_T0.8_seq_29	boltz2_2he	215	HIS	H	237.0	3.187	True	False	none	6.369	87.83
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	75	GLY	G	86.0	3.798	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	76	PHE	F	87.0	3.027	True	True	intermediate	4.916	52.89
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	144	SER	S	160.0	2.21	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	145	MET	M	161.0	3.502	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	169	TRP	W	185.0	3.688	False	True	edge_to_face_T	5.478	58.59
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	192	VAL	V	208.0	3.514	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_1	boltz2_2he	222	HIS	H	237.0	3.101	True	False	none	6.174	85.87
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	62	GLY	G	86.0	3.576	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	63	PHE	F	87.0	2.905	True	True	none	5.547	51.33
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	130	HIS	H	159.0	3.743	False	False	none	7.642	81.42
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	131	SER	S	160.0	2.205	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	132	MET	M	161.0	3.4	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	179	ILE	I	208.0	3.474	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	209	HIS	H	237.0	3.105	True	False	edge_to_face_T	5.276	88.66
+ablation_thermo_enriched_n064_T0.8_seq_6	boltz2_2he	210	PHE	F	238.0	3.725	False	True	none	5.896	59.8
+ablation_balanced_unordered_n064_T0.8_seq_35	boltz2_2he	61	TYR	Y	87.0	3.143	True	True	parallel_displaced	4.46	31.96
+ablation_balanced_unordered_n064_T0.8_seq_35	boltz2_2he	130	MET	M	161.0	3.551	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_35	boltz2_2he	154	TRP	W	185.0	4.161	False	True	none	5.924	67.56
+ablation_balanced_unordered_n064_T0.8_seq_35	boltz2_2he	177	ILE	I	208.0	3.126	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_35	boltz2_2he	208	PHE	F	238.0	3.758	False	False	none	10.932	73.7
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	62	GLY	G	86.0	3.889	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	63	PHE	F	87.0	3.115	False	True	edge_to_face_T	4.862	63.57
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	70	GLU	E	94.0	3.338	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	132	SER	S	160.0	3.357	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	133	MET	M	161.0	4.13	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	180	VAL	V	208.0	3.27	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	210	HIS	H	237.0	3.478	True	False	none	7.599	63.99
+ablation_uniform_random_n064_T0.8_seq_15	boltz2_2he	211	PHE	F	238.0	3.406	False	True	none	8.802	84.25
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	61	GLY	G	86.0	3.787	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	62	PHE	F	87.0	3.084	True	True	none	5.957	45.59
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	129	HIS	H	159.0	3.945	False	False	none	7.608	71.38
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	130	SER	S	160.0	2.258	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	131	MET	M	161.0	3.775	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	180	VAL	V	208.0	3.508	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	208	HIS	H	237.0	3.504	False	False	edge_to_face_T	5.147	84.68
+ablation_uniform_random_n064_T0.8_seq_26	boltz2_2he	209	PHE	F	238.0	3.563	False	True	none	5.762	51.58
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	60	GLY	G	86.0	3.635	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	61	PHE	F	87.0	2.744	True	True	intermediate	5.133	51.64
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	129	SER	S	160.0	2.322	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	130	MET	M	161.0	3.12	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	154	TRP	W	185.0	4.378	False	True	none	6.348	48.69
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	177	VAL	V	208.0	3.535	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_30	boltz2_2he	207	HIS	H	237.0	3.342	True	False	none	5.587	78.36
+petase_n128_T0.8_seq_28	boltz2_2he	63	PHE	F	87.0	3.425	True	True	intermediate	4.642	49.34
+petase_n128_T0.8_seq_28	boltz2_2he	131	SER	S	160.0	2.065	True	False	none		
+petase_n128_T0.8_seq_28	boltz2_2he	132	MET	M	161.0	3.336	False	True	none		
+petase_n128_T0.8_seq_28	boltz2_2he	156	TRP	W	185.0	3.446	False	True	edge_to_face_T	5.132	61.22
+petase_n128_T0.8_seq_28	boltz2_2he	179	VAL	V	208.0	3.473	False	True	none		
+petase_n128_T0.8_seq_28	boltz2_2he	207	HIS	H	237.0	3.276	True	False	none	6.725	78.57
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	58	GLY	G	86.0	3.524	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	59	TYR	Y	87.0	2.692	True	True	intermediate	4.881	50.85
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	127	SER	S	160.0	2.324	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	128	MET	M	161.0	2.868	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	152	TRP	W	185.0	3.384	True	True	intermediate	5.316	51.72
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	175	ILE	I	208.0	3.55	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_35	boltz2_2he	205	HIS	H	237.0	3.071	True	False	none	5.992	84.26
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	63	GLY	G	86.0	3.411	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	64	TYR	Y	87.0	2.647	True	True	intermediate	4.757	44.77
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	132	SER	S	160.0	2.317	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	133	MET	M	161.0	3.251	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	157	TRP	W	185.0	4.132	False	True	none	5.765	54.69
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	180	ILE	I	208.0	3.838	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_20	boltz2_2he	210	HIS	H	237.0	2.952	True	False	none	5.792	89.65
+petase_n128_T0.8_seq_39	boltz2_2he	64	GLY	G	86.0	3.691	False	False	none		
+petase_n128_T0.8_seq_39	boltz2_2he	65	PHE	F	87.0	2.43	True	True	intermediate	4.882	53.23
+petase_n128_T0.8_seq_39	boltz2_2he	66	THR	T	88.0	3.486	True	False	none		
+petase_n128_T0.8_seq_39	boltz2_2he	132	HIS	H	159.0	3.61	False	False	none	8.676	75.23
+petase_n128_T0.8_seq_39	boltz2_2he	133	SER	S	160.0	1.96	True	False	none		
+petase_n128_T0.8_seq_39	boltz2_2he	134	MET	M	161.0	3.415	True	True	none		
+petase_n128_T0.8_seq_39	boltz2_2he	158	TRP	W	185.0	4.003	False	True	none	5.853	56.22
+petase_n128_T0.8_seq_39	boltz2_2he	181	VAL	V	208.0	3.742	False	True	none		
+petase_n128_T0.8_seq_39	boltz2_2he	211	HIS	H	237.0	3.425	True	False	none	5.938	88.85
+petase_n128_T0.8_seq_39	boltz2_2he	212	PHE	F	238.0	3.524	False	True	none	7.898	65.3
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	61	PHE	F	87.0	3.499	False	True	intermediate	4.659	48.08
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	93	GLN	Q	119.0	3.382	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	129	SER	S	160.0	2.073	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	130	MET	M	161.0	3.209	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	154	TRP	W	185.0	3.877	False	True	none	5.625	56.0
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	177	ILE	I	208.0	3.62	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_31	boltz2_2he	207	HIS	H	237.0	3.219	True	False	none	6.781	76.12
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	63	PHE	F	87.0	3.433	False	True	intermediate	4.518	45.51
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	64	THR	T	88.0	3.726	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	131	SER	S	160.0	2.753	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	132	MET	M	161.0	3.548	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	156	TRP	W	185.0	4.01	False	True	none	5.908	55.51
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	179	VAL	V	208.0	3.613	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	209	HIS	H	237.0	3.048	True	False	none	6.86	70.07
+ablation_balanced_unordered_n064_T0.8_seq_26	boltz2_2he	210	PHE	F	238.0	3.902	False	True	none	8.541	67.24
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	61	GLY	G	86.0	3.018	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	62	TYR	Y	87.0	3.172	True	True	none	5.607	56.9
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	64	GLY	G	89.0	3.295	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	68	SER	S	93.0	3.692	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	129	HIS	H	159.0	3.463	True	False	none	6.927	63.39
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	130	SER	S	160.0	2.496	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	131	MET	M	161.0	3.867	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	155	TRP	W	185.0	3.617	False	False	none	6.98	59.73
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	178	VAL	V	208.0	3.586	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	207	HIS	H	237.0	3.672	False	False	edge_to_face_T	4.943	81.14
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	208	PHE	F	238.0	3.666	False	True	none	6.723	60.51
+ablation_thermo_enriched_n064_T0.8_seq_21	boltz2_2he	211	GLN	Q	241.0	2.53	True	False	none		
+petase_n128_T0.8_seq_12	boltz2_2he	61	GLY	G	86.0	3.405	False	False	none		
+petase_n128_T0.8_seq_12	boltz2_2he	62	PHE	F	87.0	2.609	True	True	edge_to_face_T	5.121	60.53
+petase_n128_T0.8_seq_12	boltz2_2he	130	SER	S	160.0	2.349	True	False	none		
+petase_n128_T0.8_seq_12	boltz2_2he	131	MET	M	161.0	3.158	True	True	none		
+petase_n128_T0.8_seq_12	boltz2_2he	155	TRP	W	185.0	3.788	False	True	none	5.708	58.79
+petase_n128_T0.8_seq_12	boltz2_2he	178	VAL	V	208.0	3.381	False	True	none		
+petase_n128_T0.8_seq_12	boltz2_2he	208	HIS	H	237.0	3.152	True	False	none	5.678	83.86
+petase_n016_T0.8_seq_30	boltz2_2he	62	GLY	G	86.0	3.724	False	False	none		
+petase_n016_T0.8_seq_30	boltz2_2he	63	PHE	F	87.0	2.956	True	True	edge_to_face_T	5.43	62.14
+petase_n016_T0.8_seq_30	boltz2_2he	64	LEU	L	88.0	3.853	False	True	none		
+petase_n016_T0.8_seq_30	boltz2_2he	130	HIS	H	159.0	3.547	False	False	none	7.671	81.5
+petase_n016_T0.8_seq_30	boltz2_2he	131	SER	S	160.0	2.149	True	False	none		
+petase_n016_T0.8_seq_30	boltz2_2he	132	MET	M	161.0	3.331	True	False	none		
+petase_n016_T0.8_seq_30	boltz2_2he	180	ILE	I	208.0	3.623	False	True	none		
+petase_n016_T0.8_seq_30	boltz2_2he	210	HIS	H	237.0	3.236	True	False	none	5.591	87.13
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	66	GLY	G	86.0	3.743	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	67	TYR	Y	87.0	2.839	True	True	edge_to_face_T	5.334	57.48
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	135	SER	S	160.0	2.245	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	136	MET	M	161.0	3.412	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	160	TRP	W	185.0	3.639	False	True	edge_to_face_T	5.483	59.81
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	183	VAL	V	208.0	3.499	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_33	boltz2_2he	213	HIS	H	237.0	3.077	True	False	none	5.804	86.79
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	62	GLY	G	86.0	3.284	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	63	PHE	F	87.0	2.882	True	True	intermediate	4.942	50.31
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	65	GLY	G	89.0	3.488	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	132	HIS	H	159.0	3.876	False	False	none	9.108	84.14
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	133	SER	S	160.0	2.075	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	134	MET	M	161.0	3.837	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	181	ILE	I	208.0	3.727	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	210	HIS	H	237.0	3.62	False	False	none	6.361	85.28
+ablation_balanced_unordered_n064_T0.8_seq_19	boltz2_2he	211	PHE	F	238.0	3.431	False	True	none	7.394	60.21
+petase_n128_T0.8_seq_16	boltz2_2he	64	PHE	F	87.0	3.536	False	True	intermediate	4.728	43.32
+petase_n128_T0.8_seq_16	boltz2_2he	132	SER	S	160.0	3.566	False	False	none		
+petase_n128_T0.8_seq_16	boltz2_2he	133	MET	M	161.0	3.464	False	True	none		
+petase_n128_T0.8_seq_16	boltz2_2he	157	TRP	W	185.0	3.415	False	True	intermediate	5.062	45.87
+petase_n128_T0.8_seq_16	boltz2_2he	159	THR	T	187.0	3.753	False	False	none		
+petase_n128_T0.8_seq_16	boltz2_2he	180	ILE	I	208.0	3.696	False	True	none		
+petase_n064_T0.8_seq_23	boltz2_2he	62	GLY	G	86.0	3.899	False	False	none		
+petase_n064_T0.8_seq_23	boltz2_2he	63	PHE	F	87.0	2.954	True	True	edge_to_face_T	4.826	55.32
+petase_n064_T0.8_seq_23	boltz2_2he	131	SER	S	160.0	2.229	True	False	none		
+petase_n064_T0.8_seq_23	boltz2_2he	132	MET	M	161.0	3.149	True	True	none		
+petase_n064_T0.8_seq_23	boltz2_2he	156	TRP	W	185.0	3.616	False	True	edge_to_face_T	5.388	62.08
+petase_n064_T0.8_seq_23	boltz2_2he	179	ILE	I	208.0	3.674	False	True	none		
+petase_n064_T0.8_seq_23	boltz2_2he	209	HIS	H	237.0	2.876	True	False	none	6.081	89.17
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	61	GLY	G	86.0	3.505	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	62	PHE	F	87.0	2.724	True	True	edge_to_face_T	4.923	61.32
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	94	GLN	Q	119.0	3.861	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	130	SER	S	160.0	2.448	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	131	MET	M	161.0	3.225	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	155	TRP	W	185.0	3.539	False	True	edge_to_face_T	5.43	65.79
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	178	VAL	V	208.0	3.461	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_13	boltz2_2he	207	HIS	H		3.087	True	False	none	6.368	85.18
+petase_n064_T0.8_seq_27	boltz2_2he	60	TYR	Y	87.0	3.494	False	True	edge_to_face_T	5.108	55.34
+petase_n064_T0.8_seq_27	boltz2_2he	61	GLN	Q	88.0	2.924	True	False	none		
+petase_n064_T0.8_seq_27	boltz2_2he	128	SER	S	160.0	2.121	True	False	none		
+petase_n064_T0.8_seq_27	boltz2_2he	129	MET	M	161.0	3.185	True	True	none		
+petase_n064_T0.8_seq_27	boltz2_2he	153	TRP	W	185.0	3.272	False	True	none	7.973	63.74
+petase_n064_T0.8_seq_27	boltz2_2he	176	VAL	V	208.0	3.421	False	True	none		
+petase_n064_T0.8_seq_27	boltz2_2he	206	HIS	H	237.0	3.558	False	False	edge_to_face_T	5.157	84.44
+petase_n064_T0.8_seq_27	boltz2_2he	207	PHE	F	238.0	3.687	False	True	none	6.017	69.18
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	40	PHE	F	87.0	2.862	True	True	parallel_displaced	4.783	34.49
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	41	THR	T	88.0	3.544	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	116	SER	S	160.0	2.344	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	117	MET	M	161.0	3.349	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	141	TRP	W	185.0	3.357	False	True	intermediate	4.798	45.99
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	164	VAL	V	208.0	3.845	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	192	HIS	H	237.0	3.599	False	False	none	7.313	84.99
+ablation_thermo_enriched_n064_T0.8_seq_5	boltz2_2he	193	PHE	F		4.006	False	True	none	9.273	43.02
+petase_n064_T0.8_seq_10	boltz2_2he	59	GLY	G	86.0	3.775	False	False	none		
+petase_n064_T0.8_seq_10	boltz2_2he	60	TYR	Y	87.0	2.818	True	True	intermediate	4.925	49.38
+petase_n064_T0.8_seq_10	boltz2_2he	128	SER	S	160.0	2.217	True	False	none		
+petase_n064_T0.8_seq_10	boltz2_2he	129	MET	M	161.0	3.075	True	True	none		
+petase_n064_T0.8_seq_10	boltz2_2he	153	TRP	W	185.0	3.447	False	True	intermediate	5.185	51.07
+petase_n064_T0.8_seq_10	boltz2_2he	176	VAL	V	208.0	3.406	False	True	none		
+petase_n064_T0.8_seq_10	boltz2_2he	205	HIS	H	237.0	3.08	True	False	none	5.784	80.32
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	60	GLY	G	86.0	3.42	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	61	PHE	F	87.0	2.659	True	True	edge_to_face_T	5.009	63.18
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	129	SER	S	160.0	2.354	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	130	MET	M	161.0	3.424	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	154	TRP	W	185.0	3.592	False	True	none	5.765	57.96
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	177	VAL	V	208.0	3.464	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_19	boltz2_2he	207	HIS	H	237.0	3.136	True	False	none	5.894	85.51
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	60	GLY	G	86.0	3.587	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	61	TYR	Y	87.0	3.001	False	True	none	6.023	60.99
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	128	HIS	H	159.0	3.296	True	False	none	6.565	85.69
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	129	SER	S	160.0	2.846	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	177	VAL	V	208.0	3.568	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	207	HIS	H	237.0	3.86	False	False	edge_to_face_T	5.158	83.89
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	208	PHE	F	238.0	3.574	False	True	none	5.953	61.52
+ablation_uniform_random_n064_T0.8_seq_14	boltz2_2he	211	ASN	N	241.0	3.156	False	False	none		
+petase_n064_T0.8_seq_35	boltz2_2he	58	GLY	G	86.0	3.526	False	False	none		
+petase_n064_T0.8_seq_35	boltz2_2he	59	TYR	Y	87.0	2.637	True	True	edge_to_face_T	5.256	58.56
+petase_n064_T0.8_seq_35	boltz2_2he	127	SER	S	160.0	2.394	True	False	none		
+petase_n064_T0.8_seq_35	boltz2_2he	128	MET	M	161.0	3.15	True	True	none		
+petase_n064_T0.8_seq_35	boltz2_2he	152	TRP	W	185.0	3.542	False	True	edge_to_face_T	5.398	58.03
+petase_n064_T0.8_seq_35	boltz2_2he	175	VAL	V	208.0	3.566	False	True	none		
+petase_n064_T0.8_seq_35	boltz2_2he	203	HIS	H	237.0	3.17	True	False	none	5.891	83.61
+petase_n128_T0.8_seq_36	boltz2_2he	61	TYR	Y	87.0	3.062	True	True	intermediate	4.679	36.43
+petase_n128_T0.8_seq_36	boltz2_2he	93	GLN	Q	119.0	3.555	False	False	none		
+petase_n128_T0.8_seq_36	boltz2_2he	129	SER	S	160.0	2.129	True	False	none		
+petase_n128_T0.8_seq_36	boltz2_2he	130	MET	M	161.0	3.289	True	True	none		
+petase_n128_T0.8_seq_36	boltz2_2he	154	TRP	W	185.0	3.479	False	True	intermediate	5.057	48.73
+petase_n128_T0.8_seq_36	boltz2_2he	177	VAL	V	208.0	3.573	False	True	none		
+petase_n128_T0.8_seq_36	boltz2_2he	205	HIS	H	237.0	3.223	True	False	none	6.792	88.19
+petase_n128_T0.8_seq_32	boltz2_2he	62	GLY	G	86.0	3.378	False	False	none		
+petase_n128_T0.8_seq_32	boltz2_2he	63	TYR	Y	87.0	2.72	True	True	edge_to_face_T	5.242	55.16
+petase_n128_T0.8_seq_32	boltz2_2he	131	SER	S	160.0	2.478	True	False	none		
+petase_n128_T0.8_seq_32	boltz2_2he	132	MET	M	161.0	3.474	True	True	none		
+petase_n128_T0.8_seq_32	boltz2_2he	156	TRP	W	185.0	3.333	True	True	none	5.575	65.2
+petase_n128_T0.8_seq_32	boltz2_2he	179	ILE	I	208.0	3.677	False	True	none		
+petase_n128_T0.8_seq_32	boltz2_2he	209	HIS	H	237.0	3.059	True	False	none	5.859	87.98
+petase_n064_T0.8_seq_36	boltz2_2he	62	TYR	Y	87.0	3.437	False	True	intermediate	4.873	43.14
+petase_n064_T0.8_seq_36	boltz2_2he	94	GLN	Q	119.0	3.762	False	False	none		
+petase_n064_T0.8_seq_36	boltz2_2he	130	SER	S	160.0	2.081	True	False	none		
+petase_n064_T0.8_seq_36	boltz2_2he	131	MET	M	161.0	3.27	False	True	none		
+petase_n064_T0.8_seq_36	boltz2_2he	155	TRP	W	185.0	3.461	False	True	intermediate	5.117	51.59
+petase_n064_T0.8_seq_36	boltz2_2he	178	ILE	I	208.0	3.706	False	True	none		
+petase_n064_T0.8_seq_36	boltz2_2he	208	HIS	H	237.0	3.379	True	False	none	6.632	87.1
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	67	GLY	G	86.0	3.639	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	68	TYR	Y	87.0	2.436	True	True	none	6.396	81.44
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	69	VAL	V	88.0	3.855	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	70	SER	S	89.0	3.497	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	136	SER	S	160.0	2.266	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	137	MET	M	161.0	3.585	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	184	VAL	V	208.0	3.239	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	214	HIS	H	237.0	3.665	False	False	none	5.872	67.34
+ablation_balanced_unordered_n064_T0.8_seq_31	boltz2_2he	215	PHE	F	238.0	3.865	False	True	edge_to_face_T	5.327	79.54
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	62	GLY	G	86.0	3.597	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	63	TYR	Y	87.0	2.71	True	True	none	5.565	45.83
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	131	SER	S	160.0	2.328	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	132	MET	M	161.0	3.184	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	179	VAL	V	208.0	3.414	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	209	HIS	H	237.0	3.324	True	False	edge_to_face_T	5.192	85.88
+ablation_balanced_unordered_n064_T0.8_seq_15	boltz2_2he	210	PHE	F	238.0	4.094	False	True	none	6.327	50.49
+petase_n128_T0.8_seq_27	boltz2_2he	62	GLY	G	86.0	3.682	False	False	none		
+petase_n128_T0.8_seq_27	boltz2_2he	63	TYR	Y	87.0	2.812	True	True	intermediate	5.035	48.7
+petase_n128_T0.8_seq_27	boltz2_2he	131	SER	S	160.0	2.307	True	False	none		
+petase_n128_T0.8_seq_27	boltz2_2he	132	MET	M	161.0	3.199	True	True	none		
+petase_n128_T0.8_seq_27	boltz2_2he	156	TRP	W	185.0	3.627	False	True	intermediate	5.467	53.72
+petase_n128_T0.8_seq_27	boltz2_2he	179	VAL	V	208.0	3.57	False	True	none		
+petase_n128_T0.8_seq_27	boltz2_2he	209	HIS	H	237.0	3.152	True	False	none	6.172	87.18
+petase_n064_T0.8_seq_2	boltz2_2he	80	PHE	F	87.0	3.606	False	True	parallel_displaced	4.424	34.16
+petase_n064_T0.8_seq_2	boltz2_2he	154	MET	M	161.0	3.267	False	True	none		
+petase_n064_T0.8_seq_2	boltz2_2he	178	TRP	W	185.0	2.732	True	True	none	5.753	63.41
+petase_n064_T0.8_seq_2	boltz2_2he	201	VAL	V	208.0	3.338	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_35	boltz2_2he	50	SER	S	87.0	3.847	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_35	boltz2_2he	117	SER	S	160.0	2.342	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_35	boltz2_2he	118	MET	M	161.0	3.514	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_35	boltz2_2he	142	TRP	W	185.0	3.261	False	True	edge_to_face_T	5.38	79.49
+ablation_uniform_random_n064_T0.8_seq_35	boltz2_2he	165	ILE	I	208.0	3.875	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_35	boltz2_2he	195	HIS	H	237.0	3.878	False	False	none	7.352	76.91
+petase_n128_T0.8_seq_35	boltz2_2he	59	TYR	Y	87.0	3.514	False	True	intermediate	4.861	52.26
+petase_n128_T0.8_seq_35	boltz2_2he	91	GLN	Q	119.0	3.981	False	False	none		
+petase_n128_T0.8_seq_35	boltz2_2he	127	SER	S	160.0	1.914	True	False	none		
+petase_n128_T0.8_seq_35	boltz2_2he	128	MET	M	161.0	3.511	False	True	none		
+petase_n128_T0.8_seq_35	boltz2_2he	152	TRP	W	185.0	3.409	False	True	edge_to_face_T	5.28	65.16
+petase_n128_T0.8_seq_35	boltz2_2he	175	VAL	V	208.0	3.646	False	True	none		
+petase_n128_T0.8_seq_35	boltz2_2he	205	HIS	H	237.0	3.498	True	False	none	6.632	75.81
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	70	PRO	P	86.0	3.739	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	71	TYR	Y	87.0	3.203	True	True	intermediate	4.925	52.02
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	139	SER	S	160.0	2.219	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	140	MET	M	161.0	3.551	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	164	TRP	W	185.0	3.366	False	True	edge_to_face_T	5.153	68.81
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	187	ILE	I	208.0	3.785	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_28	boltz2_2he	217	HIS	H	237.0	3.423	True	False	none	6.312	88.48
+petase_n008_T0.8_seq_39	boltz2_2he	61	GLY	G	86.0	3.702	False	False	none		
+petase_n008_T0.8_seq_39	boltz2_2he	62	TYR	Y	87.0	2.733	True	True	intermediate	5.247	44.35
+petase_n008_T0.8_seq_39	boltz2_2he	63	THR	T	88.0	3.944	False	False	none		
+petase_n008_T0.8_seq_39	boltz2_2he	130	HIS	H	159.0	3.636	False	False	none	8.645	80.13
+petase_n008_T0.8_seq_39	boltz2_2he	131	SER	S	160.0	2.186	True	False	none		
+petase_n008_T0.8_seq_39	boltz2_2he	132	MET	M	161.0	3.607	False	True	none		
+petase_n008_T0.8_seq_39	boltz2_2he	156	TRP	W	185.0	3.68	False	True	none	5.8	48.31
+petase_n008_T0.8_seq_39	boltz2_2he	179	VAL	V	208.0	3.65	False	True	none		
+petase_n008_T0.8_seq_39	boltz2_2he	209	HIS	H	237.0	3.418	True	False	none	5.985	89.97
+petase_n008_T0.8_seq_39	boltz2_2he	210	PHE	F	238.0	3.605	False	True	none	8.327	60.75
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	62	GLY	G	86.0	3.817	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	63	TYR	Y	87.0	2.853	True	True	edge_to_face_T	4.83	66.68
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	136	SER	S	160.0	2.256	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	137	MET	M	161.0	3.041	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	160	TRP	W	185.0	3.679	False	True	none	5.646	60.5
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	182	VAL	V	208.0	3.679	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_32	boltz2_2he	212	HIS	H	237.0	3.097	True	False	none	6.185	84.68
+petase_n128_T0.8_seq_17	boltz2_2he	63	GLY	G	86.0	3.214	False	False	none		
+petase_n128_T0.8_seq_17	boltz2_2he	64	TYR	Y	87.0	2.781	True	True	intermediate	4.994	52.86
+petase_n128_T0.8_seq_17	boltz2_2he	66	ALA	A	89.0	3.407	False	True	none		
+petase_n128_T0.8_seq_17	boltz2_2he	133	HIS	H	159.0	3.194	False	False	none	8.304	69.64
+petase_n128_T0.8_seq_17	boltz2_2he	134	SER	S	160.0	2.295	True	False	none		
+petase_n128_T0.8_seq_17	boltz2_2he	135	MET	M	161.0	3.607	False	True	none		
+petase_n128_T0.8_seq_17	boltz2_2he	159	TRP	W	185.0	3.659	False	True	none	5.823	62.41
+petase_n128_T0.8_seq_17	boltz2_2he	182	VAL	V	208.0	3.666	False	True	none		
+petase_n128_T0.8_seq_17	boltz2_2he	212	HIS	H	237.0	3.181	True	False	none	5.638	89.85
+petase_n128_T0.8_seq_17	boltz2_2he	213	PHE	F	238.0	3.628	False	True	none	7.734	72.02
+petase_n128_T0.8_seq_17	boltz2_2he	216	ASN	N	241.0	3.799	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_28	boltz2_2he	63	TYR	Y	87.0	3.574	False	True	none	5.513	60.2
+ablation_balanced_unordered_n064_T0.8_seq_28	boltz2_2he	132	MET	M	161.0	3.548	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_28	boltz2_2he	156	TRP	W	185.0	3.256	False	True	intermediate	5.411	42.5
+ablation_balanced_unordered_n064_T0.8_seq_28	boltz2_2he	179	VAL	V	208.0	3.936	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	64	TYR	Y	87.0	3.319	True	True	edge_to_face_T	5.397	76.53
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	65	LEU	L	88.0	3.853	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	66	GLU	E	89.0	3.337	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	131	HIS	H	159.0	3.987	False	False	none	7.848	66.63
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	132	SER	S	160.0	2.548	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	133	MET	M	161.0	4.223	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	157	TRP	W	185.0	2.807	True	True	none	6.898	73.14
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	180	ILE	I	208.0	3.493	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	210	HIS	H	237.0	3.271	True	False	edge_to_face_T	5.192	86.63
+ablation_thermo_enriched_n064_T0.8_seq_10	boltz2_2he	211	PHE	F	238.0	3.525	False	True	none	7.398	84.59
+petase_n064_T0.8_seq_18	boltz2_2he	62	GLY	G	86.0	3.444	False	False	none		
+petase_n064_T0.8_seq_18	boltz2_2he	63	PHE	F	87.0	2.702	True	True	edge_to_face_T	5.22	56.53
+petase_n064_T0.8_seq_18	boltz2_2he	131	SER	S	160.0	2.338	True	False	none		
+petase_n064_T0.8_seq_18	boltz2_2he	132	MET	M	161.0	3.173	True	True	none		
+petase_n064_T0.8_seq_18	boltz2_2he	156	TRP	W	185.0	3.513	False	True	none	5.636	68.58
+petase_n064_T0.8_seq_18	boltz2_2he	179	VAL	V	208.0	3.616	False	True	none		
+petase_n064_T0.8_seq_18	boltz2_2he	209	HIS	H	237.0	2.929	True	False	none	5.911	84.7
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	58	GLY	G	86.0	3.431	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	59	PHE	F	87.0	2.673	True	True	edge_to_face_T	4.885	57.98
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	127	SER	S	160.0	2.357	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	128	MET	M	161.0	3.252	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	152	TRP	W	185.0	3.64	False	True	none	5.729	56.68
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	175	ILE	I	208.0	3.526	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_34	boltz2_2he	205	HIS	H	237.0	3.049	True	False	none	5.799	82.98
+petase_n128_T0.8_seq_18	boltz2_2he	63	GLY	G	86.0	3.729	False	False	none		
+petase_n128_T0.8_seq_18	boltz2_2he	64	TYR	Y	87.0	2.813	True	True	edge_to_face_T	5.319	61.02
+petase_n128_T0.8_seq_18	boltz2_2he	132	SER	S	160.0	2.34	True	False	none		
+petase_n128_T0.8_seq_18	boltz2_2he	133	MET	M	161.0	3.314	True	True	none		
+petase_n128_T0.8_seq_18	boltz2_2he	157	TRP	W	185.0	3.192	True	True	edge_to_face_T	5.213	72.33
+petase_n128_T0.8_seq_18	boltz2_2he	180	VAL	V	208.0	2.923	True	True	none		
+petase_n128_T0.8_seq_18	boltz2_2he	210	HIS	H	237.0	3.242	True	False	none	6.067	87.13
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	64	GLY	G	86.0	3.946	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	65	TYR	Y	87.0	2.975	True	True	none	6.45	72.19
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	133	SER	S	160.0	2.417	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	134	MET	M	161.0	3.207	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	158	TRP	W	185.0	2.733	True	True	none	5.585	74.0
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	181	ILE	I	208.0	3.283	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	182	ALA	A	209.0	3.977	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	187	ASN	N	214.0	2.858	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_8	boltz2_2he	209	HIS	H	237.0	3.372	True	False	none	5.886	68.08
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	58	GLY	G	86.0	3.453	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	59	PHE	F	87.0	2.672	True	True	edge_to_face_T	5.175	57.96
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	127	SER	S	160.0	2.325	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	128	MET	M	161.0	2.982	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	152	TRP	W	185.0	3.868	False	True	none	5.734	56.88
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	175	ILE	I	208.0	3.497	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_39	boltz2_2he	205	HIS	H	237.0	3.335	True	False	none	5.986	82.25
+ablation_balanced_unordered_n064_T0.8_seq_4	boltz2_2he	49	TYR	Y	87.0	3.181	True	True	intermediate	4.66	46.51
+ablation_balanced_unordered_n064_T0.8_seq_4	boltz2_2he	117	SER	S	160.0	2.086	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_4	boltz2_2he	118	MET	M	161.0	3.596	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_4	boltz2_2he	142	TRP	W	185.0	3.607	False	True	intermediate	5.399	53.1
+ablation_balanced_unordered_n064_T0.8_seq_4	boltz2_2he	166	ILE	I	208.0	3.668	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_4	boltz2_2he	196	HIS	H	237.0	3.25	True	False	none	6.407	87.65
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	61	GLY	G	86.0	3.538	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	62	TYR	Y	87.0	2.632	True	True	edge_to_face_T	5.243	59.3
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	131	SER	S	160.0	2.35	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	132	MET	M	161.0	3.023	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	156	TRP	W	185.0	3.281	True	True	none	5.637	62.95
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	179	VAL	V	208.0	3.36	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	209	HIS	H	237.0	3.22	True	False	none	5.526	76.84
+ablation_thermo_enriched_n064_T0.8_seq_19	boltz2_2he	210	PHE	F	238.0	3.797	False	False	none	7.202	60.91
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	64	GLY	G	86.0	3.742	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	65	TYR	Y	87.0	2.989	True	True	none	5.965	42.85
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	133	SER	S	160.0	2.273	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	134	MET	M	161.0	3.292	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	181	VAL	V	208.0	3.56	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	211	HIS	H	237.0	3.513	False	False	edge_to_face_T	5.228	88.64
+ablation_balanced_unordered_n064_T0.8_seq_5	boltz2_2he	212	PHE	F	238.0	3.924	False	True	none	6.169	47.26
+petase_n032_T0.8_seq_16	boltz2_2he	61	GLY	G	86.0	3.409	False	False	none		
+petase_n032_T0.8_seq_16	boltz2_2he	62	PHE	F	87.0	2.622	True	True	intermediate	5.008	48.96
+petase_n032_T0.8_seq_16	boltz2_2he	132	SER	S	160.0	2.243	True	False	none		
+petase_n032_T0.8_seq_16	boltz2_2he	133	MET	M	161.0	3.224	True	True	none		
+petase_n032_T0.8_seq_16	boltz2_2he	157	TRP	W	185.0	4.288	False	True	none	6.247	53.55
+petase_n032_T0.8_seq_16	boltz2_2he	180	VAL	V	208.0	3.45	False	True	none		
+petase_n032_T0.8_seq_16	boltz2_2he	210	HIS	H	237.0	2.982	True	False	none	5.569	85.51
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	57	GLY	G	86.0	3.713	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	58	PHE	F	87.0	2.868	True	True	edge_to_face_T	4.985	55.24
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	126	SER	S	160.0	2.199	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	127	MET	M	161.0	3.219	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	151	TRP	W	185.0	3.579	False	True	edge_to_face_T	5.365	65.31
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	174	ILE	I	208.0	3.689	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_12	boltz2_2he	204	HIS	H	237.0	2.998	True	False	none	6.064	87.3
+petase_n064_T0.8_seq_22	boltz2_2he	62	GLY	G	86.0	3.699	False	False	none		
+petase_n064_T0.8_seq_22	boltz2_2he	63	PHE	F	87.0	2.958	True	True	edge_to_face_T	5.267	61.44
+petase_n064_T0.8_seq_22	boltz2_2he	133	SER	S	160.0	2.363	True	False	none		
+petase_n064_T0.8_seq_22	boltz2_2he	134	MET	M	161.0	3.669	False	True	none		
+petase_n064_T0.8_seq_22	boltz2_2he	158	TRP	W	185.0	2.997	True	True	none	5.616	68.07
+petase_n064_T0.8_seq_22	boltz2_2he	181	VAL	V	208.0	3.615	False	True	none		
+petase_n064_T0.8_seq_22	boltz2_2he	211	HIS	H	237.0	3.484	True	False	none	5.967	89.67
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	63	GLY	G	86.0	3.479	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	64	PHE	F	87.0	2.638	True	True	edge_to_face_T	5.188	59.22
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	132	SER	S	160.0	2.421	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	133	MET	M	161.0	3.195	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	157	TRP	W	185.0	3.551	False	True	none	5.713	59.06
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	180	VAL	V	208.0	3.554	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_40	boltz2_2he	209	HIS	H	237.0	3.09	True	False	none	5.752	84.15
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	54	GLY	G	86.0	3.646	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	55	PHE	F	87.0	2.752	True	True	intermediate	4.633	49.78
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	123	SER	S	160.0	2.275	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	124	MET	M	161.0	3.405	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	148	TRP	W	185.0	3.72	False	True	none	5.618	58.16
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	172	VAL	V	208.0	3.583	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_29	boltz2_2he	201	HIS	H	237.0	2.984	True	False	none	5.905	89.04
+petase_n032_T0.8_seq_7	boltz2_2he	64	GLY	G	74.0	3.944	False	False	none		
+petase_n032_T0.8_seq_7	boltz2_2he	65	THR	T	75.0	2.774	True	False	none		
+petase_n032_T0.8_seq_7	boltz2_2he	133	SER	S	160.0	2.197	True	False	none		
+petase_n032_T0.8_seq_7	boltz2_2he	134	GLN	Q	161.0	2.813	True	False	none		
+petase_n032_T0.8_seq_7	boltz2_2he	158	TRP	W	185.0	3.408	False	True	parallel_displaced	4.541	16.28
+petase_n032_T0.8_seq_7	boltz2_2he	181	ILE	I	208.0	3.514	False	True	none		
+petase_n032_T0.8_seq_7	boltz2_2he	211	HIS	H	237.0	3.228	True	False	none	6.916	72.59
+petase_n064_T0.8_seq_4	boltz2_2he	61	PHE	F	87.0	2.777	True	True	edge_to_face_T	4.984	67.99
+petase_n064_T0.8_seq_4	boltz2_2he	62	LEU	L	88.0	4.302	False	True	none		
+petase_n064_T0.8_seq_4	boltz2_2he	63	GLU	E	89.0	3.378	False	False	none		
+petase_n064_T0.8_seq_4	boltz2_2he	129	SER	S	160.0	2.077	True	False	none		
+petase_n064_T0.8_seq_4	boltz2_2he	130	MET	M	161.0	3.937	False	True	none		
+petase_n064_T0.8_seq_4	boltz2_2he	154	TRP	W	185.0	3.298	True	True	none	5.534	61.6
+petase_n064_T0.8_seq_4	boltz2_2he	177	ILE	I	208.0	3.391	False	True	none		
+petase_n064_T0.8_seq_4	boltz2_2he	207	HIS	H	237.0	3.685	False	False	none	6.177	86.7
+petase_n064_T0.8_seq_4	boltz2_2he	208	PHE	F	238.0	3.675	False	True	none	8.452	72.18
+petase_n064_T0.8_seq_40	boltz2_2he	63	PHE	F	87.0	3.651	False	True	intermediate	4.853	53.03
+petase_n064_T0.8_seq_40	boltz2_2he	95	GLN	Q	119.0	2.949	True	False	none		
+petase_n064_T0.8_seq_40	boltz2_2he	131	SER	S	160.0	2.074	True	False	none		
+petase_n064_T0.8_seq_40	boltz2_2he	132	MET	M	161.0	3.3	False	True	none		
+petase_n064_T0.8_seq_40	boltz2_2he	156	TRP	W	185.0	3.408	False	True	intermediate	5.106	53.3
+petase_n064_T0.8_seq_40	boltz2_2he	179	VAL	V	208.0	3.55	False	True	none		
+petase_n064_T0.8_seq_40	boltz2_2he	209	HIS	H	237.0	3.493	True	False	none	6.853	79.88
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	59	PHE	F	87.0	3.465	False	True	edge_to_face_T	5.034	75.16
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	60	VAL	V	88.0	4.372	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	127	SER	S	160.0	3.056	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	128	MET	M	161.0	3.607	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	152	TRP	W	185.0	3.248	True	True	none	5.573	71.52
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	175	ILE	I	208.0	3.516	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	204	HIS	H	237.0	3.675	False	False	none	6.64	87.82
+ablation_balanced_unordered_n064_T0.8_seq_14	boltz2_2he	205	PHE	F	238.0	3.866	False	True	none	8.819	81.15
+petase_n032_T0.8_seq_40	boltz2_2he	53	GLY	G	86.0	3.746	False	False	none		
+petase_n032_T0.8_seq_40	boltz2_2he	54	PHE	F	87.0	2.855	True	True	intermediate	4.815	48.81
+petase_n032_T0.8_seq_40	boltz2_2he	122	SER	S	160.0	2.232	True	False	none		
+petase_n032_T0.8_seq_40	boltz2_2he	123	MET	M	161.0	3.263	True	True	none		
+petase_n032_T0.8_seq_40	boltz2_2he	149	TRP	W	185.0	3.753	False	True	none	5.518	55.33
+petase_n032_T0.8_seq_40	boltz2_2he	172	THR	T	208.0	3.685	False	False	none		
+petase_n032_T0.8_seq_40	boltz2_2he	202	HIS	H	237.0	3.017	True	False	none	6.041	89.55
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	60	GLY	G	86.0	3.984	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	61	TYR	Y	87.0	2.989	True	True	edge_to_face_T	4.999	61.72
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	129	SER	S	160.0	2.306	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	130	MET	M	161.0	3.253	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	156	TRP	W	185.0	3.425	True	True	edge_to_face_T	5.219	70.06
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	179	VAL	V	208.0	3.8	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_28	boltz2_2he	207	HIS	H	237.0	3.415	True	False	none	6.694	89.83
+ablation_thermo_enriched_n064_T0.8_seq_33	boltz2_2he	61	TYR	Y	87.0	3.138	True	True	edge_to_face_T	4.786	57.48
+ablation_thermo_enriched_n064_T0.8_seq_33	boltz2_2he	134	SER	S	160.0	2.436	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_33	boltz2_2he	135	MET	M	161.0	3.067	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_33	boltz2_2he	158	TRP	W	185.0	3.645	False	True	intermediate	5.148	52.78
+ablation_thermo_enriched_n064_T0.8_seq_33	boltz2_2he	181	VAL	V	208.0	3.843	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_33	boltz2_2he	211	HIS	H	237.0	3.33	True	False	none	6.9	85.71
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	75	GLY	G	86.0	3.582	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	76	TYR	Y	87.0	2.698	True	True	intermediate	4.835	53.63
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	144	SER	S	160.0	2.282	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	145	MET	M	161.0	3.156	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	169	TRP	W	185.0	3.667	False	True	edge_to_face_T	5.48	64.53
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	192	ILE	I	208.0	3.69	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_25	boltz2_2he	222	HIS	H	237.0	2.887	True	False	none	6.0	88.7
+petase_n128_T0.8_seq_25	boltz2_2he	62	GLY	G	86.0	3.369	False	False	none		
+petase_n128_T0.8_seq_25	boltz2_2he	63	TYR	Y	87.0	2.533	True	True	edge_to_face_T	5.366	63.46
+petase_n128_T0.8_seq_25	boltz2_2he	131	SER	S	160.0	2.35	True	False	none		
+petase_n128_T0.8_seq_25	boltz2_2he	132	MET	M	161.0	3.035	True	True	none		
+petase_n128_T0.8_seq_25	boltz2_2he	158	TRP	W	185.0	3.235	True	True	edge_to_face_T	5.486	70.18
+petase_n128_T0.8_seq_25	boltz2_2he	181	VAL	V	208.0	3.654	False	True	none		
+petase_n128_T0.8_seq_25	boltz2_2he	209	HIS	H	237.0	3.134	True	False	none	5.676	81.26
+ablation_uniform_random_n064_T0.8_seq_40	boltz2_2he	73	TYR	Y	87.0	3.106	True	True	intermediate	4.93	46.83
+ablation_uniform_random_n064_T0.8_seq_40	boltz2_2he	141	SER	S	160.0	2.084	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_40	boltz2_2he	142	MET	M	161.0	3.519	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_40	boltz2_2he	166	TRP	W	185.0	3.162	False	True	edge_to_face_T	5.266	59.72
+ablation_uniform_random_n064_T0.8_seq_40	boltz2_2he	189	VAL	V	208.0	3.61	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_40	boltz2_2he	219	HIS	H	237.0	3.102	True	False	none	6.328	86.86
+petase_n128_T0.8_seq_20	boltz2_2he	59	GLY	G	86.0	3.882	False	False	none		
+petase_n128_T0.8_seq_20	boltz2_2he	60	PHE	F	87.0	2.961	True	True	intermediate	4.985	49.92
+petase_n128_T0.8_seq_20	boltz2_2he	128	SER	S	160.0	2.268	True	False	none		
+petase_n128_T0.8_seq_20	boltz2_2he	129	MET	M	161.0	3.408	True	True	none		
+petase_n128_T0.8_seq_20	boltz2_2he	153	TRP	W	185.0	3.498	False	True	none	5.529	56.74
+petase_n128_T0.8_seq_20	boltz2_2he	176	VAL	V	208.0	3.715	False	True	none		
+petase_n128_T0.8_seq_20	boltz2_2he	204	HIS	H	237.0	3.072	True	False	none	6.385	88.25
+petase_n128_T0.8_seq_1	boltz2_2he	58	GLY	G	79.0	3.473	False	False	none		
+petase_n128_T0.8_seq_1	boltz2_2he	59	THR	T	80.0	2.848	True	False	none		
+petase_n128_T0.8_seq_1	boltz2_2he	61	ALA	A	82.0	3.702	False	True	none		
+petase_n128_T0.8_seq_1	boltz2_2he	66	TYR	Y	87.0	3.525	False	False	none	7.367	77.91
+petase_n128_T0.8_seq_1	boltz2_2he	126	HIS	H	159.0	3.641	False	False	edge_to_face_T	5.335	64.41
+petase_n128_T0.8_seq_1	boltz2_2he	127	SER	S	160.0	2.389	True	False	none		
+petase_n128_T0.8_seq_1	boltz2_2he	128	GLN	Q	161.0	3.602	False	False	none		
+petase_n128_T0.8_seq_1	boltz2_2he	175	VAL	V	208.0	3.794	False	False	none		
+petase_n128_T0.8_seq_1	boltz2_2he	205	HIS	H	237.0	3.706	False	False	none	5.533	88.43
+petase_n128_T0.8_seq_1	boltz2_2he	206	PHE	F	238.0	3.543	False	True	edge_to_face_T	5.223	69.08
+petase_n128_T0.8_seq_1	boltz2_2he	209	GLN	Q	241.0	2.307	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	63	GLY	G	86.0	3.896	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	64	PHE	F	87.0	2.935	True	True	edge_to_face_T	4.716	55.84
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	132	SER	S	160.0	2.27	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	133	MET	M	161.0	3.052	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	157	TRP	W	185.0	3.68	False	True	edge_to_face_T	5.411	58.81
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	180	VAL	V	208.0	3.485	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_11	boltz2_2he	210	HIS	H	237.0	2.907	True	False	none	6.159	88.41
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	56	GLY	G	86.0	3.557	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	57	TYR	Y	87.0	2.805	True	True	intermediate	5.046	50.76
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	125	SER	S	160.0	2.342	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	126	MET	M	161.0	3.152	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	150	TRP	W	185.0	3.487	False	True	edge_to_face_T	5.265	62.22
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	173	VAL	V	208.0	3.751	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_10	boltz2_2he	203	HIS	H	237.0	3.192	True	False	none	6.347	89.02
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	93	GLY	G	86.0	3.401	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	94	TYR	Y	87.0	2.642	True	True	intermediate	5.109	48.51
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	162	SER	S	160.0	2.314	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	163	MET	M	161.0	3.23	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	187	TRP	W	185.0	4.344	False	True	none	6.044	53.28
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	210	VAL	V	208.0	3.83	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_2	boltz2_2he	240	HIS	H	237.0	3.126	True	False	none	5.953	85.54
+ablation_balanced_unordered_n064_T0.8_seq_36	boltz2_2he	59	TYR	Y	87.0	3.186	True	True	edge_to_face_T	4.932	55.68
+ablation_balanced_unordered_n064_T0.8_seq_36	boltz2_2he	127	SER	S	160.0	2.137	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_36	boltz2_2he	128	MET	M	161.0	3.153	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_36	boltz2_2he	175	ILE	I	208.0	3.833	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_36	boltz2_2he	205	HIS	H	237.0	3.069	True	False	none	6.219	89.57
+petase_n064_T0.8_seq_20	boltz2_2he	65	PHE	F	87.0	3.107	True	True	intermediate	4.702	48.53
+petase_n064_T0.8_seq_20	boltz2_2he	138	SER	S	160.0	2.094	True	False	none		
+petase_n064_T0.8_seq_20	boltz2_2he	139	MET	M	161.0	3.352	False	True	none		
+petase_n064_T0.8_seq_20	boltz2_2he	165	TRP	W	185.0	3.42	False	True	edge_to_face_T	5.167	65.77
+petase_n064_T0.8_seq_20	boltz2_2he	188	ILE	I	208.0	3.719	False	True	none		
+petase_n064_T0.8_seq_20	boltz2_2he	216	HIS	H	237.0	3.098	True	False	none	6.594	81.66
+petase_n016_T0.8_seq_13	boltz2_2he	61	GLY	G	86.0	3.649	False	False	none		
+petase_n016_T0.8_seq_13	boltz2_2he	62	PHE	F	87.0	2.745	True	True	intermediate	4.865	51.51
+petase_n016_T0.8_seq_13	boltz2_2he	130	SER	S	160.0	2.238	True	False	none		
+petase_n016_T0.8_seq_13	boltz2_2he	131	MET	M	161.0	3.175	True	True	none		
+petase_n016_T0.8_seq_13	boltz2_2he	155	TRP	W	185.0	3.696	False	True	intermediate	5.46	53.77
+petase_n016_T0.8_seq_13	boltz2_2he	178	VAL	V	208.0	3.479	False	True	none		
+petase_n016_T0.8_seq_13	boltz2_2he	208	HIS	H	237.0	2.886	True	False	none	5.922	85.38
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	62	GLY	G	86.0	3.596	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	63	TYR	Y	87.0	2.674	True	True	edge_to_face_T	5.128	60.45
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	131	SER	S	160.0	2.292	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	132	MET	M	161.0	3.319	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	156	TRP	W	185.0	3.377	True	True	none	5.626	64.79
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	179	VAL	V	208.0	3.716	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_1	boltz2_2he	207	HIS	H	237.0	3.118	True	False	none	5.896	85.0
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	62	GLY	G	86.0	3.341	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	63	PHE	F	87.0	2.632	True	True	edge_to_face_T	5.467	65.57
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	133	SER	S	160.0	2.416	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	134	MET	M	161.0	2.995	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	160	TRP	W	185.0	3.656	False	True	none	5.894	68.15
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	183	ILE	I	208.0	3.51	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_7	boltz2_2he	211	HIS	H	237.0	3.332	True	False	none	5.567	79.02
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	66	GLY	G	86.0	3.322	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	67	TYR	Y	87.0	2.833	False	True	none	6.596	73.76
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	68	THR	T	88.0	3.533	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	69	GLY	G	89.0	3.73	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	73	SER	S	93.0	3.528	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	136	HIS	H	159.0	3.345	False	False	intermediate	5.267	53.65
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	137	SER	S	160.0	2.574	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	185	ILE	I	208.0	3.489	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	215	HIS	H	237.0	3.537	False	False	edge_to_face_T	5.048	81.24
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	216	PHE	F	238.0	3.588	False	True	none	5.537	80.8
+ablation_uniform_random_n064_T0.8_seq_38	boltz2_2he	219	ASN	N	241.0	3.712	False	False	none		
+petase_n128_T0.8_seq_37	boltz2_2he	61	GLY	G	86.0	3.471	False	False	none		
+petase_n128_T0.8_seq_37	boltz2_2he	62	PHE	F	87.0	2.726	True	True	intermediate	5.085	47.76
+petase_n128_T0.8_seq_37	boltz2_2he	130	SER	S	160.0	2.222	True	False	none		
+petase_n128_T0.8_seq_37	boltz2_2he	131	MET	M	161.0	3.015	True	True	none		
+petase_n128_T0.8_seq_37	boltz2_2he	155	TRP	W	185.0	3.403	True	True	intermediate	5.356	51.18
+petase_n128_T0.8_seq_37	boltz2_2he	179	ILE	I	208.0	3.454	False	True	none		
+petase_n128_T0.8_seq_37	boltz2_2he	209	HIS	H	237.0	2.952	True	False	none	5.915	85.92
+petase_n064_T0.8_seq_26	boltz2_2he	45	GLY	G	86.0	3.541	False	False	none		
+petase_n064_T0.8_seq_26	boltz2_2he	46	TYR	Y	87.0	2.755	True	True	intermediate	4.521	36.42
+petase_n064_T0.8_seq_26	boltz2_2he	47	THR	T	88.0	3.75	False	False	none		
+petase_n064_T0.8_seq_26	boltz2_2he	48	TYR	Y	89.0	3.324	False	True	none	8.485	69.92
+petase_n064_T0.8_seq_26	boltz2_2he	119	SER	S	160.0	2.343	True	False	none		
+petase_n064_T0.8_seq_26	boltz2_2he	120	MET	M	161.0	3.687	False	True	none		
+petase_n064_T0.8_seq_26	boltz2_2he	144	TRP	W	185.0	3.484	False	True	none	5.557	54.95
+petase_n064_T0.8_seq_26	boltz2_2he	167	VAL	V	208.0	3.547	False	True	none		
+petase_n064_T0.8_seq_26	boltz2_2he	197	HIS	H	237.0	3.217	True	False	none	5.7	85.92
+petase_n064_T0.8_seq_26	boltz2_2he	198	PHE	F	238.0	3.855	False	True	none	8.268	55.93
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_2he	61	PHE	F	87.0	3.123	True	True	intermediate	4.843	53.21
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_2he	131	SER	S	160.0	2.314	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_2he	132	MET	M	161.0	3.204	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_2he	156	TRP	W	185.0	4.358	False	True	none	6.009	52.09
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_2he	179	VAL	V	208.0	3.509	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_18	boltz2_2he	209	HIS	H	237.0	3.011	True	False	none	6.356	87.14
+ablation_balanced_unordered_n064_T0.8_seq_3	boltz2_2he	40	PHE	F	87.0	3.125	True	True	intermediate	4.866	42.64
+ablation_balanced_unordered_n064_T0.8_seq_3	boltz2_2he	117	SER	S	160.0	2.314	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_3	boltz2_2he	118	MET	M	161.0	3.315	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_3	boltz2_2he	142	TRP	W	185.0	3.436	False	True	edge_to_face_T	5.072	68.88
+ablation_balanced_unordered_n064_T0.8_seq_3	boltz2_2he	165	ILE	I	208.0	3.644	False	True	none		
+petase_n128_T0.8_seq_24	boltz2_2he	67	TYR	Y	87.0	3.069	True	True	edge_to_face_T	5.286	60.09
+petase_n128_T0.8_seq_24	boltz2_2he	135	SER	S	160.0	2.234	True	False	none		
+petase_n128_T0.8_seq_24	boltz2_2he	136	MET	M	161.0	3.461	False	True	none		
+petase_n128_T0.8_seq_24	boltz2_2he	160	TRP	W	185.0	3.254	False	True	edge_to_face_T	5.325	62.46
+petase_n128_T0.8_seq_24	boltz2_2he	183	VAL	V	208.0	3.55	False	True	none		
+petase_n128_T0.8_seq_24	boltz2_2he	213	HIS	H	237.0	3.548	False	False	none	6.146	82.56
+petase_n128_T0.8_seq_11	boltz2_2he	61	PRO	P	86.0	3.445	False	True	none		
+petase_n128_T0.8_seq_11	boltz2_2he	62	TYR	Y	87.0	2.933	True	True	intermediate	4.998	49.78
+petase_n128_T0.8_seq_11	boltz2_2he	130	SER	S	160.0	2.4	True	False	none		
+petase_n128_T0.8_seq_11	boltz2_2he	131	MET	M	161.0	3.273	True	True	none		
+petase_n128_T0.8_seq_11	boltz2_2he	155	TRP	W	185.0	3.599	False	True	edge_to_face_T	5.47	63.59
+petase_n128_T0.8_seq_11	boltz2_2he	178	VAL	V	208.0	3.544	False	True	none		
+petase_n128_T0.8_seq_11	boltz2_2he	207	HIS	H	237.0	3.303	True	False	none	6.089	83.48
+petase_n032_T0.8_seq_10	boltz2_2he	63	GLY	G	86.0	3.632	False	False	none		
+petase_n032_T0.8_seq_10	boltz2_2he	64	PHE	F	87.0	2.842	True	True	intermediate	4.914	53.08
+petase_n032_T0.8_seq_10	boltz2_2he	96	GLN	Q	119.0	3.745	False	False	none		
+petase_n032_T0.8_seq_10	boltz2_2he	134	SER	S	160.0	2.225	True	False	none		
+petase_n032_T0.8_seq_10	boltz2_2he	135	MET	M	161.0	3.327	True	True	none		
+petase_n032_T0.8_seq_10	boltz2_2he	159	TRP	W	185.0	3.731	False	True	none	5.545	56.81
+petase_n032_T0.8_seq_10	boltz2_2he	183	ILE	I	208.0	3.756	False	True	none		
+petase_n032_T0.8_seq_10	boltz2_2he	213	HIS	H	237.0	3.037	True	False	none	6.178	86.13
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	61	PRO	P	86.0	3.999	False	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	62	TYR	Y	87.0	3.076	True	True	intermediate	5.066	54.99
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	135	SER	S	160.0	2.446	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	136	MET	M	161.0	3.173	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	160	TRP	W	185.0	3.593	False	True	edge_to_face_T	5.373	56.31
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	183	VAL	V	208.0	3.498	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_12	boltz2_2he	212	HIS	H	237.0	3.334	True	False	none	6.36	80.39
+petase_n128_T0.8_seq_21	boltz2_2he	67	GLY	G	86.0	3.29	False	False	none		
+petase_n128_T0.8_seq_21	boltz2_2he	68	TYR	Y	87.0	2.574	True	True	edge_to_face_T	5.365	67.99
+petase_n128_T0.8_seq_21	boltz2_2he	136	SER	S	160.0	2.503	True	False	none		
+petase_n128_T0.8_seq_21	boltz2_2he	137	MET	M	161.0	3.479	True	True	none		
+petase_n128_T0.8_seq_21	boltz2_2he	161	TRP	W	185.0	3.754	False	True	none	6.347	68.51
+petase_n128_T0.8_seq_21	boltz2_2he	184	ILE	I	208.0	3.51	False	True	none		
+petase_n128_T0.8_seq_21	boltz2_2he	214	HIS	H	237.0	3.292	True	False	none	5.738	82.55
+petase_n128_T0.8_seq_3	boltz2_2he	46	GLY	G	79.0	3.854	False	False	none		
+petase_n128_T0.8_seq_3	boltz2_2he	47	THR	T	80.0	2.846	True	False	none		
+petase_n128_T0.8_seq_3	boltz2_2he	115	SER	S	160.0	2.45	True	False	none		
+petase_n128_T0.8_seq_3	boltz2_2he	116	GLN	Q	161.0	2.651	True	False	none		
+petase_n128_T0.8_seq_3	boltz2_2he	139	TYR	Y	185.0	3.222	True	True	edge_to_face_T	4.761	57.27
+petase_n128_T0.8_seq_3	boltz2_2he	143	LEU	L		3.607	False	True	none		
+petase_n128_T0.8_seq_3	boltz2_2he	167	ILE	I	208.0	3.522	False	True	none		
+petase_n128_T0.8_seq_3	boltz2_2he	195	HIS	H	228.0	3.652	False	False	none	5.884	75.99
+petase_n016_T0.8_seq_31	boltz2_2he	62	GLY	G	86.0	3.55	False	False	none		
+petase_n016_T0.8_seq_31	boltz2_2he	63	TYR	Y	87.0	2.714	True	True	edge_to_face_T	5.237	71.15
+petase_n016_T0.8_seq_31	boltz2_2he	133	SER	S	160.0	2.352	True	False	none		
+petase_n016_T0.8_seq_31	boltz2_2he	134	MET	M	161.0	3.184	True	True	none		
+petase_n016_T0.8_seq_31	boltz2_2he	158	TRP	W	185.0	3.184	True	True	none	5.699	74.99
+petase_n016_T0.8_seq_31	boltz2_2he	182	ILE	I	208.0	3.101	True	True	none		
+petase_n016_T0.8_seq_31	boltz2_2he	212	HIS	H	237.0	3.27	True	False	none	6.023	83.48
+ablation_uniform_random_n064_T0.8_seq_39	boltz2_2he	88	TYR	Y	87.0	3.442	True	True	edge_to_face_T	5.029	61.29
+ablation_uniform_random_n064_T0.8_seq_39	boltz2_2he	158	SER	S	160.0	2.177	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_39	boltz2_2he	159	MET	M	161.0	3.617	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_39	boltz2_2he	183	TRP	W	185.0	3.056	True	True	none	5.524	65.82
+ablation_uniform_random_n064_T0.8_seq_39	boltz2_2he	206	VAL	V	208.0	3.545	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_39	boltz2_2he	236	HIS	H	237.0	3.389	True	False	none	5.95	87.06
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	59	GLY	G	86.0	3.82	False	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	60	TYR	Y	87.0	2.858	True	True	edge_to_face_T	4.95	57.97
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	130	SER	S	160.0	2.33	True	False	none		
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	131	MET	M	161.0	3.467	True	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	157	TRP	W	185.0	3.333	False	True	edge_to_face_T	5.419	68.5
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	180	VAL	V	208.0	3.7	False	True	none		
+ablation_thermo_enriched_n064_T0.8_seq_34	boltz2_2he	208	HIS	H	237.0	3.305	True	False	none	6.416	88.86
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	49	GLY	G	86.0	3.628	False	False	none		
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	50	PHE	F	87.0	2.807	True	True	parallel_displaced	4.615	30.57
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	123	SER	S	160.0	2.219	True	False	none		
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	124	MET	M	161.0	3.287	True	True	none		
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	148	TRP	W	185.0	3.891	False	True	none	5.565	56.93
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	171	VAL	V	208.0	3.962	False	True	none		
+ablation_uniform_random_n064_T0.8_seq_34	boltz2_2he	201	HIS	H	237.0	3.114	True	False	none	6.474	82.78
+petase_n128_T0.8_seq_7	boltz2_2he	49	GLY	G	86.0	3.562	False	False	none		
+petase_n128_T0.8_seq_7	boltz2_2he	50	PHE	F	87.0	2.679	True	True	intermediate	4.606	40.11
+petase_n128_T0.8_seq_7	boltz2_2he	123	SER	S	160.0	2.24	True	False	none		
+petase_n128_T0.8_seq_7	boltz2_2he	124	MET	M	161.0	3.729	False	True	none		
+petase_n128_T0.8_seq_7	boltz2_2he	171	VAL	V	208.0	3.464	False	True	none		
+petase_n128_T0.8_seq_7	boltz2_2he	201	HIS	H	237.0	3.228	True	False	none	5.923	86.96
+petase_n128_T0.8_seq_38	boltz2_2he	56	PHE	F	87.0	3.007	True	True	intermediate	4.488	44.58
+petase_n128_T0.8_seq_38	boltz2_2he	126	SER	S	160.0	2.129	True	False	none		
+petase_n128_T0.8_seq_38	boltz2_2he	127	MET	M	161.0	3.237	True	True	none		
+petase_n128_T0.8_seq_38	boltz2_2he	153	TRP	W	185.0	3.425	False	True	none	5.549	56.38
+petase_n128_T0.8_seq_38	boltz2_2he	176	ILE	I	208.0	3.602	False	True	none		
+petase_n128_T0.8_seq_38	boltz2_2he	206	HIS	H	237.0	2.814	True	False	none	6.472	89.21
+ablation_balanced_unordered_n064_T0.8_seq_18	boltz2_2he	78	TYR	Y	87.0	3.35	False	True	edge_to_face_T	4.722	56.18
+ablation_balanced_unordered_n064_T0.8_seq_18	boltz2_2he	151	SER	S	160.0	2.243	True	False	none		
+ablation_balanced_unordered_n064_T0.8_seq_18	boltz2_2he	152	MET	M	161.0	3.258	True	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_18	boltz2_2he	176	TRP	W	185.0	3.849	False	True	none	5.526	68.65
+ablation_balanced_unordered_n064_T0.8_seq_18	boltz2_2he	199	ILE	I	208.0	3.797	False	True	none		
+ablation_balanced_unordered_n064_T0.8_seq_18	boltz2_2he	228	HIS	H	237.0	3.657	False	False	none	7.206	83.84
