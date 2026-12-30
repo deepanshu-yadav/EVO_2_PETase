@@ -11,3 +11,6 @@ scratch/
 
 **/__pycache__/
 *.py[cod]
+
+paper/
+paper/*
